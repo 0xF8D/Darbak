@@ -83,7 +83,10 @@ enum AppTab: Hashable {
 
 struct RootView: View {
     @EnvironmentObject var friends: FriendStore
+    @ObservedObject private var config = RemoteConfig.shared
     @State private var tab: AppTab = .home
+
+    private var locked: Bool { config.mustUpdate && !friends.isAdmin }
 
     var body: some View {
         TabView(selection: $tab) {
@@ -105,6 +108,10 @@ struct RootView: View {
         }
         .tint(Palette.cyan)
         .overlay { CelebrationHost() }
+        // تحديث إجباري: التطبيق يتغبش وراه ويوقف
+        .blur(radius: locked ? 18 : 0)
+        .allowsHitTesting(!locked)
+        .animation(.easeInOut(duration: 0.35), value: locked)
         .overlay { ForceUpdateGate() }
         .onChange(of: friends.importTick) { _ in
             // فتحت رابط دعوة: نوديك لصفحة الشلة

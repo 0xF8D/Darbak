@@ -158,48 +158,136 @@ final class RemoteConfig: ObservableObject {
     }
 }
 
-/// شاشة «لازم تحدث» (تغطي التطبيق كامل). الأدمن ما تقفل عليه عشان يقدر يلغيها.
+/// شاشة «يرجى التحديث»: التطبيق يتغبش وراها (في RootView) وتطلع بطاقة بالنص.
+/// الأدمن ما تقفل عليه عشان يقدر يلغيها.
 struct ForceUpdateGate: View {
     @ObservedObject var config = RemoteConfig.shared
     @ObservedObject var friends = FriendStore.shared
     @Environment(\.openURL) private var openURL
+    @State private var appear = false
+    @State private var glow = false
 
     var body: some View {
         if config.mustUpdate && !friends.isAdmin {
             ZStack {
-                AppBackground()
-                VStack(spacing: 18) {
-                    Image(systemName: "arrow.down.app.fill")
-                        .font(.system(size: 60, weight: .bold))
-                        .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue],
-                                                        startPoint: .top, endPoint: .bottom))
-                        .shadow(color: Palette.cyan.opacity(0.6), radius: 16)
-                    Text("لازم تحدث دربك")
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
-                    Text(config.updateMessage ?? "فيه نسخة جديدة لازم تثبتها عشان تكمل.")
-                        .font(.system(size: 15, design: .rounded))
-                        .foregroundStyle(Palette.text2)
-                        .multilineTextAlignment(.center)
-                    Text("نسختك \(UpdateChecker.shared.current) · المطلوب \(config.minVersion ?? "") أو أحدث")
-                        .font(.system(size: 12, design: .rounded))
-                        .foregroundStyle(Palette.text3)
-                    Button {
-                        openURL(UpdateChecker.pageURL)
-                    } label: {
-                        Label("حمل التحديث", systemImage: "arrow.down.circle.fill")
-                    }
-                    .buttonStyle(NeonButtonStyle())
-                    .padding(.top, 6)
-                    Text("ثبته فوق القديم، وبياناتك ما تروح")
-                        .font(.system(size: 12, design: .rounded))
-                        .foregroundStyle(Palette.text3)
-                }
-                .padding(32)
-                .screenWidth()
+                // تعتيم خفيف فوق الغبش
+                LinearGradient(colors: [Palette.bgTop.opacity(0.55), Color.black.opacity(0.7)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+
+                card
+                    .scaleEffect(appear ? 1 : 0.9)
+                    .opacity(appear ? 1 : 0)
             }
             .transition(.opacity)
+            .onAppear {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { appear = true }
+                withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { glow = true }
+            }
         }
+    }
+
+    private var card: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Palette.cyan.opacity(0.45), .clear],
+                                         center: .center, startRadius: 4, endRadius: 70))
+                    .frame(width: 140, height: 140)
+                    .scaleEffect(glow ? 1.08 : 0.92)
+                Circle()
+                    .fill(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 84, height: 84)
+                    .shadow(color: Palette.cyan.opacity(0.6), radius: 18)
+                Image(systemName: "arrow.down")
+                    .font(.system(size: 36, weight: .black))
+                    .foregroundStyle(.white)
+                    .offset(y: glow ? 3 : -3)
+            }
+            .frame(height: 130)
+
+            Text("يرجى التحديث")
+                .font(.system(size: 28, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.top, 6)
+
+            Text(config.updateMessage.flatMap { $0.isEmpty ? nil : $0 }
+                 ?? "نزلت نسخة جديدة من دربك، حدّث عشان تكمل.")
+                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .foregroundStyle(Palette.text2)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+
+            HStack(spacing: 10) {
+                versionPill("نسختك", UpdateChecker.shared.current, Palette.text3)
+                Image(systemName: "arrow.left")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Palette.text3)
+                versionPill("المطلوب", config.minVersion ?? "", Palette.cyan)
+            }
+            .padding(.top, 18)
+
+            Button {
+                openURL(UpdateChecker.pageURL)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.down.circle.fill")
+                    Text("حمّل التحديث")
+                }
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(Palette.bgTop)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 15)
+                .background(
+                    Capsule().fill(LinearGradient(colors: [Palette.cyan, Palette.blue],
+                                                  startPoint: .leading, endPoint: .trailing))
+                )
+                .shadow(color: Palette.cyan.opacity(0.45), radius: 14, y: 6)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 22)
+
+            Label("ثبّته فوق القديم، وبياناتك ما تروح", systemImage: "checkmark.shield.fill")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(Palette.text3)
+                .padding(.top, 14)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 18)
+        .padding(.bottom, 22)
+        .frame(maxWidth: 360)
+        .background(
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
+        )
+        .background(
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .fill(Palette.card.opacity(0.55))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .stroke(LinearGradient(colors: [Palette.cyan.opacity(0.7), Palette.blue.opacity(0.15)],
+                                       startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
+        )
+        .shadow(color: .black.opacity(0.5), radius: 30, y: 16)
+        .padding(.horizontal, 28)
+    }
+
+    private func versionPill(_ title: String, _ v: String, _ color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(Palette.text3)
+            Text("v\(v)")
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(color)
+        }
+        .frame(minWidth: 86)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
     }
 }
 

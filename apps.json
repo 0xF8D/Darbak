@@ -12,8 +12,8 @@
       "tintColor": "22E1FF",
       "versions": [
         {
-          "version": "3.0",
-          "date": "2026-11-25",
+          "version": "3.1",
+          "date": "2026-11-28",
           "downloadURL": "https://github.com/0xF8D/Darbak/releases/download/latest/Darbak.ipa",
           "size": 3000000,
           "minOSVersion": "16.2"
