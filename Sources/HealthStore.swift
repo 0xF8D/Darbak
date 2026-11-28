@@ -48,6 +48,8 @@ struct CelebrationEvent: Identifiable, Equatable {
     let colors: [Color]
     let label: String
     var symbol: String? = nil
+    /// احتفال مستوى: نرسم حجر الرتبة
+    var gemLevel: Int? = nil
 
     static func badge(_ tier: BadgeTier) -> CelebrationEvent {
         CelebrationEvent(title: "كفو! جاك درع جديد", subtitle: "وصلت \(Fmt.num(tier.steps)) خطوة يا وحش 🔥",
@@ -57,7 +59,7 @@ struct CelebrationEvent: Identifiable, Equatable {
     static func level(_ level: Int) -> CelebrationEvent {
         let rank = Rank.of(level: level)
         return CelebrationEvent(title: "مبروك! المستوى الجديد", subtitle: "صرت مستوى \(Fmt.num(level)) · \(rank.title)",
-                                colors: rank.colors, label: Fmt.num(level))
+                                colors: rank.colors, label: Fmt.num(level), gemLevel: level)
     }
 
     static func challenge(_ c: Challenge) -> CelebrationEvent {

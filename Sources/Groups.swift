@@ -25,7 +25,7 @@ struct MemberAvatar: View {
                 .fill(rank.gradient)
             Text(initial)
                 .font(.system(size: size * 0.42, weight: .heavy, design: .rounded))
-                .foregroundStyle(level >= 90 ? Color(hex: 0x0B2A3A) : .white)
+                .foregroundStyle(rank.gem == .silver || rank.gem == .diamond ? Color(hex: 0x16203A) : .white)
         }
         .frame(width: size, height: size)
         .overlay {
@@ -48,14 +48,10 @@ struct MemberAvatar: View {
             }
         }
         .overlay(alignment: .bottomLeading) {
-            Text(Fmt.num(level))
-                .font(.system(size: max(9, size * 0.24), weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 4)
-                .frame(minWidth: size * 0.5, minHeight: size * 0.42)
-                .background(rank.colors.last ?? rank.primary, in: RoundedRectangle(cornerRadius: size * 0.16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: size * 0.16, style: .continuous).strokeBorder(Palette.bgTop, lineWidth: 1.5))
-                .offset(x: -size * 0.14, y: size * 0.12)
+            // حجر الرتبة
+            RankGem(style: rank.gem, size: size * 0.52, effects: false)
+                .shadow(color: .black.opacity(0.6), radius: 2)
+                .offset(x: -size * 0.16, y: size * 0.12)
         }
         .environment(\.layoutDirection, .leftToRight)
     }

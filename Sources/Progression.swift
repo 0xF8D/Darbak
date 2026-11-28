@@ -14,13 +14,13 @@ import SwiftUI
 
 // MARK: - المستوى
 
-/// الرتب (٨): مبتدئ، ماشي، نشيط، رحّال، محترف، بطل، أسطورة، خارق.
-/// الذهبي محجوز لمشتركين «دربك بلس» (الإطار حول الصورة)، فما فيه رتبة ذهبية.
+/// الرتب (٦): برونزي، فضي، ذهبي، ياقوتي، ملكي، ماسي. كل رتبة حجر كريم (RankGem).
 struct Rank: Identifiable {
     let title: String
     let colors: [Color]
     let from: Int
     let to: Int
+    let gem: GemStyle
 
     var id: Int { from }
     var primary: Color { colors[0] }
@@ -31,14 +31,12 @@ struct Rank: Identifiable {
     func contains(_ level: Int) -> Bool { level >= from && level <= to }
 
     static let all: [Rank] = [
-        Rank(title: "مبتدئ", colors: [Color(hex: 0x9AA3C2), Color(hex: 0x4E5677)], from: 1, to: 4),
-        Rank(title: "ماشي", colors: [Color(hex: 0xE8A36A), Color(hex: 0x9C5A2C)], from: 5, to: 14),
-        Rank(title: "نشيط", colors: [Color(hex: 0x22E1FF), Color(hex: 0x1E8BFF)], from: 15, to: 29),
-        Rank(title: "رحّال", colors: [Color(hex: 0x3DFFB0), Color(hex: 0x0FA571)], from: 30, to: 44),
-        Rank(title: "محترف", colors: [Color(hex: 0xA66BFF), Color(hex: 0x6A4DFF)], from: 45, to: 59),
-        Rank(title: "بطل", colors: [Color(hex: 0xFF7A45), Color(hex: 0xFF3D6E)], from: 60, to: 74),
-        Rank(title: "أسطورة", colors: [Color(hex: 0xFF4FD8), Color(hex: 0x9B5CFF)], from: 75, to: 89),
-        Rank(title: "خارق", colors: [Color(hex: 0xE9FCFF), Color(hex: 0x6FDCFF)], from: 90, to: LevelInfo.maxLevel)
+        Rank(title: "برونزي", colors: [Color(hex: 0xE8A36A), Color(hex: 0x9C5A2C)], from: 1, to: 9, gem: .bronze),
+        Rank(title: "فضي", colors: [Color(hex: 0xE6ECF5), Color(hex: 0x8B97AD)], from: 10, to: 24, gem: .silver),
+        Rank(title: "ذهبي", colors: [Color(hex: 0xFFE08A), Color(hex: 0xC08A1C)], from: 25, to: 44, gem: .gold),
+        Rank(title: "ياقوتي", colors: [Color(hex: 0xFF5C77), Color(hex: 0x9C0C24)], from: 45, to: 64, gem: .ruby),
+        Rank(title: "ملكي", colors: [Color(hex: 0xC48CFF), Color(hex: 0x5F1FB8)], from: 65, to: 84, gem: .royal),
+        Rank(title: "ماسي", colors: [Color(hex: 0xE9FCFF), Color(hex: 0x4FB6E8)], from: 85, to: LevelInfo.maxLevel, gem: .diamond)
     ]
 
     static func of(level: Int) -> Rank {
@@ -60,8 +58,8 @@ struct LevelInfo: Equatable {
     var rank: Rank { Rank.of(level: level) }
 
     /// كم XP تحتاج عشان تطلع من هذا المستوى.
-    /// اللي يمشي ١٠ آلاف باليوم (تقريبا ٢٣٠ XP) يوصل: ماشي بأسبوع، نشيط بشهر، رحّال بأربع شهور،
-    /// محترف بتسع شهور، بطل بسنة وربع، أسطورة بسنتين، وخارق بثلاث سنين.
+    /// اللي يمشي ١٠ آلاف باليوم (تقريبا ٢٣٠ XP) يوصل: فضي بأسبوعين، ذهبي بثلاث شهور،
+    /// ياقوتي بتسع شهور، ملكي بسنة ونص، وماسي بسنتين وثمان شهور.
     static func cost(of level: Int) -> Int { 60 * level + 140 }
 
     init(xp: Int) {

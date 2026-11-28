@@ -46,7 +46,13 @@ struct CelebrationView: View {
             }
 
             VStack(spacing: 16) {
-                CrystalBadge(colors: event.colors, label: event.label, symbol: event.symbol, size: 170)
+                Group {
+                    if let lv = event.gemLevel {
+                        RankGem(level: lv, size: 170)
+                    } else {
+                        CrystalBadge(colors: event.colors, label: event.label, symbol: event.symbol, size: 170)
+                    }
+                }
                     .scaleEffect(badgeIn ? 1 : 0.1)
                     .rotationEffect(.degrees(badgeIn ? 0 : -40))
                     .animation(.spring(response: 0.55, dampingFraction: 0.55), value: badgeIn)

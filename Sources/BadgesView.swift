@@ -183,10 +183,9 @@ struct RanksCard: View {
                 let current = r.contains(level)
                 let passed = level > r.to
                 HStack(spacing: 12) {
-                    Circle()
-                        .fill(r.gradient)
-                        .frame(width: 12, height: 12)
+                    RankGem(style: r.gem, size: 30, effects: false)
                         .opacity(current || passed ? 1 : 0.35)
+                        .saturation(current || passed ? 1 : 0.2)
                     Text(r.title)
                         .font(.system(size: 15, weight: current ? .heavy : .semibold, design: .rounded))
                         .foregroundStyle(current ? Color.white : (passed ? Palette.text2 : Palette.text3))
@@ -234,7 +233,7 @@ struct LevelCard: View {
         let rank = level.rank
         VStack(spacing: 14) {
             HStack(spacing: 16) {
-                CrystalBadge(colors: rank.colors, label: Fmt.num(level.level), size: 92)
+                RankGem(style: rank.gem, size: 96)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(rank.title)
                         .font(.system(size: 14, weight: .semibold, design: .rounded))

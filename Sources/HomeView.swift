@@ -131,8 +131,7 @@ struct HomeView: View {
         } label: {
             VStack(spacing: 3) {
                 HStack(spacing: 4) {
-                    Text("⭐")
-                        .font(.system(size: 15))
+                    RankGem(style: rank.gem, size: 22, effects: false)
                     Text(Fmt.num(level.level))
                         .font(.system(size: 19, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
