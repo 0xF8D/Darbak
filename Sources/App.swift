@@ -97,7 +97,7 @@ struct RootView: View {
                 .tabItem { Label("إنجازاتي", systemImage: "star.circle.fill") }
                 .tag(AppTab.progress)
             FriendsView()
-                .tabItem { Label("الشلة", systemImage: "person.3.fill") }
+                .tabItem { Label("القروب", systemImage: "person.3.fill") }
                 .tag(AppTab.friends)
             CaloriesView()
                 .tabItem { Label("السعرات", systemImage: "fork.knife") }
@@ -114,7 +114,7 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.35), value: locked)
         .overlay { ForceUpdateGate() }
         .onChange(of: friends.importTick) { _ in
-            // فتحت رابط دعوة: نوديك لصفحة الشلة
+            // فتحت رابط دعوة: نوديك لصفحة القروب
             tab = .friends
         }
     }

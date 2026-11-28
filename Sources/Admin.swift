@@ -289,7 +289,7 @@ struct AdminView: View {
                 .buttonStyle(SoftButtonStyle(color: Palette.text2))
                 .padding(.bottom, 6)
             }
-            InputField(title: "الرسالة (اختياري)", text: $updateMessage, placeholder: "مثلا: حدث عشان تشتغل الشلة")
+            InputField(title: "الرسالة (اختياري)", text: $updateMessage, placeholder: "مثلا: حدث عشان يشتغل القروب")
             HStack(spacing: 10) {
                 Button {
                     hideKeyboard()

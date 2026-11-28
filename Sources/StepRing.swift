@@ -8,7 +8,7 @@ struct StepRing: View {
 
     private var raw: Double { Double(steps) / Double(max(goal, 1)) }
     private var progress: Double { min(raw, 1) }
-    private var overflow: Double { min(max(raw - 1, 0), 1) }
+    private var complete: Bool { raw >= 1 }
     private var tier: BadgeTier? { BadgeTier.highest(for: steps) }
 
     var body: some View {
@@ -41,31 +41,34 @@ struct StepRing: View {
                     .stroke(Palette.bgTop.opacity(0.6), lineWidth: lw * 0.55)
 
                 // التقدم
-                Circle()
-                    .trim(from: 0, to: max(progress, 0.002))
-                    .stroke(
-                        AngularGradient(colors: Palette.ring,
-                                        center: .center,
-                                        startAngle: .degrees(0),
-                                        endAngle: .degrees(360 * max(progress, 0.05))),
-                        style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .shadow(color: Palette.cyan.opacity(0.55), radius: 10)
-                    .shadow(color: Palette.violet.opacity(0.45), radius: 24)
-
-                // لفة ذهبية لو تعديت هدفك
-                if overflow > 0 {
+                if complete {
+                    // وصلت هدفك: الحلقة تقفل كاملة بألوان متصلة (بدون فاصل فوق)، وبس الرقم يزيد
                     Circle()
-                        .trim(from: 0, to: overflow)
-                        .stroke(LinearGradient(colors: [Palette.goldLight, Palette.gold],
-                                               startPoint: .top, endPoint: .bottom),
-                                style: StrokeStyle(lineWidth: lw * 0.32, lineCap: .round))
+                        .stroke(
+                            AngularGradient(colors: Palette.ring + [Palette.ring[0]],
+                                            center: .center,
+                                            startAngle: .degrees(0),
+                                            endAngle: .degrees(360)),
+                            lineWidth: lw)
                         .rotationEffect(.degrees(-90))
-                        .shadow(color: Palette.gold.opacity(0.8), radius: 8)
+                        .shadow(color: Palette.cyan.opacity(0.55), radius: 10)
+                        .shadow(color: Palette.violet.opacity(0.45), radius: 24)
+                } else {
+                    Circle()
+                        .trim(from: 0, to: max(progress, 0.002))
+                        .stroke(
+                            AngularGradient(colors: Palette.ring,
+                                            center: .center,
+                                            startAngle: .degrees(0),
+                                            endAngle: .degrees(360 * max(progress, 0.05))),
+                            style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: Palette.cyan.opacity(0.55), radius: 10)
+                        .shadow(color: Palette.violet.opacity(0.45), radius: 24)
                 }
 
-                // نقاط الدروع على الحلقة
-                ForEach(BadgeTier.all.filter { $0.steps <= goal }) { t in
+                // نقاط الدروع على الحلقة (تختفي لما تقفل الحلقة عشان تطلع نظيفة)
+                ForEach(complete ? [] : BadgeTier.all.filter { $0.steps <= goal }) { t in
                     let f = Double(t.steps) / Double(max(goal, 1))
                     let a = (-90 + 360 * f) * Double.pi / 180
                     let reached = steps >= t.steps
@@ -77,8 +80,8 @@ struct StepRing: View {
                         .position(x: size / 2 + r * CGFloat(cos(a)), y: size / 2 + r * CGFloat(sin(a)))
                 }
 
-                // رأس الحلقة المضيء
-                if progress > 0.01 {
+                // رأس الحلقة المضيء (يختفي لما تقفل الحلقة)
+                if progress > 0.01 && !complete {
                     let a = (-90 + 360 * progress) * Double.pi / 180
                     Circle()
                         .fill(Color.white)

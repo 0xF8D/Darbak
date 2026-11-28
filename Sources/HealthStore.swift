@@ -493,7 +493,7 @@ final class HealthStore: ObservableObject {
             self.recompute()
             self.pushWidget(force: true)
         }
-        // نرسل خطواتك للشلة حتى والتطبيق بالخلفية
+        // نرسل خطواتك للقروب حتى والتطبيق بالخلفية
         await FriendStore.shared.sync(force: true)
     }
 

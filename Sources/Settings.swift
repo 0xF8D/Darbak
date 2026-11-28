@@ -28,6 +28,8 @@ struct SettingsView: View {
     @EnvironmentObject var friends: FriendStore
     @Environment(\.openURL) private var openURL
     @State private var showAdmin = false
+    @State private var showPlus = false
+    @ObservedObject private var plus = PlusStore.shared
     @State private var confirmDelete = false
     @State private var showImporter = false
     @State private var importing = false
@@ -40,6 +42,7 @@ struct SettingsView: View {
                 AppBackground()
                 ScrollView {
                     VStack(spacing: 16) {
+                        plusCard
                         goalCard
                         WaterGoalCard()
                         healthCard
@@ -59,6 +62,7 @@ struct SettingsView: View {
                 }
             }
             .task { await friends.checkAdmin() }
+            .sheet(isPresented: $showPlus) { PlusView().appEnvironment() }
             .navigationTitle("الإعدادات")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -68,6 +72,37 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    /// دربك بلس
+    private var plusCard: some View {
+        Button {
+            showPlus = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(Color(hex: 0x3A2600))
+                    .frame(width: 42, height: 42)
+                    .background(LinearGradient(colors: [Palette.goldLight, Palette.goldDeep], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("دربك بلس")
+                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Palette.gold)
+                    Text(plus.active ? "مفعّل ✓ تقدر تنشئ قروبات وتحديات" : "أنشئ قروبات وتحديات، وإطار ذهبي")
+                        .font(.system(size: 12, design: .rounded))
+                        .foregroundStyle(Palette.text2)
+                }
+                Spacer()
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Palette.text3)
+            }
+            .padding(14)
+            .glassCard(tint: Palette.gold)
+        }
+        .buttonStyle(.plain)
     }
 
     private var goalCard: some View {
@@ -279,13 +314,13 @@ struct SettingsView: View {
         }
     }
 
-    /// حذف الحساب والبيانات من سيرفر الشلة (مطلوب من أبل)
+    /// حذف الحساب والبيانات من سيرفر القروبات (مطلوب من أبل)
     private var accountCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("حسابك في الشلة", systemImage: "person.crop.circle")
+            Label("حسابك في القروب", systemImage: "person.crop.circle")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("اسمك ورمزك ومستواك وخطوات أسبوعك محفوظة في سيرفر المجموعات عشان تشوفها شلتك. تقدر تحذفها كلها، وتطلع من كل المجموعات.")
+            Text("اسمك ومستواك وأرقام أيامك محفوظة في سيرفر القروبات عشان يشوفها أخوياك. تقدر تحذفها كلها، وتطلع من كل القروبات.")
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -385,7 +420,7 @@ struct SettingsView: View {
             Text("دربك")
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
-            Text("عداد خطوات: مستويات وتحديات وتنافس مع شلتك")
+            Text("عداد خطوات: مستويات وتحديات وتنافس مع أخوياك في القروب")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .multilineTextAlignment(.center)

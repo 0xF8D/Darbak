@@ -1,10 +1,11 @@
 // دربك — © 0xF8D
 //
-// الشلة: مجموعات بكود من ٨ خانات.
-// - تنشئ مجموعة ويطلع لك كود، تعطيه أخوياك ويدخلون، وكلكم تشوفون بعض.
+// القروب: مجموعات بكود من ٨ خانات.
+// - المشترك في «دربك بلس» ينشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، والدخول مجاني للكل.
+// - القروب العام: تدخل بالكود على طول. الخاص: يوصل طلب لصاحب القروب ويقبلك أو يرفضك.
+// - صاحب القروب يعطي إشراف، وينقل الملكية، ويطلع أحد، ويسوي تحديات.
 // - اسمك وخطواتك يتحدثون كل دقيقة والتطبيق مفتوح (وبالخلفية لما iOS يسمح).
-// - صاحب المجموعة بس يقدر يطلع أحد منها.
-// السيرفر: Supabase (الدوال في supabase/schema.sql).
+// السيرفر: Supabase (الدوال في supabase/schema.sql و groups.sql).
 
 import SwiftUI
 import UIKit
@@ -61,12 +62,15 @@ enum Cloud {
         switch (error as? Failure)?.code ?? "" {
         case "offline": return "ما فيه اتصال بالإنترنت"
         case "not_found": return "الكود غلط، تأكد منه"
-        case "banned": return "صاحب المجموعة طلعك منها"
-        case "full": return "المجموعة مليانة (٥٠ شخص)"
-        case "too_many": return "وصلت الحد: ١٠ مجموعات"
+        case "banned": return "صاحب القروب طلعك منه"
+        case "full": return "القروب مليان (٥٠ شخص)"
+        case "too_many": return "وصلت الحد: ٣ قروبات"
         case "name_required": return "اكتب اسمك أول"
-        case "not_owner": return "صاحب المجموعة بس يقدر يطلع أحد"
-        case "not_configured": return "المجموعات مو مفعلة في هذي النسخة"
+        case "group_name_required": return "اكتب اسم القروب"
+        case "plus_required": return "إنشاء القروبات لمشتركين دربك بلس"
+        case "not_owner": return "هذي لصاحب القروب أو المشرف"
+        case "not_configured": return "القروبات مو مفعلة في هذي النسخة"
+        case "server_old": return "السيرفر يحتاج تحديث (شغّل groups.sql)"
         case "not_admin": return "هذي للأدمن بس"
         case "consent_required": return "لازم توافق على المشاركة أول"
         default: return "صار خطأ، جرب مرة ثانية"
@@ -84,8 +88,67 @@ struct GroupMember: Codable, Identifiable, Equatable {
     let week: String?
     let days: [Int]
     let updated: Double
+    var plus: Bool? = nil
+    var role: String? = nil
 
     var updatedAt: Date { Date(timeIntervalSince1970: updated) }
+    var isPlus: Bool { plus ?? false }
+    var isOwner: Bool { role == "owner" }
+    var isAdmin: Bool { role == "admin" }
+}
+
+/// طلب دخول لقروب خاص (يشوفه صاحب القروب والمشرفين)
+struct JoinRequest: Codable, Identifiable, Equatable {
+    let id: String
+    let name: String
+    let level: Int
+    var plus: Bool? = nil
+}
+
+/// قروب طلبت تدخله وتنتظر الموافقة
+struct PendingGroup: Codable, Identifiable, Equatable {
+    let code: String
+    let name: String
+    var id: String { code }
+}
+
+struct ChallengeStanding: Codable, Equatable {
+    let id: String
+    let total: Int
+    let reached: Double?
+}
+
+/// تحدي القروب
+struct GroupChallenge: Codable, Equatable, Identifiable {
+    let id: Int
+    let metric: String      // steps / floors / distance / goal_days
+    let kind: String        // race / total
+    let target: Int
+    let start: String       // yyyy-MM-dd
+    let end: String
+    let standings: [ChallengeStanding]
+
+    var isRace: Bool { kind == "race" }
+    var startDate: Date? { FriendStore.dayKey(start) }
+    var endDate: Date? { FriendStore.dayKey(end) }
+
+    /// خلص؟ (حسب تاريخ جوالك)
+    var ended: Bool {
+        guard let e = endDate else { return false }
+        return AppCalendar.startOfToday() > e
+    }
+
+    /// كم يوم باقي (اليوم محسوب)
+    var daysLeft: Int {
+        guard let e = endDate else { return 0 }
+        let n = AppCalendar.local.dateComponents([.day], from: AppCalendar.startOfToday(), to: e).day ?? 0
+        return max(n + 1, 0)
+    }
+
+    var totalDays: Int {
+        guard let s = startDate, let e = endDate else { return 1 }
+        return (AppCalendar.local.dateComponents([.day], from: s, to: e).day ?? 0) + 1
+    }
 }
 
 struct CloudGroup: Codable, Identifiable, Equatable {
@@ -93,16 +156,24 @@ struct CloudGroup: Codable, Identifiable, Equatable {
     let name: String
     let owner: String
     let members: [GroupMember]
+    var isPrivate: Bool? = nil
+    var requests: [JoinRequest]? = nil
+    var challenge: GroupChallenge? = nil
 
     var id: String { code }
+    var privateGroup: Bool { isPrivate ?? false }
+    var pendingRequests: [JoinRequest] { requests ?? [] }
+
+    enum CodingKeys: String, CodingKey {
+        case code, name, owner, members, requests, challenge
+        case isPrivate = "private"
+    }
 }
 
 // MARK: - المخزن
 
 final class FriendStore: ObservableObject {
     static let shared = FriendStore()
-
-    static let emojis = ["⭐️", "🚀", "🦁", "🦅", "🐎", "👑", "🏃", "👧", "👦", "💪"]
 
     private let d = UserDefaults.standard
     private let groupsKey = "cloudGroups"
@@ -120,20 +191,26 @@ final class FriendStore: ObservableObject {
         }
     }
     @Published private(set) var groups: [CloudGroup] = []
+    /// قروبات طلبت تدخلها (خاصة) وتنتظر الموافقة
+    @Published private(set) var pending: [PendingGroup] = []
+    /// القروب المفتوح في الصفحة
+    @Published var selectedCode: String? {
+        didSet { d.set(selectedCode, forKey: "selectedGroup") }
+    }
     @Published private(set) var busy = false
     @Published private(set) var offline = false
     @Published private(set) var lastSync: Date?
     /// صلاحية الأدمن: السيرفر هو اللي يقرر (جدول darbak_admins)
     @Published private(set) var isAdmin = false
     private var adminChecked = false
-    /// يزيد لما تفتح رابط مجموعة (عشان ننقلك لصفحة الشلة)
+    /// يزيد لما تفتح رابط قروب (عشان ننقلك لصفحة القروب)
     @Published private(set) var importTick = 0
     @Published var pendingCode = ""
     @Published var toast: String?
 
     private(set) var myID: String
     private var secret: String
-    /// وافق على مشاركة اسمه وخطواته مع الشلة (مطلوب قبل أي إرسال للسيرفر)
+    /// وافق على مشاركة اسمه وخطواته مع القروب (مطلوب قبل أي إرسال للسيرفر)
     @Published var consented: Bool {
         didSet { d.set(consented, forKey: "shareConsent") }
     }
@@ -143,11 +220,18 @@ final class FriendStore: ObservableObject {
     private var lastPush = Date.distantPast
     private var nameWork: DispatchWorkItem?
     private var bgTask: UIBackgroundTaskIdentifier = .invalid
+    /// السيرفر فيه groups.sql؟ (لو لا، نرسل البروفايل بالشكل القديم)
+    private var serverV2 = true
+    /// أرقام آخر ٣٥ يوم (للتحديات): "2026-11-28" → [s, f, m, g]
+    private var dailyCache: [String: [String: Any]] = [:]
+    private var lastDailyBuild = Date.distantPast
+    private var lastDailyFull = Date.distantPast
 
     init() {
         name = d.string(forKey: "profileName") ?? ""
         emoji = d.string(forKey: "profileEmoji") ?? "🦁"
         consented = d.bool(forKey: "shareConsent")
+        selectedCode = d.string(forKey: "selectedGroup")
         if let id = d.string(forKey: "profileID"), UUID(uuidString: id) != nil {
             myID = id.lowercased()
         } else {
@@ -178,6 +262,28 @@ final class FriendStore: ObservableObject {
 
     func isMe(_ m: GroupMember) -> Bool { m.id.lowercased() == myID }
 
+    func isMe(id: String) -> Bool { id.lowercased() == myID }
+
+    /// تقدر تدير القروب؟ (صاحبه أو مشرف)
+    func canManage(_ g: CloudGroup) -> Bool {
+        isOwner(g) || g.members.contains { isMe($0) && $0.isAdmin }
+    }
+
+    /// كم قروب أنت صاحبه
+    var ownedCount: Int { groups.filter { isOwner($0) }.count }
+
+    var selectedGroup: CloudGroup? {
+        groups.first { $0.code == selectedCode } ?? groups.first
+    }
+
+    static func dayKey(_ s: String) -> Date? {
+        keyFormatter.date(from: s).map { AppCalendar.local.startOfDay(for: $0) }
+    }
+
+    static func key(for date: Date) -> String {
+        keyFormatter.string(from: date)
+    }
+
     /// بداية الأسبوع (الأحد) بصيغة 2026-11-22
     static var weekKey: String {
         let start = AppCalendar.local.dateInterval(of: .weekOfYear, for: Date())?.start ?? AppCalendar.startOfToday()
@@ -203,7 +309,7 @@ final class FriendStore: ObservableObject {
         Task { await sync(force: true) }
     }
 
-    /// يرسل خطواتك واسمك، ويجيب آخر أرقام الشلة
+    /// يرسل خطواتك واسمك، ويجيب آخر أرقام القروبات
     func sync(force: Bool = false) async {
         guard Cloud.isConfigured else { return }
         let plan: (Bool, Data)? = await MainActor.run {
@@ -251,7 +357,15 @@ final class FriendStore: ObservableObject {
     private func refreshGroups() async throws {
         let data = try await Cloud.call("darbak_my_groups", auth())
         let list = try JSONDecoder().decode([CloudGroup].self, from: data)
+        var waiting: [PendingGroup]? = nil
+        if serverV2, let p = try? await Cloud.call("darbak_my_requests", auth()) {
+            waiting = try? JSONDecoder().decode([PendingGroup].self, from: p)
+        }
         await MainActor.run {
+            if let waiting, waiting != self.pending { self.pending = waiting }
+            if let sel = self.selectedCode, !list.contains(where: { $0.code == sel }) {
+                self.selectedCode = list.first?.code
+            }
             if list != self.groups {
                 self.groups = list
                 if let encoded = try? JSONEncoder().encode(list) {
@@ -263,13 +377,24 @@ final class FriendStore: ObservableObject {
         }
     }
 
-    /// يحفظ بروفايلك. لو السيرفر قديم (ما يعرف رقم النسخة) نعيد بدونه
+    /// يحفظ بروفايلك. لو السيرفر قديم (ما فيه groups.sql أو admin.sql) نعيد بالشكل القديم
     private func saveProfile(_ payload: Data) async throws {
+        var body = payload
+        if !serverV2 { body = Self.without(["p_plus", "p_daily"], body) }
+        if !Cloud.versionSupported { body = Self.without(["p_version"], body) }
         do {
-            _ = try await Cloud.call("darbak_save_profile", body: payload)
-        } catch let e as Cloud.Failure where e.code.contains("Could not find the function") && Cloud.versionSupported {
-            Cloud.versionSupported = false
-            _ = try await Cloud.call("darbak_save_profile", body: Self.withoutVersion(payload))
+            _ = try await Cloud.call("darbak_save_profile", body: body)
+        } catch let e as Cloud.Failure where e.code.contains("Could not find the function") {
+            if serverV2 {
+                serverV2 = false
+                try await saveProfile(payload)
+            } else if Cloud.versionSupported {
+                Cloud.versionSupported = false
+                try await saveProfile(payload)
+            } else {
+                throw e
+            }
+            return
         }
         if !adminChecked {
             adminChecked = true
@@ -277,9 +402,9 @@ final class FriendStore: ObservableObject {
         }
     }
 
-    private static func withoutVersion(_ data: Data) -> Data {
+    private static func without(_ keys: [String], _ data: Data) -> Data {
         guard var obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return data }
-        obj.removeValue(forKey: "p_version")
+        for k in keys { obj.removeValue(forKey: k) }
         return (try? JSONSerialization.data(withJSONObject: obj)) ?? data
     }
 
@@ -313,10 +438,71 @@ final class FriendStore: ObservableObject {
             "p_week_start": Self.weekKey,
             "p_days": h.week(offset: 0).map { $0.isFuture ? 0 : $0.steps }
         ]
-        if Cloud.versionSupported {
-            params["p_version"] = UpdateChecker.shared.current
-        }
+        params["p_version"] = UpdateChecker.shared.current
+        params["p_plus"] = PlusStore.shared.active
+        params["p_daily"] = dailyPayload()
         return (try? JSONSerialization.data(withJSONObject: params)) ?? Data()
+    }
+
+    // MARK: أرقام الأيام (للتحديات)
+
+    /// اليوم وأمس كل مرة، وآخر ٣٥ يوم كل نص ساعة
+    private func dailyPayload() -> [[String: Any]] {
+        let h = HealthStore.shared
+        let goal = AppSettings.shared.goal
+        let cal = AppCalendar.local
+        let today = h.today
+        var map = dailyCache
+        // اليوم: من القراءة المباشرة
+        let s = h.todaySteps
+        map[Self.key(for: today)] = ["d": Self.key(for: today), "s": s, "f": h.todayFloors,
+                                     "m": Int(h.todayDistanceKm * 1000), "g": s >= goal]
+        if Date().timeIntervalSince(lastDailyBuild) > 30 * 60 {
+            lastDailyBuild = Date()
+            Task { await self.buildDailyCache() }
+        }
+        let full = Date().timeIntervalSince(lastDailyFull) > 30 * 60 && dailyCache.count > 2
+        if full { lastDailyFull = Date() }
+        let keep: Set<String> = Set((0...(full ? 35 : 1)).compactMap { i in
+            cal.date(byAdding: .day, value: -i, to: today).map { Self.key(for: $0) }
+        })
+        return keep.compactMap { k -> [String: Any]? in
+            if let v = map[k] { return v }
+            // يوم ما بنيناه للحين: خطوات بس
+            guard let d = Self.dayKey(k) else { return nil }
+            let st = h.steps[d] ?? 0
+            return ["d": k, "s": st, "f": 0, "m": Int(Double(st) * 0.75), "g": st >= goal]
+        }
+    }
+
+    /// يقرأ الطوابق والمسافة لآخر ٣٥ يوم من «صحتي» (بالخلفية)
+    private func buildDailyCache() async {
+        let h = HealthStore.shared
+        let goal = AppSettings.shared.goal
+        let cal = AppCalendar.local
+        let today = h.today
+        var out: [String: [String: Any]] = [:]
+        for i in 1...35 {
+            guard let d = cal.date(byAdding: .day, value: -i, to: today) else { continue }
+            let st = await MainActor.run { h.steps[d] ?? 0 }
+            let k = Self.key(for: d)
+            if st == 0 {
+                out[k] = ["d": k, "s": 0, "f": 0, "m": 0, "g": false]
+                continue
+            }
+            let ex = await h.dayExtras(for: d, steps: st)
+            out[k] = ["d": k, "s": st, "f": ex.floors, "m": Int(ex.distanceKm * 1000), "g": st >= goal]
+        }
+        await MainActor.run {
+            self.dailyCache = out
+            self.lastDailyFull = .distantPast
+            self.dirty = true
+        }
+    }
+
+    /// فعّلت أو لغيت بلس
+    func plusChanged() {
+        profileChanged()
     }
 
     /// غيرت اسمك أو رمزك: نرسله بعد ثانية ونص (عشان ما نرسل مع كل حرف)
@@ -333,13 +519,28 @@ final class FriendStore: ObservableObject {
     // MARK: إنشاء ودخول وخروج
 
     @discardableResult
-    func createGroup(named groupName: String) async -> Bool {
-        await run {
-            let params = self.auth().merging(["p_name": groupName]) { _, new in new }
-            let data = try await Cloud.call("darbak_create_group", params)
+    func createGroup(named groupName: String, isPrivate: Bool) async -> Bool {
+        let n = groupName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else {
+            await show(Cloud.message(for: Cloud.Failure(code: "group_name_required")))
+            return false
+        }
+        return await run {
+            let params = self.auth().merging(["p_name": n, "p_private": isPrivate]) { _, new in new }
+            let data = try await self.callV2("darbak_create_group", params)
             let code = ((try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) as? String) ?? ""
             try await self.refreshGroups()
-            return "انشأت المجموعة، الكود: \(code)"
+            await MainActor.run { self.selectedCode = code }
+            return "انشأت «\(n)» 🎉 الكود: \(code)"
+        }
+    }
+
+    /// دالة جديدة (groups.sql). لو السيرفر قديم نقول للمستخدم
+    private func callV2(_ fn: String, _ params: [String: Any]) async throws -> Data {
+        do {
+            return try await Cloud.call(fn, params)
+        } catch let e as Cloud.Failure where e.code.contains("Could not find the function") {
+            throw Cloud.Failure(code: "server_old")
         }
     }
 
@@ -353,10 +554,81 @@ final class FriendStore: ObservableObject {
         return await run {
             let params = self.auth().merging(["p_code": code]) { _, new in new }
             let data = try await Cloud.call("darbak_join_group", params)
-            let groupName = ((try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) as? String) ?? ""
+            let reply = ((try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) as? String) ?? ""
             try await self.refreshGroups()
-            await MainActor.run { self.pendingCode = "" }
-            return "دخلت «\(groupName)» 🎉"
+            await MainActor.run {
+                self.pendingCode = ""
+                if !reply.hasPrefix("pending|") { self.selectedCode = code }
+            }
+            if reply.hasPrefix("pending|") {
+                return "أرسلنا طلبك لـ«\(reply.dropFirst(8))». انتظر لين صاحب القروب يقبلك ⏳"
+            }
+            return "دخلت «\(reply)» 🎉"
+        }
+    }
+
+    func cancelRequest(_ p: PendingGroup) async {
+        await run {
+            _ = try await self.callV2("darbak_cancel_request", self.auth().merging(["p_code": p.code]) { _, n in n })
+            try await self.refreshGroups()
+            return "لغيت طلبك"
+        }
+    }
+
+    func respond(_ r: JoinRequest, in g: CloudGroup, accept: Bool) async {
+        await run {
+            let params = self.auth().merging(["p_code": g.code, "p_member": r.id, "p_accept": accept]) { _, n in n }
+            _ = try await self.callV2("darbak_respond_request", params)
+            try await self.refreshGroups()
+            return accept ? "دخل \(r.name) القروب ✓" : "رفضت طلب \(r.name)"
+        }
+    }
+
+    func setRole(_ m: GroupMember, in g: CloudGroup, admin: Bool) async {
+        await run {
+            let params = self.auth().merging(["p_code": g.code, "p_member": m.id, "p_role": admin ? "admin" : "member"]) { _, n in n }
+            _ = try await self.callV2("darbak_set_role", params)
+            try await self.refreshGroups()
+            return admin ? "صار \(m.name) مشرف" : "شلت الإشراف من \(m.name)"
+        }
+    }
+
+    func transfer(_ g: CloudGroup, to m: GroupMember) async {
+        await run {
+            let params = self.auth().merging(["p_code": g.code, "p_member": m.id]) { _, n in n }
+            _ = try await self.callV2("darbak_transfer_owner", params)
+            try await self.refreshGroups()
+            return "صار \(m.name) صاحب القروب، وأنت مشرف"
+        }
+    }
+
+    func updateGroup(_ g: CloudGroup, name: String, isPrivate: Bool) async {
+        await run {
+            let params = self.auth().merging(["p_code": g.code, "p_name": name, "p_private": isPrivate]) { _, n in n }
+            _ = try await self.callV2("darbak_update_group", params)
+            try await self.refreshGroups()
+            return "انحفظت إعدادات القروب ✓"
+        }
+    }
+
+    @discardableResult
+    func createChallenge(in g: CloudGroup, metric: String, kind: String, target: Int, days: Int) async -> Bool {
+        await run {
+            let params = self.auth().merging([
+                "p_code": g.code, "p_metric": metric, "p_kind": kind, "p_target": target,
+                "p_start": Self.key(for: AppCalendar.startOfToday()), "p_days": days
+            ]) { _, n in n }
+            _ = try await self.callV2("darbak_create_challenge", params)
+            try await self.refreshGroups()
+            return "بدأ التحدي ⚡"
+        }
+    }
+
+    func cancelChallenge(in g: CloudGroup) async {
+        await run {
+            _ = try await self.callV2("darbak_cancel_challenge", self.auth().merging(["p_code": g.code]) { _, n in n })
+            try await self.refreshGroups()
+            return "انلغى التحدي"
         }
     }
 
@@ -366,7 +638,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code]) { _, new in new }
             _ = try await Cloud.call("darbak_leave_group", params)
             try await self.refreshGroups()
-            return owner ? "انحذفت المجموعة" : "طلعت من «\(g.name)»"
+            return owner ? "انحذف القروب" : "طلعت من «\(g.name)»"
         }
     }
 
@@ -375,7 +647,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code, "p_member": member.id]) { _, new in new }
             _ = try await Cloud.call("darbak_kick", params)
             try await self.refreshGroups()
-            return "طلعت \(member.name) من المجموعة"
+            return "طلعت \(member.name) من القروب"
         }
     }
 
@@ -444,6 +716,8 @@ final class FriendStore: ObservableObject {
 
     private func resetLocal() {
         groups = []
+        pending = []
+        dailyCache = [:]
         d.removeObject(forKey: groupsKey)
         let id = UUID().uuidString.lowercased()
         d.set(id, forKey: "profileID")
@@ -476,604 +750,10 @@ final class FriendStore: ObservableObject {
     static func inviteText(_ g: CloudGroup) -> String {
         """
         يا شباب تحدوني في دربك 👑
-        ادخلوا مجموعتي «\(g.name)» بالكود: \(g.code)
+        ادخلوا قروبي «\(g.name)» بالكود: \(g.code)
 
         darbak://join/\(g.code)
         """
     }
 }
 
-// MARK: - الشاشة
-
-struct FriendsView: View {
-    @EnvironmentObject var friends: FriendStore
-    @EnvironmentObject var health: HealthStore
-    @State private var editingProfile = false
-    @State private var newGroupName = ""
-    @State private var leaveTarget: CloudGroup?
-    @State private var kickTarget: KickTarget?
-    @State private var weekMember: WeekSheet?
-
-    struct WeekSheet: Identifiable {
-        let id: String
-        let name: String
-        let emoji: String
-        let days: [Int]
-    }
-
-    struct KickTarget {
-        let member: GroupMember
-        let group: CloudGroup
-    }
-
-    private static let relative: RelativeDateTimeFormatter = {
-        let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "ar_SA")
-        f.unitsStyle = .short
-        return f
-    }()
-
-    var body: some View {
-        ZStack {
-            AppBackground()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    ScreenTitle(title: "الشلة", subtitle: "نافس شلتك على خطوات اليوم")
-
-                    if !Cloud.isConfigured {
-                        notice("المجموعات مو مفعلة في هذي النسخة.")
-                    } else {
-                        if !friends.consented {
-                            consentCard
-                        }
-                        if editingProfile || !friends.hasName {
-                            profileEditor
-                        } else {
-                            profileCard
-                        }
-
-                        ForEach(friends.groups) { g in
-                            groupCard(g)
-                        }
-
-                        joinCreateCard
-
-                        if friends.offline {
-                            notice("ما فيه اتصال بالإنترنت. الأرقام تتحدث أول ما يرجع.")
-                        }
-                    }
-                }
-                .padding(.horizontal, 18)
-                .screenWidth()
-                .padding(.bottom, 30)
-            }
-            .refreshable { await friends.sync(force: true) }
-        }
-        .overlay(alignment: .top) { toastView }
-        .animation(.easeInOut(duration: 0.25), value: friends.toast)
-        .confirmationDialog(leaveTarget.map { friends.isOwner($0) ? "تحذف المجموعة لكل الأعضاء؟" : "تطلع من المجموعة؟" } ?? "",
-                            isPresented: Binding(get: { leaveTarget != nil }, set: { if !$0 { leaveTarget = nil } }),
-                            titleVisibility: .visible,
-                            presenting: leaveTarget) { g in
-            Button(friends.isOwner(g) ? "احذف المجموعة" : "اطلع", role: .destructive) {
-                Task { await friends.leave(g) }
-            }
-            Button("إلغاء", role: .cancel) {}
-        }
-        .sheet(item: $weekMember) { m in
-            MemberWeekView(name: m.name, emoji: m.emoji, days: m.days)
-                .appEnvironment()
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
-        }
-        .confirmationDialog(kickTarget.map { "تطلع \($0.member.name) من المجموعة؟" } ?? "",
-                            isPresented: Binding(get: { kickTarget != nil }, set: { if !$0 { kickTarget = nil } }),
-                            titleVisibility: .visible,
-                            presenting: kickTarget) { t in
-            Button("طلعه", role: .destructive) {
-                Task { await friends.kick(t.member, from: t.group) }
-            }
-            Button("إلغاء", role: .cancel) {}
-        }
-    }
-
-    // MARK: - البروفايل
-
-    private var profileEditor: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("عرف بنفسك")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-            InputField(title: "اسمك (يطلع لشلتك)", text: $friends.name, placeholder: "مثلا: أبو فهد")
-            if !friends.hasName {
-                Text("لازم تكتب اسمك عشان تنشئ مجموعة أو تدخل وحدة")
-                    .font(.system(size: 12, design: .rounded))
-                    .foregroundStyle(Palette.orange)
-            }
-            Text("اختار رمزك")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
-                .foregroundStyle(Palette.text2)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: FriendStore.emojis.count), spacing: 4) {
-                ForEach(FriendStore.emojis, id: \.self) { e in
-                    Button {
-                        Haptics.tap()
-                        friends.emoji = e
-                    } label: {
-                        Text(e)
-                            .font(.system(size: 22))
-                            .frame(maxWidth: .infinity, minHeight: 38)
-                            .background(Color.white.opacity(friends.emoji == e ? 0.16 : 0.04),
-                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .strokeBorder(friends.emoji == e ? Palette.cyan : .clear, lineWidth: 1.5)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            if editingProfile && friends.hasName {
-                Button("تم") {
-                    hideKeyboard()
-                    editingProfile = false
-                }
-                .buttonStyle(SoftButtonStyle(color: Palette.cyan))
-            }
-        }
-        .padding(16)
-        .glassCard()
-    }
-
-    private var profileCard: some View {
-        let level = health.progress.level.level
-        return HStack(spacing: 12) {
-            Text(friends.emoji)
-                .font(.system(size: 36))
-                .frame(width: 56, height: 56)
-                .background(Color.white.opacity(0.06), in: Circle())
-            VStack(alignment: .leading, spacing: 3) {
-                Text(friends.trimmedName)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text("مستوى \(Fmt.num(level)) · \(Rank.of(level: level).title)")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Palette.gold)
-            }
-            Spacer(minLength: 0)
-            Button {
-                editingProfile = true
-            } label: {
-                Image(systemName: "pencil")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 36, height: 36)
-                    .background(Color.white.opacity(0.07), in: Circle())
-            }
-        }
-        .padding(14)
-        .glassCard()
-    }
-
-    // MARK: - المجموعة
-
-    private struct Row: Identifiable {
-        let member: GroupMember
-        let name: String
-        let emoji: String
-        let level: Int
-        let total: Int      // خطوات اليوم
-        let days: [Int]     // الأسبوع كامل (الأحد ← السبت)
-        let isMe: Bool
-        let current: Bool
-        var id: String { member.id }
-    }
-
-    /// ترتيب اليوم في مصفوفة الأسبوع (الأحد = ٠)
-    private var todayIndex: Int {
-        let cal = AppCalendar.local
-        let start = cal.dateInterval(of: .weekOfYear, for: Date())?.start ?? AppCalendar.startOfToday()
-        let n = cal.dateComponents([.day], from: start, to: AppCalendar.startOfToday()).day ?? 0
-        return min(max(n, 0), 6)
-    }
-
-    private func rows(for g: CloudGroup) -> [Row] {
-        let week = FriendStore.weekKey
-        let myDays = health.week(offset: 0).map { $0.isFuture ? 0 : $0.steps }
-        let t = todayIndex
-        return g.members.map { m in
-            let me = friends.isMe(m)
-            let current = me || m.week == week
-            let days = me ? myDays : (current ? m.days : Array(repeating: 0, count: 7))
-            let total = t < days.count ? days[t] : 0
-            return Row(member: m,
-                       name: me ? friends.trimmedName : m.name,
-                       emoji: me ? friends.emoji : m.emoji,
-                       level: me ? health.progress.level.level : m.level,
-                       total: total,
-                       days: days,
-                       isMe: me,
-                       current: current)
-        }
-        .sorted { $0.total > $1.total }
-    }
-
-    private func groupCard(_ g: CloudGroup) -> some View {
-        let list = rows(for: g)
-        let leader = max(list.first?.total ?? 1, 1)
-        let owner = friends.isOwner(g)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(g.name)
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                if owner {
-                    Text("المسؤول")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(Palette.gold)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Palette.gold.opacity(0.14), in: Capsule())
-                }
-                Spacer()
-                Text("\(Fmt.num(g.members.count)) أعضاء")
-                    .font(.system(size: 12, design: .rounded))
-                    .foregroundStyle(Palette.text3)
-            }
-
-            codeRow(g)
-                .padding(.bottom, 4)
-
-            Text("ترتيب اليوم · اضغط على أي واحد تشوف أسبوعه")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(Palette.text2)
-
-            ForEach(Array(list.enumerated()), id: \.element.id) { i, r in
-                row(r, place: i + 1, leader: leader,
-                    king: i == 0 && list.count > 1 && r.total > 0,
-                    canKick: owner && !r.isMe, group: g)
-                if i < list.count - 1 {
-                    Divider().overlay(Color.white.opacity(0.08))
-                }
-            }
-
-            if list.count == 1 {
-                Text("باقي ما دخل أحد. أرسل الكود لشلتك 👆")
-                    .font(.system(size: 13, design: .rounded))
-                    .foregroundStyle(Palette.text2)
-                    .padding(.top, 4)
-            }
-
-            HStack {
-                Text(syncText)
-                    .font(.system(size: 11, design: .rounded))
-                    .foregroundStyle(Palette.text3)
-                Spacer()
-                Button(owner ? "احذف المجموعة" : "اطلع من المجموعة") {
-                    leaveTarget = g
-                }
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(Palette.pink)
-            }
-            .padding(.top, 6)
-        }
-        .padding(16)
-        .glassCard(tint: Palette.gold)
-    }
-
-    private var syncText: String {
-        guard let last = friends.lastSync else { return "يتحدث كل دقيقة" }
-        return "يتحدث كل دقيقة · آخر تحديث \(Self.relative.localizedString(for: last, relativeTo: Date()))"
-    }
-
-    private func codeRow(_ g: CloudGroup) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("كود المجموعة")
-                    .font(.system(size: 11, design: .rounded))
-                    .foregroundStyle(Palette.text3)
-                Text(g.code)
-                    .font(.system(size: 22, weight: .heavy, design: .monospaced))
-                    .foregroundStyle(Palette.cyan)
-                    .tracking(2)
-                    .environment(\.layoutDirection, .leftToRight)
-            }
-            Spacer()
-            Button {
-                UIPasteboard.general.string = g.code
-                Haptics.tap()
-                friends.toast = "نسخت الكود ✓"
-            } label: {
-                Image(systemName: "doc.on.doc")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 38, height: 38)
-                    .background(Color.white.opacity(0.07), in: Circle())
-            }
-            .foregroundStyle(.white)
-            ShareLink(item: FriendStore.inviteText(g)) {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 38, height: 38)
-                    .background(LinearGradient(colors: [Palette.violet, Palette.pink],
-                                                startPoint: .leading, endPoint: .trailing),
-                                in: Circle())
-            }
-            .foregroundStyle(.white)
-        }
-        .padding(12)
-        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
-
-    private func medal(_ place: Int) -> String {
-        switch place {
-        case 1: return "🥇"
-        case 2: return "🥈"
-        case 3: return "🥉"
-        default: return Fmt.num(place)
-        }
-    }
-
-    private func row(_ r: Row, place: Int, leader: Int, king: Bool, canKick: Bool, group: CloudGroup) -> some View {
-        let frac = min(Double(r.total) / Double(max(leader, 1)), 1)
-        let colors = r.isMe ? [Palette.cyan, Palette.blue] : Rank.of(level: r.level).colors
-        return HStack(spacing: 10) {
-            Text(medal(place))
-                .font(.system(size: place <= 3 ? 22 : 15, weight: .bold, design: .rounded))
-                .foregroundStyle(Palette.text2)
-                .frame(width: 30)
-            Text(r.emoji)
-                .font(.system(size: 26))
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    Text(r.isMe ? "\(r.name) (أنت)" : r.name)
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundStyle(r.isMe ? Palette.cyan : .white)
-                        .lineLimit(1)
-                    Text("مستوى \(Fmt.num(r.level))")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(Palette.gold)
-                }
-                if king {
-                    Text("ملك اليوم 👑")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Palette.gold)
-                }
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.08))
-                        Capsule()
-                            .fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
-                            .frame(width: max(g.size.width * frac, 4))
-                    }
-                }
-                .frame(height: 6)
-                if !r.isMe {
-                    Text(r.current
-                         ? "حدث \(Self.relative.localizedString(for: r.member.updatedAt, relativeTo: Date()))"
-                         : "ما فتح دربك اليوم")
-                        .font(.system(size: 10, design: .rounded))
-                        .foregroundStyle(Palette.text3)
-                }
-            }
-            Text(Fmt.num(r.total))
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if canKick {
-                Menu {
-                    Button(role: .destructive) {
-                        kickTarget = KickTarget(member: r.member, group: group)
-                    } label: {
-                        Label("طلعه من المجموعة", systemImage: "person.fill.xmark")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Palette.text2)
-                        .frame(width: 26, height: 30)
-                }
-            }
-        }
-        .padding(.vertical, 6)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            Haptics.tap()
-            weekMember = WeekSheet(id: r.id, name: r.name, emoji: r.emoji, days: r.days)
-        }
-    }
-
-    // MARK: - إنشاء ودخول
-
-    /// موافقة على المشاركة (قبل أي إرسال للسيرفر)
-    private var consentCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("قبل ما تدخل الشلة", systemImage: "hand.raised.fill")
-                .font(.system(size: 17, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-            Text("عشان تتنافس مع شلتك، دربك يرسل لسيرفر المجموعات:")
-                .font(.system(size: 13, design: .rounded))
-                .foregroundStyle(Palette.text2)
-            consentRow("person.fill", "اسمك ورمزك ومستواك")
-            consentRow("figure.walk", "مجموع خطواتك لكل يوم في الأسبوع")
-            Text("ما يشوفها إلا أعضاء مجموعاتك. وما ينرسل أي شي ثاني من «صحتي»، ولا موقعك ولا رقمك ولا إيميلك. وتقدر تحذف حسابك وبياناتك أي وقت من الإعدادات.")
-                .font(.system(size: 12, design: .rounded))
-                .foregroundStyle(Palette.text2)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                Button {
-                    Haptics.tap()
-                    friends.consented = true
-                    Task { await friends.sync(force: true) }
-                } label: {
-                    Label("أوافق", systemImage: "checkmark")
-                }
-                .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
-                Link(destination: AppLinks.privacy) {
-                    Text("سياسة الخصوصية")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Palette.cyan)
-                        .underline()
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(tint: Palette.cyan)
-    }
-
-    private func consentRow(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Palette.cyan)
-                .frame(width: 20)
-            Text(text)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-        }
-    }
-
-    private var joinCreateCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(friends.groups.isEmpty ? "ابدأ مع شلتك" : "مجموعة ثانية؟")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-
-            HStack(alignment: .bottom, spacing: 8) {
-                InputField(title: "عندك كود؟", text: $friends.pendingCode, placeholder: "ABCD1234")
-                Button("ادخل") {
-                    hideKeyboard()
-                    Task { await friends.joinGroup(code: friends.pendingCode) }
-                }
-                .buttonStyle(SoftButtonStyle(color: Palette.cyan))
-                .padding(.bottom, 6)
-            }
-
-            HStack {
-                Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
-                Text("أو")
-                    .font(.system(size: 12, design: .rounded))
-                    .foregroundStyle(Palette.text3)
-                Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
-            }
-
-            HStack(alignment: .bottom, spacing: 8) {
-                InputField(title: "أنشئ مجموعة جديدة", text: $newGroupName, placeholder: "اسم المجموعة (مثلا: شلة المشي)")
-                Button("أنشئ") {
-                    hideKeyboard()
-                    Task {
-                        if await friends.createGroup(named: newGroupName) {
-                            newGroupName = ""
-                        }
-                    }
-                }
-                .buttonStyle(SoftButtonStyle(color: Palette.pink))
-                .padding(.bottom, 6)
-            }
-
-            if friends.busy {
-                ProgressView().tint(.white)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        .padding(16)
-        .glassCard()
-        .disabled(!friends.hasName || !friends.consented || friends.busy)
-        .opacity(friends.hasName ? 1 : 0.5)
-    }
-
-    private func notice(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 13, design: .rounded))
-            .foregroundStyle(Color.white.opacity(0.8))
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glassCard(radius: 18, tint: Palette.orange)
-    }
-
-    @ViewBuilder
-    private var toastView: some View {
-        if let t = friends.toast {
-            Text(t)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Palette.card.opacity(0.95), in: Capsule())
-                .overlay(Capsule().strokeBorder(Palette.cyan.opacity(0.5), lineWidth: 1))
-                .shadow(color: Palette.cyan.opacity(0.3), radius: 10)
-                .padding(.top, 8)
-                .padding(.horizontal, 20)
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .onTapGesture { friends.toast = nil }
-                .task(id: t) {
-                    try? await Task.sleep(nanoseconds: 2_800_000_000)
-                    if friends.toast == t { friends.toast = nil }
-                }
-        }
-    }
-}
-
-// MARK: - أسبوع الشخص (لما تضغط عليه)
-
-struct MemberWeekView: View {
-    let name: String
-    let emoji: String
-    let days: [Int]
-    @EnvironmentObject var health: HealthStore
-    @EnvironmentObject var settings: AppSettings
-
-    var body: some View {
-        let dates = health.week(offset: 0)
-        let top = max(days.max() ?? 0, settings.goal, 1)
-        ZStack {
-            AppBackground()
-            VStack(spacing: 14) {
-                Text(emoji)
-                    .font(.system(size: 44))
-                    .padding(.top, 28)
-                Text(name)
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                Text("مجموع الأسبوع \(Fmt.num(days.reduce(0, +))) خطوة")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Palette.text2)
-
-                HStack(alignment: .bottom, spacing: 8) {
-                    ForEach(0..<7, id: \.self) { i in
-                        let v = i < days.count ? days[i] : 0
-                        let future = i < dates.count ? dates[i].isFuture : false
-                        let colors = BadgeTier.highest(for: v)?.colors ?? [Palette.cyan, Palette.blue]
-                        VStack(spacing: 6) {
-                            Text(future ? "–" : Fmt.thousands(v))
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                            Capsule()
-                                .fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
-                                .frame(height: max(6, 120 * CGFloat(v) / CGFloat(top)))
-                            Text(i < dates.count ? Fmt.weekday(dates[i].date) : "")
-                                .font(.system(size: 10, design: .rounded))
-                                .foregroundStyle(Palette.text2)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .opacity(future ? 0.3 : 1)
-                    }
-                }
-                .frame(height: 170, alignment: .bottom)
-                .padding(16)
-                .glassCard()
-
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 18)
-            .screenWidth()
-        }
-    }
-}
