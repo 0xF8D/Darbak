@@ -30,21 +30,7 @@ struct MemberAvatar: View {
         .frame(width: size, height: size)
         .overlay {
             if plus {
-                Circle()
-                    .strokeBorder(LinearGradient(colors: [Palette.goldLight, Palette.gold, Palette.goldDeep],
-                                                 startPoint: .top, endPoint: .bottom),
-                                  lineWidth: max(2, size * 0.07))
-                    .padding(-size * 0.09)
-                    .shadow(color: Palette.gold.opacity(0.7), radius: 6)
-            }
-        }
-        .overlay(alignment: .topTrailing) {
-            if plus {
-                Image(systemName: "crown.fill")
-                    .font(.system(size: size * 0.28, weight: .bold))
-                    .foregroundStyle(LinearGradient(colors: [Palette.goldLight, Palette.gold], startPoint: .top, endPoint: .bottom))
-                    .shadow(color: .black.opacity(0.5), radius: 2)
-                    .offset(x: size * 0.12, y: -size * 0.26)
+                PlusHalo(size: size)
             }
         }
         .overlay(alignment: .bottomLeading) {
@@ -54,6 +40,66 @@ struct MemberAvatar: View {
                 .offset(x: -size * 0.16, y: size * 0.12)
         }
         .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// إطار المشترك: هالة ذهبية تلف وتنبض، ولمعات حولها
+struct PlusHalo: View {
+    let size: CGFloat
+    @State private var spin = false
+    @State private var pulse = false
+
+    private var ring: CGFloat { max(2.5, size * 0.085) }
+
+    var body: some View {
+        ZStack {
+            // توهج ينبض
+            Circle()
+                .stroke(Palette.gold.opacity(pulse ? 0.55 : 0.25), lineWidth: ring * 2.2)
+                .blur(radius: ring * (pulse ? 2.2 : 1.4))
+                .padding(-ring * 1.2)
+            // الحلقة: ذهب متدرج يلف
+            Circle()
+                .strokeBorder(
+                    AngularGradient(colors: [Color(hex: 0xFFF6CF), Palette.gold, Color(hex: 0xFF9A3D), Palette.goldLight,
+                                             Palette.goldDeep, Color(hex: 0xFFF6CF)],
+                                    center: .center),
+                    lineWidth: ring)
+                .rotationEffect(.degrees(spin ? 360 : 0))
+                .padding(-ring * 1.15)
+            // خط لمعة أبيض يدور
+            Circle()
+                .trim(from: 0, to: 0.12)
+                .stroke(LinearGradient(colors: [.white.opacity(0), .white, .white.opacity(0)], startPoint: .leading, endPoint: .trailing),
+                        style: StrokeStyle(lineWidth: ring * 0.55, lineCap: .round))
+                .rotationEffect(.degrees(spin ? 360 * 2 : 0))
+                .padding(-ring * 0.7)
+            // حد داخلي رفيع
+            Circle()
+                .strokeBorder(Color.white.opacity(0.55), lineWidth: 0.8)
+                .padding(-ring * 0.15)
+            if size >= 34 {
+                sparkle(x: -0.36, y: -0.42, s: 0.16, on: pulse)
+                sparkle(x: 0.46, y: 0.30, s: 0.11, on: !pulse)
+                sparkle(x: 0.44, y: -0.18, s: 0.08, on: pulse)
+            }
+        }
+        .frame(width: size, height: size)
+        .allowsHitTesting(false)
+        .onAppear {
+            withAnimation(.linear(duration: 6).repeatForever(autoreverses: false)) { spin = true }
+            withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { pulse = true }
+        }
+    }
+
+    private func sparkle(x: CGFloat, y: CGFloat, s: CGFloat, on: Bool) -> some View {
+        Sparkle()
+            .fill(Color.white)
+            .frame(width: size * s * 2, height: size * s * 2)
+            .shadow(color: Palette.goldLight, radius: 3)
+            .scaleEffect(on ? 1 : 0.35)
+            .opacity(on ? 1 : 0.3)
+            .offset(x: size * x, y: size * y)
     }
 }
 
