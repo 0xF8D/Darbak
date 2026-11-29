@@ -95,7 +95,7 @@ struct PlusView: View {
                         feature("bell.badge.fill", "«تعداك فلان»", "يوصلك تنبيه لو أحد سبقك اليوم أو في التحدي")
                         feature("figure.walk.motion", "خله يمشي 👊", "ترسل لأحد في القروب «قم امشِ» ويوصله تنبيه")
                         feature("rectangle.on.rectangle", "ويدجت القروب", "على شاشة القفل: مركزك وكم باقي لك على اللي قدامك")
-                        feature("paintpalette.fill", "ثيمات", "ذهبي، ياقوتي، زمردي، وليلي")
+                        feature("paintpalette.fill", "ثيمات", "ذهبي، ياقوتي، وزمردي")
                         feature("sparkles", "هالة ذهبية", "حول صورتك في كل القروبات، والكل يعرف إنك داعم", last: true)
                     }
                     .padding(.horizontal, 16)
