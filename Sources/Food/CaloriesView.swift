@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 
 import SwiftUI
 

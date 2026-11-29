@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // الإشعارات بأوقات ثابتة (بتوقيت جوال الشخص):
 //   ٨:٣٠ الصبح  — صباح الخير وهدف اليوم
@@ -67,7 +67,7 @@ enum Reminder {
             add(morning, on: tomorrow, tag: "tomorrow",
                 body: "صباح الخير! هدفك اليوم \(goalText) خطوة، لا تنساه 🔥")
             add(evening, on: tomorrow, tag: "tomorrow",
-                body: "لا تنسى هدفك اليوم \(goalText) خطوة يا وحش 💪 افتح دربك وشوف كم باقي لك")
+                body: "لا تنسى هدفك اليوم \(goalText) خطوة يا وحش 💪 افتح خطوتك وشوف كم باقي لك")
         }
     }
 
@@ -76,7 +76,7 @@ enum Reminder {
         let interval = fire.timeIntervalSinceNow
         guard interval > 1 else { return }
         let content = UNMutableNotificationContent()
-        content.title = "دربك"
+        content.title = "خطوتك"
         content.body = body
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)

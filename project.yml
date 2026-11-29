@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "4.3"
-    CURRENT_PROJECT_VERSION: "26"
+    MARKETING_VERSION: "4.4"
+    CURRENT_PROJECT_VERSION: "27"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
   Darbak:
@@ -28,7 +28,7 @@ targets:
     info:
       path: Config/Info.plist
       properties:
-        CFBundleDisplayName: "دربك"
+        CFBundleDisplayName: "خطوتك"
         CFBundleDevelopmentRegion: ar
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -54,10 +54,10 @@ targets:
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
           - com.f8d.steps.refresh
-        NSHealthShareUsageDescription: "دربك يقرأ خطواتك ومسافتك وسعراتك والطوابق من الصحة (الجوال والساعة) عشان يحسب مستواك وتحدياتك ودروعك. لو دخلت شلة، ينرسل لها مجموع خطواتك اليومي بس."
-        NSMotionUsageDescription: "دربك يستخدم عداد خطوات الجوال عشان يحدث خطواتك مباشرة وأنت تمشي."
-        NSLocationWhenInUseUsageDescription: "الموقع يستخدم بس عشان يبقى دربك يحدث خطواتك بالخلفية (وضع المشي والتحديث التلقائي). ما نحفظ موقعك ولا نرسله لأحد."
-        NSLocationAlwaysAndWhenInUseUsageDescription: "اختار «دايما» عشان دربك يحدث خطواتك لأخوياك في القروب وأنت تمشي، حتى لو التطبيق مقفول. ما نحفظ موقعك ولا نرسله لأحد."
+        NSHealthShareUsageDescription: "خطوتك يقرأ خطواتك ومسافتك وسعراتك والطوابق من الصحة (الجوال والساعة) عشان يحسب مستواك وتحدياتك ودروعك. لو دخلت شلة، ينرسل لها مجموع خطواتك اليومي بس."
+        NSMotionUsageDescription: "خطوتك يستخدم عداد خطوات الجوال عشان يحدث خطواتك مباشرة وأنت تمشي."
+        NSLocationWhenInUseUsageDescription: "الموقع يستخدم بس عشان يبقى خطوتك يحدث خطواتك بالخلفية (وضع المشي والتحديث التلقائي). ما نحفظ موقعك ولا نرسله لأحد."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "اختار «دايما» عشان خطوتك يحدث خطواتك لأخوياك في القروب وأنت تمشي، حتى لو التطبيق مقفول. ما نحفظ موقعك ولا نرسله لأحد."
     entitlements:
       path: Config/Darbak.entitlements
       properties:
@@ -81,7 +81,7 @@ targets:
     info:
       path: Config/Widget-Info.plist
       properties:
-        CFBundleDisplayName: "دربك"
+        CFBundleDisplayName: "خطوتك"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:

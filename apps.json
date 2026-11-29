@@ -1,20 +1,20 @@
 {
-  "name": "دربك — 0xF8D",
+  "name": "خطوتك — 0xF8D",
   "identifier": "com.f8d.source",
   "apps": [
     {
-      "name": "دربك",
+      "name": "خطوتك",
       "bundleIdentifier": "com.f8d.steps",
       "developerName": "0xF8D",
       "subtitle": "عداد خطوات سعودي",
       "localizedDescription": "عداد خطوات: مستويات وتحديات وتنافس مع شلتك. يقرأ من «صحتي» والساعة، وفيه ويدجت وحاسبة سعرات. المطور: 0xF8D 🇸🇦 Saudi Made",
-      "iconURL": "https://raw.githubusercontent.com/0xF8D/Darbak/main/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/0xF8D/Khatwatak/main/icon.png",
       "tintColor": "22E1FF",
       "versions": [
         {
-          "version": "4.3",
-          "date": "2026-11-28",
-          "downloadURL": "https://github.com/0xF8D/Darbak/releases/download/latest/Darbak.ipa",
+          "version": "4.4",
+          "date": "2026-11-29",
+          "downloadURL": "https://github.com/0xF8D/Khatwatak/releases/download/latest/Khatwatak.ipa",
           "size": 3000000,
           "minOSVersion": "16.2"
         }

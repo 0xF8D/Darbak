@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // سجل الأبطال، وبطاقة دعوة القروب (صورة فيها الكود).
 
@@ -191,7 +191,7 @@ struct InviteCardView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("دربك")
+                    Text("خطوتك")
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
                         .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                     Spacer()
@@ -238,7 +238,7 @@ struct InviteCardView: View {
                 Spacer(minLength: 0)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    step(1, "حمّل دربك")
+                    step(1, "حمّل خطوتك")
                     step(2, "افتح «القروب» واضغط ＋")
                     step(3, "حط الكود وادخل")
                 }
@@ -291,7 +291,7 @@ struct InviteShareView: View {
                         .frame(maxHeight: 440)
                         .shadow(color: Palette.cyan.opacity(0.35), radius: 20)
                     ShareLink(item: Image(uiImage: image),
-                              subject: Text("دربك"),
+                              subject: Text("خطوتك"),
                               message: Text(FriendStore.inviteText(group)),
                               preview: SharePreview("قروب \(group.name)", image: Image(uiImage: image))) {
                         Label("أرسل الدعوة", systemImage: "square.and.arrow.up")

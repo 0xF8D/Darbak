@@ -1,6 +1,6 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
-// «دربك بلس»: ينشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، ويسوي تحديات، ويطلع حوله إطار ذهبي.
+// «خطوتك بلس»: ينشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، ويسوي تحديات، ويطلع حوله إطار ذهبي.
 // حاليا تجريبي: يتفعل بضغطة بدون دفع. لما ينزل على الآب ستور يصير شراء مرة وحدة.
 
 import SwiftUI
@@ -73,7 +73,7 @@ struct PlusView: View {
                     .padding(.top, 4)
 
                     HStack(spacing: 8) {
-                        Text("دربك")
+                        Text("خطوتك")
                             .foregroundStyle(.white)
                         Text("بلس")
                             .foregroundStyle(LinearGradient(colors: [Palette.goldLight, Palette.gold],

@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 
 import SwiftUI
 
@@ -56,7 +56,7 @@ struct HomeView: View {
                     if let msg = health.errorMessage, !health.hasAnyData {
                         hint(msg)
                     } else if !health.isLoading && !health.hasAnyData {
-                        hint("ما جتني خطوات. افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← دربك ← شغل «الكل».")
+                        hint("ما جتني خطوات. افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل».")
                     }
 
                     Text("© 0xF8D")
@@ -96,7 +96,7 @@ struct HomeView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("دربك")
+                Text("خطوتك")
                     .font(.system(size: 30, weight: .heavy, design: .rounded))
                     .foregroundStyle(LinearGradient(colors: [.white, Palette.cyan.opacity(0.75)], startPoint: .top, endPoint: .bottom))
                     .shadow(color: Palette.blue.opacity(0.6), radius: 10)

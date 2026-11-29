@@ -46,13 +46,13 @@ jobs:
           ldid -SConfig/Darbak.entitlements "$APP/Darbak"
           mkdir Payload
           cp -R "$APP" Payload/
-          zip -qr Darbak.ipa Payload
-          ls -lh Darbak.ipa
+          zip -qr Khatwatak.ipa Payload
+          ls -lh Khatwatak.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Darbak-ipa
-          path: Darbak.ipa
+          name: Khatwatak-ipa
+          path: Khatwatak.ipa
 
       - name: Publish release
         env:
@@ -63,8 +63,8 @@ jobs:
 
           # نسخة مرقمة (v2.1، v2.2 ...) بملاحظات الإصدار
           gh release delete "v$VERSION" --cleanup-tag -y || true
-          gh release create "v$VERSION" Darbak.ipa --title "دربك v$VERSION" --notes-file RELEASE_NOTES.md --latest=false
+          gh release create "v$VERSION" Khatwatak.ipa --title "خطوتك v$VERSION" --notes-file RELEASE_NOTES.md --latest=false
 
           # «latest»: نفس رابط التحميل الثابت دايمًا
           gh release delete latest --cleanup-tag -y || true
-          gh release create latest Darbak.ipa --title "دربك v$VERSION (آخر نسخة)" --notes-file RELEASE_NOTES.md
+          gh release create latest Khatwatak.ipa --title "خطوتك v$VERSION (آخر نسخة)" --notes-file RELEASE_NOTES.md

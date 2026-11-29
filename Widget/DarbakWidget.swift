@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // ويدجت الشاشة الرئيسية وشاشة القفل. يقرأ آخر بيانات حفظها التطبيق في App Group.
 // iOS هو اللي يقرر متى يحدثه (تقريبا كل ١٥-٣٠ دقيقة)، والتطبيق يطلب تحديث كل ما تغيرت الخطوات.
@@ -61,7 +61,7 @@ struct StepsWidget: Widget {
         StaticConfiguration(kind: kind, provider: StepsProvider()) { entry in
             StepsWidgetView(entry: entry)
         }
-        .configurationDisplayName("دربك")
+        .configurationDisplayName("خطوتك")
         .description("خطواتك اليوم وهدفك ومستواك")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
@@ -123,7 +123,7 @@ struct StepsWidgetView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Image(systemName: "figure.walk")
-                    Text("دربك")
+                    Text("خطوتك")
                     Spacer()
                     Text("⭐\(Fmt.num(s.level))")
                 }
@@ -186,7 +186,7 @@ struct StepsWidgetView: View {
             .frame(width: 120, height: 120)
 
             VStack(alignment: .leading, spacing: 7) {
-                Text("دربك")
+                Text("خطوتك")
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                 row("location.north.line.fill", "\(Fmt.dec(s.distanceKm)) كم", Palette.cyan)

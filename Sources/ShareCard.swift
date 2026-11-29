@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 
 import SwiftUI
 import UIKit
@@ -23,7 +23,7 @@ struct ShareCardView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("دربك")
+                    Text("خطوتك")
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                     Spacer()
@@ -74,7 +74,7 @@ struct ShareCardView: View {
                 HStack(spacing: 12) {
                     RankGem(style: rank.gem, size: 46, effects: false)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name.isEmpty ? "بطل دربك" : name)
+                        Text(name.isEmpty ? "بطل خطوتك" : name)
                             .font(.system(size: 17, weight: .heavy, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -146,7 +146,7 @@ struct ShareSheetView: View {
                         .shadow(color: Palette.violet.opacity(0.4), radius: 20)
 
                     ShareLink(item: Image(uiImage: image),
-                              preview: SharePreview("دربك", image: Image(uiImage: image))) {
+                              preview: SharePreview("خطوتك", image: Image(uiImage: image))) {
                         Label("شارك", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))

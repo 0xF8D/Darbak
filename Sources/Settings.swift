@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 
 import SwiftUI
 import UIKit
@@ -77,7 +77,7 @@ struct SettingsView: View {
         }
     }
 
-    /// دربك بلس
+    /// خطوتك بلس
     private var plusCard: some View {
         Button {
             showPlus = true
@@ -90,7 +90,7 @@ struct SettingsView: View {
                     .background(LinearGradient(colors: [Palette.goldLight, Palette.goldDeep], startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("دربك بلس")
+                    Text("خطوتك بلس")
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
                         .foregroundStyle(Palette.gold)
                     Text(plus.active ? "مفعّل ✓ تقدر تنشئ قروبات وتحديات" : "أنشئ قروبات وتحديات، وإطار ذهبي")
@@ -182,7 +182,7 @@ struct SettingsView: View {
             }
             .tint(Palette.cyan)
             if bg.needsAlways {
-                Text("عشان يشتغل: الإعدادات ← دربك ← الموقع ← اختار «دايما». ما نحفظ موقعك ولا نرسله لأحد.")
+                Text("عشان يشتغل: الإعدادات ← خطوتك ← الموقع ← اختار «دايما». ما نحفظ موقعك ولا نرسله لأحد.")
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -337,10 +337,10 @@ struct SettingsView: View {
             return ("hourglass", Palette.text2, "يتحقق من الصحة…", "لحظات.")
         case .noHistory:
             return ("exclamationmark.triangle.fill", Palette.orange, "الصحة مو مربوطة",
-                    "يقرأ آخر ٧ أيام بس من عداد الجوال، فمستواك ودروعك القديمة ما تنحسب.\nالحل: افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← دربك ← شغل «الكل».")
+                    "يقرأ آخر ٧ أيام بس من عداد الجوال، فمستواك ودروعك القديمة ما تنحسب.\nالحل: افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل».")
         case .blocked:
             return ("xmark.shield.fill", Palette.pink, "الصحة مقفلة على التطبيق",
-                    "البرنامج اللي ثبت فيه دربك شال صلاحية الصحة، فيقرأ آخر ٧ أيام بس.\nالحل: ثبته ببرنامج أو شهادة تدعم الصحة (HealthKit).")
+                    "البرنامج اللي ثبت فيه خطوتك شال صلاحية الصحة، فيقرأ آخر ٧ أيام بس.\nالحل: ثبته ببرنامج أو شهادة تدعم الصحة (HealthKit).")
         case .unavailable:
             return ("iphone.slash", Palette.text2, "الجهاز ما يدعم الصحة",
                     "يقرأ من عداد الجوال بس.")
@@ -450,7 +450,7 @@ struct SettingsView: View {
                 .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.violet, Palette.pink],
                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
                 .shadow(color: Palette.violet.opacity(0.7), radius: 10)
-            Text("دربك")
+            Text("خطوتك")
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
             Text("عداد خطوات: مستويات وتحديات وتنافس مع أخوياك في القروب")

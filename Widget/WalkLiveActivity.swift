@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // وضع المشي على شاشة القفل والجزيرة الديناميكية
 
@@ -78,7 +78,7 @@ struct WalkLockView: View {
             .frame(width: 56, height: 56)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("وضع المشي · دربك")
+                Text("وضع المشي · خطوتك")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(Palette.text2)
                 Text(Fmt.num(state.steps))

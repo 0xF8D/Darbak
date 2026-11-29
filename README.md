@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="docs/social-preview.png" width="100%" alt="دربك · Darbak">
+<img src="docs/social-preview.png" width="100%" alt="خطوتك · Khatwatak">
 
-# دربك · Darbak
+# خطوتك · Khatwatak
 
 عداد خطوات: مستويات وتحديات وتنافس مع أخوياك في القروب
 
-[![Download](https://img.shields.io/badge/Download-Darbak.ipa-22E1FF?style=for-the-badge)](https://github.com/0xF8D/Darbak/releases/download/latest/Darbak.ipa)
+[![Download](https://img.shields.io/badge/Download-Khatwatak.ipa-22E1FF?style=for-the-badge)](https://github.com/0xF8D/Khatwatak/releases/download/latest/Khatwatak.ipa)
 
 iOS 16.2+ · iPhone & iPad · by **0xF8D** · Saudi Made
 
@@ -29,7 +29,7 @@ iOS 16.2+ · iPhone & iPad · by **0xF8D** · Saudi Made
 - **التحديث التلقائي 🔄**: يرسل خطواتك للقروب وأنت تمشي حتى لو التطبيق مقفول
 - **تحديات القروب**: خطوات، طوابق، مسافة، أو أيام الهدف. سباق أو الأعلى، وبالمدة اللي تبيها
 - **قروب عام أو خاص**: الخاص فيه طلبات دخول يقبلها المالك أو المشرف
-- **دربك بلس 👑**: تنشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، وتسوي تحديات، وتنبيه «تعداك فلان»، و«خله يمشي 👊»، وويدجت القروب، وثيمات (ليلي، ذهبي، ياقوتي، زمردي)، وهالة ذهبية حول صورتك
+- **خطوتك بلس 👑**: تنشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، وتسوي تحديات، وتنبيه «تعداك فلان»، و«خله يمشي 👊»، وويدجت القروب، وثيمات (ليلي، ذهبي، ياقوتي، زمردي)، وهالة ذهبية حول صورتك
 - **سجل الأبطال 🏆**: التحديات اللي خلصت ومين فاز
 - **دروع** لكل يوم توصل فيه هدفك (ألوانها تتبع الثيم)
 - **ويدجت** وشاشة القفل، وويدجت لترتيبك في القروب
@@ -39,19 +39,19 @@ iOS 16.2+ · iPhone & iPad · by **0xF8D** · Saudi Made
 
 ## التثبيت
 
-1. حمّل [Darbak.ipa](https://github.com/0xF8D/Darbak/releases/download/latest/Darbak.ipa)
+1. حمّل [Khatwatak.ipa](https://github.com/0xF8D/Khatwatak/releases/download/latest/Khatwatak.ipa)
 2. ثبته بأي برنامج تثبيت (AltStore أو Sideloadly)
 3. اسمح للتطبيق يقرأ من «صحتي»
 
 مصدر AltStore:
 
 ```
-https://raw.githubusercontent.com/0xF8D/Darbak/main/apps.json
+https://raw.githubusercontent.com/0xF8D/Khatwatak/main/apps.json
 ```
 
 ## الخصوصية
 
-[سياسة الخصوصية كاملة](https://0xf8d.com/darbak/privacy) · [الدعم](https://0xf8d.com/darbak/support) · [الموقع](https://0xf8d.com/darbak)
+[سياسة الخصوصية كاملة](https://0xf8d.com/khatwatak/privacy) · [الدعم](https://0xf8d.com/khatwatak/support) · [الموقع](https://0xf8d.com/khatwatak)
 
 بياناتك تبقى في جوالك. لو دخلت قروب، ينحفظ اسمك ومستواك ومجموع خطواتك وطوابقك ومسافتك لكل يوم بس، وما يشوفها إلا أعضاء قروباتك. ما فيه حسابات ولا إيميل.
 
@@ -63,9 +63,9 @@ SwiftUI + XcodeGen، ويتبنى تلقائي على GitHub Actions مع كل �
 
 ## English
 
-**Darbak** is a step counter for iPhone & iPad with levels, weekly and monthly challenges, and groups (join with an 8-character code, live leaderboard, group challenges on steps, floors, distance or goal days, public or private groups with join requests). Steps come from Apple Health (iPhone + Apple Watch). Only your name, level and daily totals are shared, and only with your groups.
+**Khatwatak** is a step counter for iPhone & iPad with levels, weekly and monthly challenges, and groups (join with an 8-character code, live leaderboard, group challenges on steps, floors, distance or goal days, public or private groups with join requests). Steps come from Apple Health (iPhone + Apple Watch). Only your name, level and daily totals are shared, and only with your groups.
 
-[Download the latest IPA](https://github.com/0xF8D/Darbak/releases/download/latest/Darbak.ipa) and sideload it with AltStore or Sideloadly.
+[Download the latest IPA](https://github.com/0xF8D/Khatwatak/releases/download/latest/Khatwatak.ipa) and sideload it with AltStore or Sideloadly.
 
 ---
 

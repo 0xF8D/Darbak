@@ -1,7 +1,7 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // القروب: مجموعات بكود من ٨ خانات.
-// - المشترك في «دربك بلس» ينشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، والدخول مجاني للكل.
+// - المشترك في «خطوتك بلس» ينشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، والدخول مجاني للكل.
 // - القروب العام: تدخل بالكود على طول. الخاص: يوصل طلب للمالك ويقبلك أو يرفضك.
 // - المالك يعطي إشراف، وينقل الملكية، ويطلع أحد، ويسوي تحديات.
 // - اسمك وخطواتك يتحدثون كل دقيقة والتطبيق مفتوح (وبالخلفية لما iOS يسمح).
@@ -67,7 +67,7 @@ enum Cloud {
         case "too_many": return "وصلت الحد: ٣ قروبات"
         case "name_required": return "اكتب اسمك أول"
         case "group_name_required": return "اكتب اسم القروب"
-        case "plus_required": return "إنشاء القروبات لمشتركين دربك بلس"
+        case "plus_required": return "إنشاء القروبات لمشتركين خطوتك بلس"
         case "not_owner": return "هذي للمالك أو المشرف"
         case "not_configured": return "القروبات مو مفعلة في هذي النسخة"
         case "server_old": return "السيرفر يحتاج تحديث (شغّل ملفات supabase الجديدة)"
@@ -740,9 +740,9 @@ final class FriendStore: ObservableObject {
     // MARK: روابط الدعوة: darbak://join/ABCD1234
 
     func handleURL(_ url: URL) {
-        // darbak://join/CODE أو https://0xf8d.com/darbak/join/CODE
+        // darbak://join/CODE أو https://0xf8d.com/khatwatak/join/CODE (والرابط القديم /darbak/join/ يشتغل بعد)
         let isApp = url.scheme == "darbak" && url.host == "join"
-        let isWeb = (url.host ?? "").hasSuffix("0xf8d.com") && url.path.contains("/darbak/join/")
+        let isWeb = (url.host ?? "").hasSuffix("0xf8d.com") && (url.path.contains("/khatwatak/join/") || url.path.contains("/darbak/join/"))
         guard isApp || isWeb else { return }
         let code = url.lastPathComponent.uppercased().filter { $0.isLetter || $0.isNumber }
         guard code.count == 8 else { return }
@@ -755,7 +755,7 @@ final class FriendStore: ObservableObject {
 
     static func inviteText(_ g: CloudGroup) -> String {
         """
-        يا شباب تحدوني في دربك 👑
+        يا شباب تحدوني في خطوتك 👑
         ادخلوا قروبي «\(g.name)» بالكود: \(g.code)
 
         \(AppLinks.join(g.code).absoluteString)

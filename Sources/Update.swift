@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // يشيك على apps.json في GitHub (كل ٣ ساعات بالكثير)، ولو فيه نسخة أجدد
 // يطلع شريط في الصفحة الرئيسية: «فيه تحديث جديد».
@@ -6,17 +6,17 @@
 import SwiftUI
 
 enum AppLinks {
-    static let privacy = URL(string: "https://0xf8d.com/darbak/privacy")!
-    static let support = URL(string: "https://0xf8d.com/darbak/support")!
-    /// رابط دعوة القروب (يفتح صفحة فيها الكود وزر «افتح دربك»)
-    static func join(_ code: String) -> URL { URL(string: "https://0xf8d.com/darbak/join/\(code)")! }
+    static let privacy = URL(string: "https://0xf8d.com/khatwatak/privacy")!
+    static let support = URL(string: "https://0xf8d.com/khatwatak/support")!
+    /// رابط دعوة القروب (يفتح صفحة فيها الكود وزر «افتح خطوتك»)
+    static func join(_ code: String) -> URL { URL(string: "https://0xf8d.com/khatwatak/join/\(code)")! }
 }
 
 final class UpdateChecker: ObservableObject {
     static let shared = UpdateChecker()
 
-    static let sourceURL = URL(string: "https://raw.githubusercontent.com/0xF8D/Darbak/main/apps.json")!
-    static let pageURL = URL(string: "https://github.com/0xF8D/Darbak/releases/latest")!
+    static let sourceURL = URL(string: "https://raw.githubusercontent.com/0xF8D/Khatwatak/main/apps.json")!
+    static let pageURL = URL(string: "https://github.com/0xF8D/Khatwatak/releases/latest")!
 
     @Published private(set) var latest: String?
     @Published var dismissed: String? {
@@ -215,7 +215,7 @@ struct ForceUpdateGate: View {
                 .padding(.top, 6)
 
             Text(config.updateMessage.flatMap { $0.isEmpty ? nil : $0 }
-                 ?? "نزلت نسخة جديدة من دربك، حدّث عشان تكمل.")
+                 ?? "نزلت نسخة جديدة من خطوتك، حدّث عشان تكمل.")
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .multilineTextAlignment(.center)

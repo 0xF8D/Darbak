@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // ويدجت القروب (لمشتركين بلس): ترتيبك اليوم، وكم باقي لك على اللي قدامك.
 
@@ -32,7 +32,7 @@ struct GroupWidget: Widget {
             GroupWidgetView(entry: entry)
         }
         .configurationDisplayName("ترتيبك في القروب")
-        .description("مركزك اليوم وكم باقي لك على اللي قدامك (دربك بلس)")
+        .description("مركزك اليوم وكم باقي لك على اللي قدامك (خطوتك بلس)")
         .supportedFamilies([.accessoryRectangular, .accessoryInline, .systemSmall])
     }
 }
@@ -71,7 +71,7 @@ struct GroupWidgetView: View {
     }
 
     private var line: String {
-        guard let s = entry.snap, s.plus else { return "للمشتركين في دربك بلس" }
+        guard let s = entry.snap, s.plus else { return "للمشتركين في خطوتك بلس" }
         if s.myRank == 1 {
             if let b = s.behindName { return "أنت الأول 👑 قدام \(b) بـ \(Fmt.num(s.behindGap))" }
             return "أنت الأول 👑"
@@ -86,7 +86,7 @@ struct GroupWidgetView: View {
         let ok = s?.plus == true
         switch family {
         case .accessoryInline:
-            Text(ok ? "🏆 \(Fmt.num(s?.myRank ?? 0)) من \(Fmt.num(s?.count ?? 0)) · \(line)" : "دربك بلس")
+            Text(ok ? "🏆 \(Fmt.num(s?.myRank ?? 0)) من \(Fmt.num(s?.count ?? 0)) · \(line)" : "خطوتك بلس")
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
@@ -110,7 +110,7 @@ struct GroupWidgetView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "crown.fill")
                         .foregroundStyle(Palette.gold)
-                    Text(ok ? (s?.groupName ?? "القروب") : "دربك بلس")
+                    Text(ok ? (s?.groupName ?? "القروب") : "خطوتك بلس")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .lineLimit(1)

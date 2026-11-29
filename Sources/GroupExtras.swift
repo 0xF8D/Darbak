@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // مميزات بلس في القروب:
 // - «تعداك فلان»: تنبيه لو أحد سبقك اليوم أو في التحدي
@@ -146,7 +146,7 @@ extension FriendStore {
 
     func nudge(_ m: GroupMember, in g: CloudGroup) async {
         guard PlusStore.shared.active else {
-            await show("«خله يمشي» لمشتركين دربك بلس 👑")
+            await show("«خله يمشي» لمشتركين خطوتك بلس 👑")
             return
         }
         await run {

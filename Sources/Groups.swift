@@ -1,4 +1,4 @@
-// دربك — © 0xF8D
+// خطوتك — © 0xF8D
 //
 // صفحة القروب: الترتيب، التحدي، الطلبات، وصفحات الدخول والإنشاء والإعدادات.
 
@@ -813,7 +813,7 @@ struct FriendsView: View {
             Label("قبل ما تدخل القروب", systemImage: "hand.raised.fill")
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("عشان تتنافس مع أخوياك، دربك يرسل لسيرفر القروبات:")
+            Text("عشان تتنافس مع أخوياك، خطوتك يرسل لسيرفر القروبات:")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
             consentRow("person.fill", "اسمك ومستواك")
@@ -1021,7 +1021,7 @@ struct GroupSheet: View {
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(LinearGradient(colors: [Palette.goldLight, Palette.goldDeep], startPoint: .top, endPoint: .bottom))
                     .shadow(color: Palette.gold.opacity(0.6), radius: 12)
-                Text("إنشاء القروبات لمشتركين دربك بلس")
+                Text("إنشاء القروبات لمشتركين خطوتك بلس")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Text("تنشئ لين ٣ قروبات، وكل قروب لين ٥٠ شخص، وتسوي تحديات. وأخوياك يدخلون مجاناً.")
@@ -1031,7 +1031,7 @@ struct GroupSheet: View {
                 Button {
                     openPlus()
                 } label: {
-                    Label("شوف دربك بلس", systemImage: "crown.fill")
+                    Label("شوف خطوتك بلس", systemImage: "crown.fill")
                 }
                 .buttonStyle(NeonButtonStyle(colors: [Palette.goldLight, Palette.goldDeep]))
             }
@@ -1168,7 +1168,7 @@ struct MemberWeekView: View {
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.orange, Palette.pink]))
                     .disabled(nudged)
-                    Text(PlusStore.shared.active ? "يوصله تنبيه: «قم امشِ»" : "لمشتركين دربك بلس 👑")
+                    Text(PlusStore.shared.active ? "يوصله تنبيه: «قم امشِ»" : "لمشتركين خطوتك بلس 👑")
                         .font(.system(size: 11, design: .rounded))
                         .foregroundStyle(Palette.text3)
                 }

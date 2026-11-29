@@ -1,8 +1,8 @@
-# سياسة الخصوصية: دربك
+# سياسة الخصوصية: خطوتك
 
 **آخر تحديث:** ٢٩ نوفمبر ٢٠٢٦
 
-دربك تطبيق عداد خطوات من تطوير **0xF8D**. هذي الصفحة توضح وش البيانات اللي يستخدمها التطبيق، ووين تنحفظ، ومين يشوفها.
+خطوتك تطبيق عداد خطوات من تطوير **0xF8D**. هذي الصفحة توضح وش البيانات اللي يستخدمها التطبيق، ووين تنحفظ، ومين يشوفها.
 
 ## ١. البيانات اللي تبقى في جوالك
 هذي ما تطلع من جوالك أبداً:
@@ -16,7 +16,7 @@
 - **اسمك** اللي تختاره أنت.
 - **مستواك** في التطبيق.
 - **مجموع خطواتك وطوابقك ومسافتك لكل يوم** (آخر ٣٥ يوم بالكثير)، وهل وصلت هدفك ذاك اليوم، عشان تحديات القروب. **أرقام يومية بس**، بدون أي تفاصيل ثانية من «صحتي».
-- **هل أنت مشترك في «دربك بلس»** (عشان يطلع الإطار الذهبي).
+- **هل أنت مشترك في «خطوتك بلس»** (عشان يطلع الإطار الذهبي).
 - **رقم نسخة التطبيق.**
 - **معرّف عشوائي** يتسوى في جوالك، و**بصمة مشفرة** من رمز سري. الرمز نفسه ما يطلع من جوالك.
 
@@ -39,19 +39,19 @@
 التطبيق مو موجه للأطفال تحت ١٣ سنة، وما نجمع بياناتهم عن قصد.
 
 ## ٦. التواصل
-لأي سؤال عن الخصوصية: https://github.com/0xF8D/Darbak/issues
+لأي سؤال عن الخصوصية: https://github.com/0xF8D/Khatwatak/issues
 
 ---
 
-# Privacy Policy: Darbak
+# Privacy Policy: Khatwatak
 
 **Last updated:** November 29, 2026
 
-Darbak is a step counter developed by **0xF8D**.
+Khatwatak is a step counter developed by **0xF8D**.
 
 **Stays on your device:** steps, distance, active energy and flights read from Apple Health (read-only), phone pedometer data, water and food logs, goals and settings, and step totals imported from a Health export.
 
-**Sent to the groups server, only if you consent and join a group:** your chosen name, your level, daily totals of steps, floors and distance for up to the last 35 days (and whether you hit your goal that day) for group challenges, whether you have Darbak Plus, the app version, and a random device ID with a hashed secret. Members of your groups see this data; the developer can see aggregate stats to run the service. Data is hosted on Supabase.
+**Sent to the groups server, only if you consent and join a group:** your chosen name, your level, daily totals of steps, floors and distance for up to the last 35 days (and whether you hit your goal that day) for group challenges, whether you have Khatwatak Plus, the app version, and a random device ID with a hashed secret. Members of your groups see this data; the developer can see aggregate stats to run the service. Data is hosted on Supabase.
 
 **Never collected:** no login, email or phone number; no location is sent (Walk Mode and Auto Update use location only so iOS lets the app update your steps in the background); no ads, tracking, data selling or third-party sharing. Health data is never used for advertising or stored in iCloud.
 
@@ -59,4 +59,4 @@ Darbak is a step counter developed by **0xF8D**.
 
 **Children:** not directed to children under 13.
 
-**Contact:** https://github.com/0xF8D/Darbak/issues
+**Contact:** https://github.com/0xF8D/Khatwatak/issues
