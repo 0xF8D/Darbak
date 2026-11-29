@@ -16,17 +16,14 @@ extension Color {
     }
 }
 
-/// ثيمات التطبيق (ذهبي للكل، والباقي لمشتركين بلس)
+/// ثيمات التطبيق (نيون للكل، والباقي لمشتركين بلس)
 enum AppTheme: String, CaseIterable, Identifiable {
-    case gold, neon, night, ruby, emerald
-
-    /// الثيم المجاني (والافتراضي)
-    static let free: AppTheme = .gold
+    case neon, night, gold, ruby, emerald
 
     var id: String { rawValue }
 
     /// الثيم الحالي (التطبيق والويدجت يقرونه من App Group)
-    static var active: AppTheme = AppTheme(rawValue: SharedStore.defaults.string(forKey: "appTheme") ?? "") ?? .gold
+    static var active: AppTheme = AppTheme(rawValue: SharedStore.defaults.string(forKey: "appTheme") ?? "") ?? .neon
 
     var title: String {
         switch self {
