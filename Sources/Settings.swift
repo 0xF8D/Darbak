@@ -30,6 +30,7 @@ struct SettingsView: View {
     @State private var showAdmin = false
     @State private var showPlus = false
     @ObservedObject private var plus = PlusStore.shared
+    @ObservedObject private var bg = BackgroundSync.shared
     @State private var confirmDelete = false
     @State private var showImporter = false
     @State private var importing = false
@@ -47,6 +48,7 @@ struct SettingsView: View {
                         WaterGoalCard()
                         healthCard
                         toggles
+                        autoSyncCard
                         walkCard
                         if friends.isAdmin {
                             adminCard
@@ -161,6 +163,36 @@ struct SettingsView: View {
         .tint(Palette.cyan)
         .padding(16)
         .glassCard()
+    }
+
+    /// التحديث التلقائي بالخلفية
+    private var autoSyncCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $bg.enabled) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("🔄 التحديث التلقائي")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text("يرسل خطواتك للقروب وأنت تمشي حتى لو التطبيق مقفول. ياخذ بطارية قليلة جدا.")
+                        .font(.system(size: 12, design: .rounded))
+                        .foregroundStyle(Palette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Palette.cyan)
+            if bg.needsAlways {
+                Text("عشان يشتغل: الإعدادات ← دربك ← الموقع ← اختار «دايما». ما نحفظ موقعك ولا نرسله لأحد.")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Palette.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("افتح الإعدادات") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                .buttonStyle(SoftButtonStyle(color: Palette.orange))
+            }
+        }
+        .padding(16)
+        .glassCard(tint: Palette.cyan)
     }
 
     private var walkCard: some View {

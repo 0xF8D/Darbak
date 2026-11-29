@@ -26,7 +26,7 @@
 
 ## ٣. اللي ما نجمعه أبداً
 - ما فيه **تسجيل دخول**، ولا **إيميل**، ولا **رقم جوال**.
-- ما نرسل **موقعك**. «وضع المشي» يستخدم الموقع بس عشان يبقى التطبيق شغال بالخلفية، وما يحفظه ولا يرسله.
+- ما نرسل **موقعك**. «وضع المشي» و«التحديث التلقائي» يستخدمون الموقع بس عشان iOS يخلي التطبيق يحدث خطواتك بالخلفية، وما يحفظونه ولا يرسلونه.
 - ما فيه **إعلانات**، ولا **تتبع**، ولا **بيع بيانات**، ولا مشاركتها مع أي طرف ثالث.
 - بيانات «صحتي» **ما تُستخدم للإعلانات** ولا تنحفظ في iCloud.
 
@@ -53,7 +53,7 @@ Darbak is a step counter developed by **0xF8D**.
 
 **Sent to the groups server, only if you consent and join a group:** your chosen name, your level, daily totals of steps, floors and distance for up to the last 35 days (and whether you hit your goal that day) for group challenges, whether you have Darbak Plus, the app version, and a random device ID with a hashed secret. Members of your groups see this data; the developer can see aggregate stats to run the service. Data is hosted on Supabase.
 
-**Never collected:** no login, email or phone number; no location is sent (Walk Mode uses location only to keep the app running); no ads, tracking, data selling or third-party sharing. Health data is never used for advertising or stored in iCloud.
+**Never collected:** no login, email or phone number; no location is sent (Walk Mode and Auto Update use location only so iOS lets the app update your steps in the background); no ads, tracking, data selling or third-party sharing. Health data is never used for advertising or stored in iCloud.
 
 **Deleting your data:** Settings → "حسابك في القروب" → "احذف حسابي وبياناتي" deletes everything about you from the server immediately. On-device data is removed when you delete the app.
 

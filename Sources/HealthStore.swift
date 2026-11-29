@@ -355,7 +355,13 @@ final class HealthStore: ObservableObject {
         store.execute(q)
     }
 
+    /// نسجل مراقبة «صحتي» أول ما يشتغل التطبيق (حتى لو iOS شغله بالخلفية عشان خطوات جديدة)
+    func startBackgroundObserver() {
+        startObserver()
+    }
+
     private func startObserver() {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
         guard !observerStarted else { return }
         observerStarted = true
         let q = HKObserverQuery(sampleType: stepType, predicate: nil) { [weak self] _, completion, error in

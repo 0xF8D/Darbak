@@ -24,6 +24,8 @@ struct DarbakApp: App {
         UISegmentedControl.appearance().backgroundColor = UIColor(Palette.card)
         UISegmentedControl.appearance().setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
         UISegmentedControl.appearance().setTitleTextAttributes([.foregroundColor: UIColor.white.withAlphaComponent(0.7)], for: .normal)
+        // التحديث بالخلفية: لازم يتسجل أول ما يشتغل التطبيق
+        BackgroundSync.shared.launch()
     }
 
     var body: some Scene {

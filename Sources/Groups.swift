@@ -662,11 +662,14 @@ struct FriendsView: View {
                         tag("مشرف", Palette.cyan)
                     }
                 }
-                Text(r.isMe || r.current
-                     ? "\(Rank.of(level: r.level).title) · مستوى \(Fmt.num(r.level))"
-                     : "ما فتح دربك اليوم")
+                Text("\(Rank.of(level: r.level).title) · مستوى \(Fmt.num(r.level))")
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
+                if !r.isMe {
+                    Text(lastSeen(r.member.updatedAt))
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(Date().timeIntervalSince(r.member.updatedAt) < 3 * 3600 ? Palette.green.opacity(0.85) : Palette.orange.opacity(0.85))
+                }
             }
             Spacer(minLength: 4)
             Text(Fmt.num(r.total))
@@ -685,6 +688,13 @@ struct FriendsView: View {
             weekMember = WeekSheet(id: r.id, name: r.name, level: r.level, plus: r.plus, days: r.days,
                                    member: r.isMe ? nil : r.member, group: friends.selectedGroup)
         }
+    }
+
+    /// «آخر تحديث قبل ٥ د»
+    private func lastSeen(_ d: Date) -> String {
+        let s = Date().timeIntervalSince(d)
+        if s < 120 { return "● متصل الحين" }
+        return "آخر تحديث \(Self.relative.localizedString(for: d, relativeTo: Date()))"
     }
 
     private func tag(_ t: String, _ c: Color) -> some View {
