@@ -1,36 +1,146 @@
 // خطوتك — © 0xF8D
 //
 // «خطوتك بلس»: ينشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، ويسوي تحديات، ويطلع حوله إطار ذهبي.
-// حاليا تجريبي: يتفعل بضغطة بدون دفع. لما ينزل على الآب ستور يصير شراء مرة وحدة.
+// شراء مرة وحدة من الآب ستور (StoreKit). فيه منتجين: السعر العادي، وسعر العرض اللي يشغله الأدمن.
+// والأدمن يقدر يعطي بلس مجاني لأي أحد (للتجربة) من لوحة الأدمن.
 
 import SwiftUI
+import StoreKit
 
 final class PlusStore: ObservableObject {
     static let shared = PlusStore()
 
-    static let price = "١٩٫٩٩ ر.س"
+    static let regularID = "com.f8d.steps.plus"
+    static let offerID = "com.f8d.steps.plus.offer"
+    static let ids: Set<String> = [regularID, offerID]
+    static let fallbackPrice = "٢٩٫٩٩ ر.س"
     static let maxGroups = 3
     static let maxMembers = 50
 
-    @Published private(set) var active: Bool
+    /// اشتراه من الآب ستور
+    @Published private(set) var purchased: Bool
+    /// الأدمن عطاه بلس
+    @Published private(set) var granted: Bool
+    @Published private(set) var products: [String: Product] = [:]
+    @Published private(set) var busy = false
+    @Published var message: String?
+
+    var active: Bool { purchased || granted }
+
+    private let d = UserDefaults.standard
+    private var updates: Task<Void, Never>?
 
     init() {
-        active = UserDefaults.standard.bool(forKey: "plusActive")
+        purchased = d.bool(forKey: "plusPurchased")
+        granted = d.bool(forKey: "plusGranted")
+        updates = Task.detached { [weak self] in
+            for await result in Transaction.updates {
+                if case .verified(let t) = result {
+                    await t.finish()
+                    await self?.refreshEntitlements()
+                }
+            }
+        }
+        Task {
+            await refreshEntitlements()
+            await loadProducts()
+        }
     }
 
-    /// تجريبي: بدون دفع
-    func activate() {
-        set(true)
-        Haptics.success()
+    /// المنتج اللي يطلع للناس الحين (العرض لو الأدمن مشغله)
+    var product: Product? {
+        if RemoteConfig.shared.plusOffer, let p = products[Self.offerID] { return p }
+        return products[Self.regularID] ?? products[Self.offerID]
     }
 
-    func deactivate() {
-        set(false)
+    var priceText: String { product?.displayPrice ?? Self.fallbackPrice }
+
+    /// السعر العادي (يطلع مشطوب وقت العرض)
+    var regularPriceText: String? {
+        guard RemoteConfig.shared.plusOffer, products[Self.offerID] != nil else { return nil }
+        return products[Self.regularID]?.displayPrice
     }
 
-    private func set(_ v: Bool) {
-        active = v
-        UserDefaults.standard.set(v, forKey: "plusActive")
+    func loadProducts() async {
+        guard let list = try? await Product.products(for: Array(Self.ids)) else { return }
+        let map = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
+        await MainActor.run { self.products = map }
+    }
+
+    func refreshEntitlements() async {
+        var has = false
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let t) = result, Self.ids.contains(t.productID), t.revocationDate == nil {
+                has = true
+            }
+        }
+        await MainActor.run { self.setPurchased(has) }
+    }
+
+    func buy() async {
+        await MainActor.run { self.busy = true; self.message = nil }
+        if products.isEmpty { await loadProducts() }
+        guard let p = product else {
+            await MainActor.run {
+                self.busy = false
+                self.message = Distribution.isAppStore ? "الشراء مو متاح الحين، جرب بعد شوي" : "الشراء متاح في نسخة الآب ستور"
+            }
+            return
+        }
+        do {
+            let result = try await p.purchase()
+            switch result {
+            case .success(let v):
+                if case .verified(let t) = v {
+                    await t.finish()
+                    await MainActor.run {
+                        self.setPurchased(true)
+                        Haptics.success()
+                    }
+                } else {
+                    await MainActor.run { self.message = "ما قدرنا نتأكد من الشراء" }
+                }
+            case .pending:
+                await MainActor.run { self.message = "الشراء ينتظر موافقة" }
+            case .userCancelled:
+                break
+            @unknown default:
+                break
+            }
+        } catch {
+            await MainActor.run { self.message = "ما تم الشراء، جرب مرة ثانية" }
+        }
+        await MainActor.run { self.busy = false }
+    }
+
+    func restore() async {
+        await MainActor.run { self.busy = true; self.message = nil }
+        try? await AppStore.sync()
+        await refreshEntitlements()
+        await MainActor.run {
+            self.busy = false
+            self.message = self.purchased ? "رجع لك بلس ✓" : "ما لقينا شراء سابق على حسابك"
+        }
+    }
+
+    /// من السيرفر (الأدمن عطاك بلس)
+    func setGranted(_ v: Bool) {
+        guard v != granted else { return }
+        let was = active
+        granted = v
+        d.set(v, forKey: "plusGranted")
+        if was != active { changed() }
+    }
+
+    private func setPurchased(_ v: Bool) {
+        guard v != purchased else { return }
+        let was = active
+        purchased = v
+        d.set(v, forKey: "plusPurchased")
+        if was != active { changed() }
+    }
+
+    private func changed() {
         FriendStore.shared.plusChanged()
         ThemeStore.shared.plusChanged()
     }
@@ -40,6 +150,7 @@ final class PlusStore: ObservableObject {
 
 struct PlusView: View {
     @ObservedObject private var plus = PlusStore.shared
+    @ObservedObject private var config = RemoteConfig.shared
     @Environment(\.dismiss) private var dismiss
     @State private var glow = false
 
@@ -96,6 +207,7 @@ struct PlusView: View {
                         feature("figure.walk.motion", "خله يمشي 👊", "ترسل لأحد في القروب «قم امشِ» ويوصله تنبيه")
                         feature("rectangle.on.rectangle", "ويدجت القروب", "على شاشة القفل: مركزك وكم باقي لك على اللي قدامك")
                         feature("paintpalette.fill", "ثيمات", "ليلي، ذهبي، ياقوتي، وزمردي")
+                        feature("trophy.fill", "لوحة الصدارة بإطار ذهبي", "اسمك يطلع مميز بين كل الناس")
                         feature("sparkles", "هالة ذهبية", "حول صورتك في كل القروبات، والكل يعرف إنك داعم", last: true)
                     }
                     .padding(.horizontal, 16)
@@ -103,20 +215,34 @@ struct PlusView: View {
                     .padding(.top, 22)
 
                     if plus.active {
-                        Button {
-                            plus.deactivate()
-                        } label: {
-                            Text("إلغاء التفعيل (تجريبي)")
-                        }
-                        .buttonStyle(SoftButtonStyle(color: Palette.pink))
-                        .padding(.top, 22)
+                        Text(plus.purchased ? "شكراً لدعمك 💛 بلس لك مدى الحياة" : "بلس مفعّل لك من الإدارة")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Palette.text2)
+                            .padding(.top, 22)
                     } else {
+                        if let offer = config.plusOfferText, config.plusOffer {
+                            Text(offer)
+                                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color(hex: 0x3A2600))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Palette.gold, in: Capsule())
+                                .padding(.top, 20)
+                        }
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(PlusStore.price)
-                                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(Palette.gold)
-                                Text("مرة وحدة · مدى الحياة")
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    Text(plus.priceText)
+                                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                                        .foregroundStyle(Palette.gold)
+                                    if let old = plus.regularPriceText {
+                                        Text(old)
+                                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                            .foregroundStyle(Palette.text3)
+                                            .strikethrough()
+                                    }
+                                }
+                                Text("ادفع مرة وحدة، وتبقى لك للأبد")
                                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                                     .foregroundStyle(Palette.text2)
                             }
@@ -131,21 +257,45 @@ struct PlusView: View {
                         .padding(16)
                         .background(Palette.gold.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.gold, lineWidth: 1.5))
-                        .padding(.top, 20)
-
-                        Button {
-                            plus.activate()
-                        } label: {
-                            Label("فعّل بلس", systemImage: "crown.fill")
-                        }
-                        .buttonStyle(NeonButtonStyle(colors: [Palette.goldLight, Palette.goldDeep]))
                         .padding(.top, 14)
 
-                        Text("نسخة تجريبية: يتفعل بدون دفع")
+                        Button {
+                            Task { await plus.buy() }
+                        } label: {
+                            if plus.busy {
+                                ProgressView().tint(Color(hex: 0x3A2600))
+                            } else {
+                                Label("اشترك في بلس", systemImage: "crown.fill")
+                            }
+                        }
+                        .buttonStyle(NeonButtonStyle(colors: [Palette.goldLight, Palette.goldDeep]))
+                        .disabled(plus.busy)
+                        .padding(.top, 14)
+
+                        Button("استعادة المشتريات") {
+                            Task { await plus.restore() }
+                        }
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Palette.text2)
+                        .disabled(plus.busy)
+                        .padding(.top, 12)
+                    }
+
+                    if let m = plus.message {
+                        Text(m)
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Palette.text3)
+                            .foregroundStyle(Palette.orange)
+                            .multilineTextAlignment(.center)
                             .padding(.top, 10)
                     }
+
+                    HStack(spacing: 16) {
+                        Link("شروط الاستخدام", destination: AppLinks.terms)
+                        Link("سياسة الخصوصية", destination: AppLinks.privacy)
+                    }
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Palette.text3)
+                    .padding(.top, 16)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 30)

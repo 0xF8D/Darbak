@@ -14,13 +14,13 @@ final class ThemeStore: ObservableObject {
     init() {
         let saved = AppTheme.active
         // لو لغى بلس يرجع نيون
-        current = (saved == .neon || PlusStore.shared.active) ? saved : .neon
+        current = Self.allowed(saved) ? saved : .neon
         AppTheme.active = current
         applyUIKit()
     }
 
     func set(_ t: AppTheme) {
-        guard t == .neon || PlusStore.shared.active else { return }
+        guard Self.allowed(t) else { return }
         AppTheme.active = t
         SharedStore.defaults.set(t.rawValue, forKey: "appTheme")
         applyUIKit()
@@ -30,7 +30,12 @@ final class ThemeStore: ObservableObject {
     }
 
     func plusChanged() {
-        if !PlusStore.shared.active && current != .neon { set(.neon) }
+        if !Self.allowed(current) { set(.neon) }
+    }
+
+    /// نيون للكل، والباقي لبلس، وثيم هدية الدعوة
+    static func allowed(_ t: AppTheme) -> Bool {
+        t == .neon || PlusStore.shared.active || UserDefaults.standard.string(forKey: "bonusTheme") == t.rawValue
     }
 
     func applyUIKit() {
@@ -50,6 +55,7 @@ final class ThemeStore: ObservableObject {
 struct ThemePicker: View {
     @ObservedObject private var theme = ThemeStore.shared
     @ObservedObject private var plus = PlusStore.shared
+    @ObservedObject private var community = CommunityStore.shared
     let openPlus: () -> Void
 
     var body: some View {
@@ -59,7 +65,11 @@ struct ThemePicker: View {
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
-                if !plus.active {
+                if community.canPickBonus && !plus.active {
+                    Text("🎁 اختار ثيم هدية")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(Palette.green)
+                } else if !plus.active {
                     Text("الباقي لمشتركين بلس 👑")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.gold)
@@ -67,10 +77,16 @@ struct ThemePicker: View {
             }
             HStack(spacing: 8) {
                 ForEach(AppTheme.allCases) { t in
-                    let locked = t != .neon && !plus.active
+                    let locked = !ThemeStore.allowed(t)
                     let on = theme.current == t
                     Button {
-                        if locked { openPlus() } else { theme.set(t) }
+                        if locked && community.canPickBonus {
+                            community.pickBonus(t)
+                        } else if locked {
+                            openPlus()
+                        } else {
+                            theme.set(t)
+                        }
                     } label: {
                         VStack(spacing: 6) {
                             ZStack {

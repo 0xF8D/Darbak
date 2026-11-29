@@ -74,6 +74,7 @@ enum Cloud {
         case "nudge_wait": return "نكزته قبل شوي، جرب بعد ساعة"
         case "not_admin": return "هذي للأدمن بس"
         case "consent_required": return "لازم توافق على المشاركة أول"
+        case "bad_name": return "الاسم فيه كلمة غير مناسبة"
         default: return "صار خطأ، جرب مرة ثانية"
         }
     }
@@ -219,6 +220,7 @@ final class FriendStore: ObservableObject {
     private var syncing = false
     private var dirty = true
     private var lastPush = Date.distantPast
+    private var lastStatus = Date.distantPast
     private var nameWork: DispatchWorkItem?
     private var bgTask: UIBackgroundTaskIdentifier = .invalid
     /// السيرفر فيه groups.sql؟ (لو لا، نرسل البروفايل بالشكل القديم)
@@ -330,6 +332,10 @@ final class FriendStore: ObservableObject {
             }
             try await refreshGroups()
             await checkNudges()
+            if Date().timeIntervalSince(lastStatus) > 5 * 60 {
+                lastStatus = Date()
+                await CommunityStore.shared.refreshStatus()
+            }
         } catch {
             let isOffline = (error as? Cloud.Failure)?.code == "offline"
             await MainActor.run { self.offline = isOffline }
@@ -526,6 +532,10 @@ final class FriendStore: ObservableObject {
         let n = groupName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !n.isEmpty else {
             await show(Cloud.message(for: Cloud.Failure(code: "group_name_required")))
+            return false
+        }
+        guard !ContentFilter.isBad(n) else {
+            await show(Cloud.message(for: Cloud.Failure(code: "bad_name")))
             return false
         }
         return await run {
@@ -740,6 +750,13 @@ final class FriendStore: ObservableObject {
     // MARK: روابط الدعوة: darbak://join/ABCD1234
 
     func handleURL(_ url: URL) {
+        // دعوة صديق: darbak://invite/CODE أو https://0xf8d.com/khatwatak/i/CODE
+        let isInviteApp = url.scheme == "darbak" && url.host == "invite"
+        let isInviteWeb = (url.host ?? "").hasSuffix("0xf8d.com") && url.path.contains("/khatwatak/i/")
+        if isInviteApp || isInviteWeb {
+            CommunityStore.shared.receive(url.lastPathComponent)
+            return
+        }
         // darbak://join/CODE أو https://0xf8d.com/khatwatak/join/CODE (والرابط القديم /darbak/join/ يشتغل بعد)
         let isApp = url.scheme == "darbak" && url.host == "join"
         let isWeb = (url.host ?? "").hasSuffix("0xf8d.com") && (url.path.contains("/khatwatak/join/") || url.path.contains("/darbak/join/"))

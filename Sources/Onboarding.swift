@@ -1,0 +1,174 @@
+// خطوتك — © 0xF8D
+//
+// شاشة الترحيب: أول ما يفتح التطبيق. ٣ صفحات تشرح الفكرة، وآخرها الموافقة على
+// سياسة الخصوصية وشروط الاستخدام. تطلع مرة وحدة (ولو تغيرت الشروط نرفع الرقم).
+
+import SwiftUI
+
+enum Onboarding {
+    static let version = 1
+    static let key = "termsAccepted"
+
+    static var accepted: Bool {
+        UserDefaults.standard.integer(forKey: key) >= version
+    }
+
+    static func accept() {
+        UserDefaults.standard.set(version, forKey: key)
+    }
+}
+
+struct OnboardingView: View {
+    let done: () -> Void
+    @State private var page = 0
+    @State private var agreed = false
+
+    private struct Page {
+        let icon: String
+        let colors: [Color]
+        let title: String
+        let body: String
+    }
+
+    private var pages: [Page] {
+        [
+            Page(icon: "figure.walk", colors: [Palette.cyan, Palette.blue],
+                 title: "هلا فيك في خطوتك 👋",
+                 body: "عداد خطوات يقرأ من «صحتي» (الجوال والساعة)، ويحوّل مشيك لمستويات وتحديات."),
+            Page(icon: "diamond.fill", colors: [Palette.gold, Palette.orange],
+                 title: "مستويات وجواهر 💎",
+                 body: "كل خطوة تعطيك XP. اطلع من البرونزي لين الماسي، وخلّص تحديات الأسبوع والشهر."),
+            Page(icon: "person.3.fill", colors: [Palette.violet, Palette.pink],
+                 title: "تحدّ أخوياك 🔥",
+                 body: "ادخل قروب بكود، وشوف ترتيبكم كل يوم، ونافس كل الناس في لوحة الصدارة.")
+        ]
+    }
+
+    var body: some View {
+        ZStack {
+            AppBackground()
+            VStack(spacing: 0) {
+                TabView(selection: $page) {
+                    ForEach(Array(pages.enumerated()), id: \.offset) { i, p in
+                        pageView(p).tag(i)
+                    }
+                    consentPage.tag(pages.count)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .always))
+
+                if page < pages.count {
+                    Button {
+                        withAnimation { page += 1 }
+                    } label: {
+                        Text("التالي")
+                    }
+                    .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
+                } else {
+                    Button {
+                        Haptics.success()
+                        Onboarding.accept()
+                        done()
+                    } label: {
+                        Text("يلا نبدأ")
+                    }
+                    .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
+                    .disabled(!agreed)
+                    .opacity(agreed ? 1 : 0.5)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
+                }
+            }
+            .screenWidth()
+        }
+    }
+
+    private func pageView(_ p: Page) -> some View {
+        VStack(spacing: 22) {
+            Spacer()
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [p.colors[0].opacity(0.45), .clear], center: .center, startRadius: 4, endRadius: 110))
+                    .frame(width: 220, height: 220)
+                Image(systemName: p.icon)
+                    .font(.system(size: 64, weight: .bold))
+                    .foregroundStyle(LinearGradient(colors: p.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .shadow(color: p.colors[0].opacity(0.6), radius: 18)
+            }
+            Text(p.title)
+                .font(.system(size: 28, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            Text(p.body)
+                .font(.system(size: 16, weight: .medium, design: .rounded))
+                .foregroundStyle(Palette.text2)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 30)
+            Spacer()
+            Spacer()
+        }
+    }
+
+    private var consentPage: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer()
+            Image(systemName: "hand.raised.fill")
+                .font(.system(size: 44, weight: .bold))
+                .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
+                .frame(maxWidth: .infinity)
+            Text("خصوصيتك تهمنا")
+                .font(.system(size: 26, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 12) {
+                point("iphone", "خطواتك تنقرا من «صحتي» وتبقى في جوالك.")
+                point("person.3.fill", "لو دخلت قروب أو الصدارة، ينرسل اسمك ومجموع خطواتك اليومي بس، وبموافقتك.")
+                point("nosign", "ما فيه إعلانات ولا تتبع، وما نبيع بياناتك.")
+                point("trash.fill", "تقدر تحذف حسابك وبياناتك أي وقت من الإعدادات.")
+            }
+            .padding(16)
+            .glassCard()
+
+            Button {
+                Haptics.tap()
+                agreed.toggle()
+            } label: {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: agreed ? "checkmark.square.fill" : "square")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(agreed ? Palette.cyan : Palette.text2)
+                    Text("قرأت وأوافق على سياسة الخصوصية وشروط الاستخدام")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 18) {
+                Link("سياسة الخصوصية", destination: AppLinks.privacy)
+                Link("شروط الاستخدام", destination: AppLinks.terms)
+            }
+            .font(.system(size: 13, weight: .bold, design: .rounded))
+            .foregroundStyle(Palette.cyan)
+            Spacer()
+        }
+        .padding(.horizontal, 24)
+    }
+
+    private func point(_ icon: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Palette.cyan)
+                .frame(width: 22)
+            Text(text)
+                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}

@@ -30,7 +30,6 @@ struct SettingsView: View {
     @State private var showAdmin = false
     @State private var showPlus = false
     @ObservedObject private var plus = PlusStore.shared
-    @ObservedObject private var bg = BackgroundSync.shared
     @State private var confirmDelete = false
     @State private var showImporter = false
     @State private var importing = false
@@ -44,13 +43,19 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         plusCard
+                        if Cloud.isConfigured {
+                            nameCard
+                        }
                         ThemePicker(openPlus: { showPlus = true })
+                        if Cloud.isConfigured && friends.consented && friends.hasName {
+                            InviteCard()
+                        }
                         goalCard
                         WaterGoalCard()
                         healthCard
                         toggles
-                        autoSyncCard
                         walkCard
+                        BlockedCard()
                         if friends.isAdmin {
                             adminCard
                         }
@@ -166,34 +171,22 @@ struct SettingsView: View {
         .glassCard()
     }
 
-    /// التحديث التلقائي بالخلفية
-    private var autoSyncCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle(isOn: $bg.enabled) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("🔄 التحديث التلقائي")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
-                    Text("يرسل خطواتك للقروب وأنت تمشي حتى لو التطبيق مقفول. ياخذ بطارية قليلة جدا.")
-                        .font(.system(size: 12, design: .rounded))
-                        .foregroundStyle(Palette.text2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .tint(Palette.cyan)
-            if bg.needsAlways {
-                Text("عشان يشتغل: الإعدادات ← خطوتك ← الموقع ← اختار «دايما». ما نحفظ موقعك ولا نرسله لأحد.")
+    /// اسمك اللي يطلع في القروبات والصدارة
+    private var nameCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("اسمك", systemImage: "person.fill")
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+            InputField(title: "يطلع لأخوياك في القروب والصدارة", text: $friends.name, placeholder: "مثلا: أبو فلان")
+            if ContentFilter.isBad(friends.name) {
+                Text("الاسم فيه كلمة غير مناسبة، بيطلع للناس «مستخدم»")
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button("افتح الإعدادات") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                }
-                .buttonStyle(SoftButtonStyle(color: Palette.orange))
             }
         }
         .padding(16)
-        .glassCard(tint: Palette.cyan)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard()
     }
 
     private var walkCard: some View {
@@ -465,6 +458,13 @@ struct SettingsView: View {
                 .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.violet], startPoint: .leading, endPoint: .trailing))
             SaudiMadeBadge()
                 .padding(.vertical, 6)
+            HStack(spacing: 16) {
+                Link("شروط الاستخدام", destination: AppLinks.terms)
+                Link("سياسة الخصوصية", destination: AppLinks.privacy)
+                Link("الدعم", destination: AppLinks.support)
+            }
+            .font(.system(size: 12, weight: .semibold, design: .rounded))
+            .foregroundStyle(Palette.cyan)
             accountRow
             Text("© 2026 0xF8D — جميع الحقوق محفوظة")
                 .font(.system(size: 11, design: .rounded))

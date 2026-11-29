@@ -176,23 +176,26 @@ enum Progression {
         let v = values(from: start, to: end, today: today, steps: steps)
         let key = "w\(Int(start.timeIntervalSince1970))"
 
-        let total = clamp(roundUp(b * 7 * 11 / 10, 5_000), 35_000, 140_000)
-        let thr = clamp(roundUp(b, 1_000), 7_000, 15_000)
-        let big = clamp(roundUp(b * 3 / 2, 1_000), 10_000, 25_000)
+        let o = ChallengeOverrides.week(start)
+        let total = o["total"] ?? clamp(roundUp(b * 7 * 11 / 10, 5_000), 35_000, 140_000)
+        let thr = o["thr"] ?? clamp(roundUp(b, 1_000), 7_000, 15_000)
+        let nDays = min(max(o["days"] ?? 4, 1), 7)
+        let big = o["big"] ?? clamp(roundUp(b * 3 / 2, 1_000), 10_000, 25_000)
+        let xp = o["xp"] ?? weeklyXP
 
         return [
             Challenge(id: "\(key)-total", period: .week, icon: "figure.walk",
                       title: "امش \(Fmt.num(total)) خطوة هذا الأسبوع",
                       detail: "مجموع خطواتك من الأحد إلى السبت",
-                      value: v.reduce(0, +), target: total, xp: weeklyXP, countsDays: false),
+                      value: v.reduce(0, +), target: total, xp: xp, countsDays: false),
             Challenge(id: "\(key)-days", period: .week, icon: "calendar",
-                      title: "امش \(Fmt.num(thr)) خطوة في ٤ أيام",
-                      detail: "أي ٤ أيام من الأسبوع",
-                      value: v.filter { $0 >= thr }.count, target: 4, xp: weeklyXP, countsDays: true),
+                      title: "امش \(Fmt.num(thr)) خطوة في \(Fmt.num(nDays)) أيام",
+                      detail: "أي \(Fmt.num(nDays)) أيام من الأسبوع",
+                      value: v.filter { $0 >= thr }.count, target: nDays, xp: xp, countsDays: true),
             Challenge(id: "\(key)-big", period: .week, icon: "bolt.fill",
                       title: "يوم الأسبوع: امش \(Fmt.num(big)) خطوة",
                       detail: "في يوم واحد من الأسبوع",
-                      value: v.max() ?? 0, target: big, xp: weeklyXP, countsDays: false)
+                      value: v.max() ?? 0, target: big, xp: xp, countsDays: false)
         ]
     }
 
@@ -203,23 +206,26 @@ enum Progression {
         let days = cal.dateComponents([.day], from: start, to: end).day ?? 30
         let key = "m\(Int(start.timeIntervalSince1970))"
 
-        let total = clamp(roundUp(b * days * 11 / 10, 10_000), 150_000, 600_000)
-        let active = max(days * 2 / 3, 15)
-        let big = clamp(roundUp(b * 2, 1_000), 15_000, 30_000)
+        let o = ChallengeOverrides.month(start)
+        let total = o["total"] ?? clamp(roundUp(b * days * 11 / 10, 10_000), 150_000, 600_000)
+        let active = min(max(o["days"] ?? max(days * 2 / 3, 15), 1), days)
+        let thr = o["thr"] ?? 7_000
+        let big = o["big"] ?? clamp(roundUp(b * 2, 1_000), 15_000, 30_000)
+        let xp = o["xp"] ?? monthlyXP
 
         return [
             Challenge(id: "\(key)-total", period: .month, icon: "map.fill",
                       title: "امش \(k(total)) خطوة هذا الشهر",
                       detail: "مجموع خطواتك من أول الشهر إلى آخره",
-                      value: v.reduce(0, +), target: total, xp: monthlyXP, countsDays: false),
+                      value: v.reduce(0, +), target: total, xp: xp, countsDays: false),
             Challenge(id: "\(key)-active", period: .month, icon: "checkmark.circle.fill",
-                      title: "امش ٧٬٠٠٠ خطوة في \(Fmt.num(active)) يوم",
+                      title: "امش \(Fmt.num(thr)) خطوة في \(Fmt.num(active)) يوم",
                       detail: "أي \(Fmt.num(active)) يوم من الشهر",
-                      value: v.filter { $0 >= 7_000 }.count, target: active, xp: monthlyXP, countsDays: true),
+                      value: v.filter { $0 >= thr }.count, target: active, xp: xp, countsDays: true),
             Challenge(id: "\(key)-big", period: .month, icon: "crown.fill",
                       title: "يوم الشهر: امش \(Fmt.num(big)) خطوة",
                       detail: "في يوم واحد من الشهر",
-                      value: v.max() ?? 0, target: big, xp: monthlyXP, countsDays: false)
+                      value: v.max() ?? 0, target: big, xp: xp, countsDays: false)
         ]
     }
 }
@@ -298,5 +304,64 @@ final class ProgressEngine {
             ms = me
         }
         return xp
+    }
+}
+
+// MARK: - تعديل التحديات من الأدمن
+
+/// الأدمن يقدر يغير أرقام تحديات أسبوع أو شهر معين (للكل). المفاتيح:
+/// w-2026-11-29 (أول يوم بالأسبوع) و m-2026-11. والقيم: total, thr, days, big, xp.
+/// نحفظها كلها في الجوال عشان حسبة الـ XP القديمة تبقى ثابتة.
+enum ChallengeOverrides {
+    private static let lock = NSLock()
+    private static let storeKey = "challengeOverrides"
+    private static var map: [String: [String: Int]] = {
+        guard let data = UserDefaults.standard.data(forKey: storeKey),
+              let m = try? JSONDecoder().decode([String: [String: Int]].self, from: data) else { return [:] }
+        return m
+    }()
+
+    private static let dayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .autoupdatingCurrent
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    static func weekKey(_ start: Date) -> String {
+        lock.lock(); defer { lock.unlock() }
+        return "w-" + dayFormatter.string(from: start)
+    }
+
+    static func monthKey(_ start: Date) -> String {
+        lock.lock(); defer { lock.unlock() }
+        return "m-" + String(dayFormatter.string(from: start).prefix(7))
+    }
+
+    static func week(_ start: Date) -> [String: Int] { get(weekKey(start)) }
+    static func month(_ start: Date) -> [String: Int] { get(monthKey(start)) }
+
+    static func get(_ key: String) -> [String: Int] {
+        lock.lock(); defer { lock.unlock() }
+        return map[key] ?? [:]
+    }
+
+    /// من السيرفر
+    static func merge(_ incoming: [String: [String: Int]]) {
+        lock.lock()
+        var changed = false
+        for (k, v) in incoming where map[k] != v {
+            map[k] = v
+            changed = true
+        }
+        let snapshot = map
+        lock.unlock()
+        guard changed else { return }
+        if let data = try? JSONEncoder().encode(snapshot) {
+            UserDefaults.standard.set(data, forKey: storeKey)
+        }
+        HealthStore.shared.tick(force: true)
     }
 }

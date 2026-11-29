@@ -30,13 +30,15 @@ struct DarbakApp: App {
                     UpdateChecker.shared.check()
                     RemoteConfig.shared.refresh(force: true)
                     Reminder.requestAuthorization()
+                    _ = PlusStore.shared
+                    await CommunityStore.shared.refreshStatus()
                 }
                 .onReceive(timer) { _ in
                     health.tick()
                     WaterStore.shared.refreshDay()
                 }
                 .onOpenURL { url in
-                    // رابط دعوة: darbak://join/ABCD1234
+                    // رابط قروب: darbak://join/ABCD1234 ، ودعوة صديق: darbak://invite/A1B2C3D4
                     friends.handleURL(url)
                 }
                 .onChange(of: phase) { new in
@@ -52,6 +54,9 @@ struct DarbakApp: App {
                         friends.syncOnClose()
                         BackgroundRefresh.schedule()
                     }
+                }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { friends.handleURL(url) }
                 }
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.id)) {
@@ -80,6 +85,7 @@ struct RootView: View {
     @ObservedObject private var config = RemoteConfig.shared
     @ObservedObject private var theme = ThemeStore.shared
     @State private var tab: AppTab = .home
+    @State private var showOnboarding = !Onboarding.accepted
 
     private var locked: Bool { config.mustUpdate && !friends.isAdmin }
 
@@ -110,6 +116,10 @@ struct RootView: View {
         .allowsHitTesting(!locked)
         .animation(.easeInOut(duration: 0.35), value: locked)
         .overlay { ForceUpdateGate() }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView { showOnboarding = false }
+                .appEnvironment()
+        }
         .onChange(of: friends.importTick) { _ in
             // فتحت رابط دعوة: نوديك لصفحة القروب
             tab = .friends

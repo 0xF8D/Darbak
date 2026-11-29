@@ -114,6 +114,8 @@ struct FriendsView: View {
     @State private var sheet: SheetKind?
     @State private var weekMember: WeekSheet?
     @State private var codeInput = ""
+    @State private var boardTab = false
+    @ObservedObject private var community = CommunityStore.shared
 
     enum SheetKind: Identifiable {
         case join, create, challenge(CloudGroup), settings(CloudGroup), plus, history(CloudGroup)
@@ -162,6 +164,18 @@ struct FriendsView: View {
                             profileEditor
                         }
 
+                        if friends.consented && friends.hasName {
+                            Picker("", selection: $boardTab) {
+                                Text("قروبي").tag(false)
+                                Text("🏆 الصدارة").tag(true)
+                            }
+                            .pickerStyle(.segmented)
+                        }
+
+                        if boardTab && friends.consented && friends.hasName {
+                            LeaderboardSection()
+                        } else {
+
                         ForEach(friends.pending) { p in
                             pendingCard(p)
                         }
@@ -187,6 +201,7 @@ struct FriendsView: View {
                                 profileCard
                             }
                         }
+                        }
 
                         if friends.offline {
                             notice("ما فيه اتصال بالإنترنت. الأرقام تتحدث أول ما يرجع.")
@@ -206,7 +221,8 @@ struct FriendsView: View {
                 .appEnvironment()
         }
         .sheet(item: $weekMember) { m in
-            MemberWeekView(name: m.name, level: m.level, plus: m.plus, days: m.days, onNudge: nudgeAction(m))
+            MemberWeekView(name: m.name, level: m.level, plus: m.plus, days: m.days, onNudge: nudgeAction(m),
+                           memberID: m.member?.id, groupCode: m.group?.code)
                 .appEnvironment()
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
@@ -249,7 +265,16 @@ struct FriendsView: View {
 
     private var header: some View {
         HStack(alignment: .bottom) {
-            if let g = friends.selectedGroup {
+            if boardTab {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("الصدارة")
+                        .font(.system(size: 30, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text("أكثر الناس مشياً في خطوتك")
+                        .font(.system(size: 14, design: .rounded))
+                        .foregroundStyle(Palette.text2)
+                }
+            } else if let g = friends.selectedGroup {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text("\(Fmt.num(g.members.count)) عضو")
@@ -277,7 +302,7 @@ struct FriendsView: View {
                 }
             }
             Spacer()
-            if friends.selectedGroup != nil && friends.consented {
+            if !boardTab && friends.selectedGroup != nil && friends.consented {
                 HStack(spacing: 8) {
                     circleButton("plus") { sheet = .join }
                     if let g = friends.selectedGroup {
@@ -592,7 +617,7 @@ struct FriendsView: View {
             let current = me || m.week == week
             let days = me ? myDays : (current ? m.days : Array(repeating: 0, count: 7))
             return Row(member: m,
-                       name: me ? friends.trimmedName : m.name,
+                       name: me ? friends.trimmedName : (community.isBlocked(m.id) ? "مستخدم محظور" : m.name),
                        level: me ? health.progress.level.level : m.level,
                        plus: me ? plus.active : m.isPlus,
                        total: t < days.count ? days[t] : 0,
@@ -754,6 +779,11 @@ struct FriendsView: View {
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
             InputField(title: "اسمك (يطلع لأخوياك في القروب)", text: $friends.name, placeholder: "مثلا: أبو فلان")
+            if ContentFilter.isBad(friends.name) {
+                Text("الاسم فيه كلمة غير مناسبة، بيطلع للناس «مستخدم»")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Palette.orange)
+            }
             if editingProfile && friends.hasName {
                 Button("تم") {
                     hideKeyboard()
@@ -1111,6 +1141,8 @@ struct MemberWeekView: View {
     let plus: Bool
     let days: [Int]
     var onNudge: (() -> Void)? = nil
+    var memberID: String? = nil
+    var groupCode: String? = nil
     @State private var nudged = false
     @EnvironmentObject var health: HealthStore
     @EnvironmentObject var settings: AppSettings
@@ -1171,6 +1203,11 @@ struct MemberWeekView: View {
                     Text(PlusStore.shared.active ? "يوصله تنبيه: «قم امشِ»" : "لمشتركين خطوتك بلس 👑")
                         .font(.system(size: 11, design: .rounded))
                         .foregroundStyle(Palette.text3)
+                }
+
+                if let memberID {
+                    ReportBlockBar(id: memberID, name: name, group: groupCode)
+                        .padding(.top, 6)
                 }
 
                 Spacer(minLength: 0)

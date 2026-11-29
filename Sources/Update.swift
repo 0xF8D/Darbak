@@ -10,6 +10,30 @@ enum AppLinks {
     static let support = URL(string: "https://0xf8d.com/khatwatak/support")!
     /// رابط دعوة القروب (يفتح صفحة فيها الكود وزر «افتح خطوتك»)
     static func join(_ code: String) -> URL { URL(string: "https://0xf8d.com/khatwatak/join/\(code)")! }
+    static let terms = URL(string: "https://0xf8d.com/khatwatak/terms")!
+    /// رابط دعوة صديق (كود الدعوة = أول ٨ خانات من رقم حسابك)
+    static func invite(_ code: String) -> URL { URL(string: "https://0xf8d.com/khatwatak/i/\(code)")! }
+    static let appStoreSearch = URL(string: "itms-apps://search.itunes.apple.com/WebObjects/MZSearch.woa/wa/search?media=software&term=Khatwatak")!
+
+    /// وين يروح زر «حمّل التحديث»: نسخة الآب ستور ← الآب ستور، والنسخة اللي من GitHub ← GitHub
+    static var updatePage: URL {
+        if Distribution.isAppStore {
+            return RemoteConfig.shared.storeURL ?? appStoreSearch
+        }
+        return UpdateChecker.pageURL
+    }
+}
+
+enum Distribution {
+    /// منزّل من الآب ستور أو TestFlight (فيه إيصال)، مو مثبت من ملف IPA
+    static let isAppStore: Bool = {
+        #if targetEnvironment(simulator)
+        return false
+        #else
+        guard let url = Bundle.main.appStoreReceiptURL else { return false }
+        return url.lastPathComponent == "sandboxReceipt" || FileManager.default.fileExists(atPath: url.path)
+        #endif
+    }()
 }
 
 final class UpdateChecker: ObservableObject {
@@ -40,6 +64,8 @@ final class UpdateChecker: ObservableObject {
     }
 
     func check() {
+        // نسخة الآب ستور: الآب ستور نفسه يحدّث التطبيق، فما نشيك على GitHub
+        guard !Distribution.isAppStore else { return }
         guard Date().timeIntervalSince(lastCheck) > 3 * 3600 else { return }
         lastCheck = Date()
         let req = URLRequest(url: Self.sourceURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
@@ -79,13 +105,13 @@ struct UpdateBanner: View {
                     Text("فيه تحديث جديد v\(v)")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("ثبته فوق القديم، وبياناتك ما تروح")
+                    Text(Distribution.isAppStore ? "حدّثه من الآب ستور، وبياناتك ما تروح" : "ثبته فوق القديم، وبياناتك ما تروح")
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
                 Spacer(minLength: 4)
                 Button("حمله") {
-                    openURL(UpdateChecker.pageURL)
+                    openURL(AppLinks.updatePage)
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.cyan))
                 Button {
@@ -118,11 +144,18 @@ final class RemoteConfig: ObservableObject {
         let minVersion: String?
         let updateMessage: String?
         let announcement: Announcement?
+        let plusOffer: Bool?
+        let plusOfferText: String?
+        let storeUrl: String?
+        let challenges: [String: [String: Int]]?
     }
 
     @Published private(set) var minVersion: String?
     @Published private(set) var updateMessage: String?
     @Published private(set) var announcement: Announcement?
+    @Published private(set) var plusOffer = false
+    @Published private(set) var plusOfferText: String?
+    @Published private(set) var storeURL: URL?
     @Published var dismissedAnnouncement: Int {
         didSet { UserDefaults.standard.set(dismissedAnnouncement, forKey: "announcement.dismissed") }
     }
@@ -144,6 +177,10 @@ final class RemoteConfig: ObservableObject {
                 self.minVersion = p.minVersion
                 self.updateMessage = p.updateMessage
                 self.announcement = p.announcement
+                self.plusOffer = p.plusOffer ?? false
+                self.plusOfferText = p.plusOfferText
+                self.storeURL = p.storeUrl.flatMap { URL(string: $0) }
+                if let c = p.challenges { ChallengeOverrides.merge(c) }
             }
         }
     }
@@ -232,7 +269,7 @@ struct ForceUpdateGate: View {
             .padding(.top, 18)
 
             Button {
-                openURL(UpdateChecker.pageURL)
+                openURL(AppLinks.updatePage)
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.down.circle.fill")
@@ -251,7 +288,7 @@ struct ForceUpdateGate: View {
             .buttonStyle(.plain)
             .padding(.top, 22)
 
-            Label("ثبّته فوق القديم، وبياناتك ما تروح", systemImage: "checkmark.shield.fill")
+            Label(Distribution.isAppStore ? "حدّثه من الآب ستور، وبياناتك ما تروح" : "ثبّته فوق القديم، وبياناتك ما تروح", systemImage: "checkmark.shield.fill")
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(Palette.text3)
                 .padding(.top, 14)

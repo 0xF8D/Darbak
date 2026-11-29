@@ -26,6 +26,8 @@ struct StatsView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     ScreenTitle(title: "أرقامي")
 
+                    MonthRecapButton()
+
                     weekSwitcher(week)
 
                     Chart {

@@ -62,6 +62,7 @@ struct AdminView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var stats: AdminStats?
+    @State private var extras: AdminExtras?
     @State private var loading = false
     @State private var error: String?
     @State private var filled = false
@@ -96,6 +97,7 @@ struct AdminView: View {
                             Text("التحكم").tag(1)
                             Text("الناس").tag(2)
                             Text("المجموعات").tag(3)
+                            Text("البلاغات").tag(4)
                         }
                         .pickerStyle(.segmented)
 
@@ -109,8 +111,20 @@ struct AdminView: View {
                             case 1:
                                 updateCard(s)
                                 announceCard
+                                if let e = extras {
+                                    PlusAdminCard(extras: e, act: act)
+                                    ChallengesAdminCard(extras: e, act: act)
+                                } else {
+                                    notice("شغّل ملف supabase/v5.sql عشان تطلع إعدادات بلس والتحديات")
+                                }
                             case 2: usersList(s)
-                            default: groupsList(s)
+                            case 3: groupsList(s)
+                            default:
+                                if let e = extras {
+                                    ReportsAdminList(extras: e, act: act)
+                                } else {
+                                    notice("شغّل ملف supabase/v5.sql عشان تشتغل البلاغات")
+                                }
                             }
                         } else if loading {
                             ProgressView().tint(.white)
@@ -164,6 +178,9 @@ struct AdminView: View {
             let data = try await friends.adminCall("darbak_admin_stats")
             let s = try JSONDecoder().decode(AdminStats.self, from: data)
             stats = s
+            if let e = try? await friends.adminCall("darbak_admin_extras") {
+                extras = try? JSONDecoder().decode(AdminExtras.self, from: e)
+            }
             error = nil
             if !filled {
                 filled = true
@@ -410,6 +427,27 @@ struct AdminView: View {
                                 toast = "نسخت رقمه"
                             } label: {
                                 Label("انسخ رقمه", systemImage: "doc.on.doc")
+                            }
+                            if let e = extras {
+                                let granted = e.isGranted(u.id)
+                                Button {
+                                    Task { await act("darbak_admin_set_member", ["p_member": u.id, "p_field": "plus", "p_value": !granted],
+                                                     done: granted ? "انشال بلس" : "تفعّل بلس له 👑") }
+                                } label: {
+                                    Label(granted ? "شيل بلس المجاني" : "فعّل له بلس مجاني", systemImage: "crown.fill")
+                                }
+                                let hidden = e.isHidden(u.id)
+                                Button {
+                                    Task { await act("darbak_admin_set_member", ["p_member": u.id, "p_field": "hidden", "p_value": !hidden],
+                                                     done: hidden ? "رجع للصدارة" : "انخفى من الصدارة") }
+                                } label: {
+                                    Label(hidden ? "رجّعه للصدارة" : "اخفه من الصدارة", systemImage: "eye.slash")
+                                }
+                                Button {
+                                    Task { await act("darbak_admin_rename", ["p_member": u.id, "p_name": "مستخدم"], done: "تغير اسمه") }
+                                } label: {
+                                    Label("سمّه «مستخدم»", systemImage: "textformat")
+                                }
                             }
                             Button(role: .destructive) {
                                 deleteUser = u
