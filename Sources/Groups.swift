@@ -25,7 +25,7 @@ struct MemberAvatar: View {
                 .fill(rank.gradient)
             Text(initial)
                 .font(.system(size: size * 0.42, weight: .heavy, design: .rounded))
-                .foregroundStyle(rank.gem == .silver || rank.gem == .diamond ? Color(hex: 0x16203A) : .white)
+                .foregroundStyle(rank.gem == .silver || rank.gem == .diamond || rank.gem == .gold ? Color(hex: 0x16203A) : .white)
         }
         .frame(width: size, height: size)
         .overlay {
@@ -293,7 +293,7 @@ struct FriendsView: View {
             Text("ادخل قروب أخوياك")
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
-            Text("اطلب الكود من صاحب القروب وحطه هنا")
+            Text("اطلب الكود من مالك القروب وحطه هنا")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
             CodeEntry(code: $codeInput)
@@ -402,7 +402,7 @@ struct FriendsView: View {
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                Text("انتظر لين صاحب القروب يقبلك")
+                Text("انتظر لين المالك يقبلك")
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.text2)
             }
@@ -603,7 +603,7 @@ struct FriendsView: View {
                         Text("👑").font(.system(size: 13))
                     }
                     if role == "owner" {
-                        tag("صاحب القروب", Palette.gold)
+                        tag("المالك", Palette.gold)
                     } else if role == "admin" {
                         tag("مشرف", Palette.cyan)
                     }
@@ -887,7 +887,7 @@ struct GroupSheet: View {
 
     private var joinTab: some View {
         VStack(spacing: 14) {
-            Text("اطلب الكود من صاحب القروب")
+            Text("اطلب الكود من مالك القروب")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
             CodeEntry(code: $code)

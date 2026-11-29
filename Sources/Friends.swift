@@ -2,8 +2,8 @@
 //
 // القروب: مجموعات بكود من ٨ خانات.
 // - المشترك في «دربك بلس» ينشئ لين ٣ قروبات (كل قروب لين ٥٠ شخص)، والدخول مجاني للكل.
-// - القروب العام: تدخل بالكود على طول. الخاص: يوصل طلب لصاحب القروب ويقبلك أو يرفضك.
-// - صاحب القروب يعطي إشراف، وينقل الملكية، ويطلع أحد، ويسوي تحديات.
+// - القروب العام: تدخل بالكود على طول. الخاص: يوصل طلب للمالك ويقبلك أو يرفضك.
+// - المالك يعطي إشراف، وينقل الملكية، ويطلع أحد، ويسوي تحديات.
 // - اسمك وخطواتك يتحدثون كل دقيقة والتطبيق مفتوح (وبالخلفية لما iOS يسمح).
 // السيرفر: Supabase (الدوال في supabase/schema.sql و groups.sql).
 
@@ -62,13 +62,13 @@ enum Cloud {
         switch (error as? Failure)?.code ?? "" {
         case "offline": return "ما فيه اتصال بالإنترنت"
         case "not_found": return "الكود غلط، تأكد منه"
-        case "banned": return "صاحب القروب طلعك منه"
+        case "banned": return "المالك طلعك من القروب"
         case "full": return "القروب مليان (٥٠ شخص)"
         case "too_many": return "وصلت الحد: ٣ قروبات"
         case "name_required": return "اكتب اسمك أول"
         case "group_name_required": return "اكتب اسم القروب"
         case "plus_required": return "إنشاء القروبات لمشتركين دربك بلس"
-        case "not_owner": return "هذي لصاحب القروب أو المشرف"
+        case "not_owner": return "هذي للمالك أو المشرف"
         case "not_configured": return "القروبات مو مفعلة في هذي النسخة"
         case "server_old": return "السيرفر يحتاج تحديث (شغّل groups.sql)"
         case "not_admin": return "هذي للأدمن بس"
@@ -97,7 +97,7 @@ struct GroupMember: Codable, Identifiable, Equatable {
     var isAdmin: Bool { role == "admin" }
 }
 
-/// طلب دخول لقروب خاص (يشوفه صاحب القروب والمشرفين)
+/// طلب دخول لقروب خاص (يشوفه المالك والمشرفين)
 struct JoinRequest: Codable, Identifiable, Equatable {
     let id: String
     let name: String
@@ -264,12 +264,12 @@ final class FriendStore: ObservableObject {
 
     func isMe(id: String) -> Bool { id.lowercased() == myID }
 
-    /// تقدر تدير القروب؟ (صاحبه أو مشرف)
+    /// تقدر تدير القروب؟ (المالك أو مشرف)
     func canManage(_ g: CloudGroup) -> Bool {
         isOwner(g) || g.members.contains { isMe($0) && $0.isAdmin }
     }
 
-    /// كم قروب أنت صاحبه
+    /// كم قروب أنت مالكه
     var ownedCount: Int { groups.filter { isOwner($0) }.count }
 
     var selectedGroup: CloudGroup? {
@@ -561,7 +561,7 @@ final class FriendStore: ObservableObject {
                 if !reply.hasPrefix("pending|") { self.selectedCode = code }
             }
             if reply.hasPrefix("pending|") {
-                return "أرسلنا طلبك لـ«\(reply.dropFirst(8))». انتظر لين صاحب القروب يقبلك ⏳"
+                return "أرسلنا طلبك لـ«\(reply.dropFirst(8))». انتظر لين المالك يقبلك ⏳"
             }
             return "دخلت «\(reply)» 🎉"
         }
@@ -598,7 +598,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code, "p_member": m.id]) { _, n in n }
             _ = try await self.callV2("darbak_transfer_owner", params)
             try await self.refreshGroups()
-            return "صار \(m.name) صاحب القروب، وأنت مشرف"
+            return "صار \(m.name) المالك، وأنت مشرف"
         }
     }
 

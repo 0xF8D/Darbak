@@ -31,9 +31,9 @@ struct Rank: Identifiable {
     func contains(_ level: Int) -> Bool { level >= from && level <= to }
 
     static let all: [Rank] = [
-        Rank(title: "برونزي", colors: [Color(hex: 0xE8A36A), Color(hex: 0x9C5A2C)], from: 1, to: 9, gem: .bronze),
+        Rank(title: "برونزي", colors: [Color(hex: 0xC9774C), Color(hex: 0x6E2E16)], from: 1, to: 9, gem: .bronze),
         Rank(title: "فضي", colors: [Color(hex: 0xE6ECF5), Color(hex: 0x8B97AD)], from: 10, to: 24, gem: .silver),
-        Rank(title: "ذهبي", colors: [Color(hex: 0xFFE08A), Color(hex: 0xC08A1C)], from: 25, to: 44, gem: .gold),
+        Rank(title: "ذهبي", colors: [Color(hex: 0xFFE14D), Color(hex: 0xE0A800)], from: 25, to: 44, gem: .gold),
         Rank(title: "ياقوتي", colors: [Color(hex: 0xFF5C77), Color(hex: 0x9C0C24)], from: 45, to: 64, gem: .ruby),
         Rank(title: "ملكي", colors: [Color(hex: 0xC48CFF), Color(hex: 0x5F1FB8)], from: 65, to: 84, gem: .royal),
         Rank(title: "ماسي", colors: [Color(hex: 0xE9FCFF), Color(hex: 0x4FB6E8)], from: 85, to: LevelInfo.maxLevel, gem: .diamond)

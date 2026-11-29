@@ -557,7 +557,7 @@ struct GroupSettingsSheet: View {
     private var actionTitle: String {
         switch action {
         case .kick(let m)?: return "تطلع \(m.name) من القروب؟ (ما يقدر يرجع بنفس الكود)"
-        case .transfer(let m)?: return "\(m.name) بيصير صاحب القروب، وأنت تصير مشرف"
+        case .transfer(let m)?: return "\(m.name) بيصير المالك، وأنت تصير مشرف"
         case nil: return ""
         }
     }
@@ -644,7 +644,7 @@ struct GroupSettingsSheet: View {
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text(m.isOwner ? "صاحب القروب" : (m.isAdmin ? "مشرف" : "عضو"))
+                        Text(m.isOwner ? "المالك" : (m.isAdmin ? "مشرف" : "عضو"))
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .foregroundStyle(m.isOwner ? Palette.gold : (m.isAdmin ? Palette.cyan : Palette.text3))
                     }

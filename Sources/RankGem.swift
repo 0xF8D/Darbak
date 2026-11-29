@@ -11,9 +11,9 @@ enum GemStyle: Int {
     /// فاتح، وسط، غامق، أغمق
     var palette: [Color] {
         switch self {
-        case .bronze: return [Color(hex: 0xF6C79A), Color(hex: 0xC47A3E), Color(hex: 0x8A4A1C), Color(hex: 0x5A2C0C)]
+        case .bronze: return [Color(hex: 0xE0A183), Color(hex: 0xA5512E), Color(hex: 0x6E2E16), Color(hex: 0x3E170A)]
         case .silver: return [Color(hex: 0xFFFFFF), Color(hex: 0xC9D3E3), Color(hex: 0x8B97AD), Color(hex: 0x56627A)]
-        case .gold: return [Color(hex: 0xFFF3B8), Color(hex: 0xF2C14E), Color(hex: 0xC08A1C), Color(hex: 0x7A5208)]
+        case .gold: return [Color(hex: 0xFFFBD0), Color(hex: 0xFFD819), Color(hex: 0xE0A800), Color(hex: 0x8A6500)]
         case .ruby: return [Color(hex: 0xFF9AA8), Color(hex: 0xE0213F), Color(hex: 0x9C0C24), Color(hex: 0x5C0414)]
         case .royal: return [Color(hex: 0xE8C8FF), Color(hex: 0x9B4DFF), Color(hex: 0x5F1FB8), Color(hex: 0x2C0A66)]
         case .diamond: return [Color(hex: 0xFFFFFF), Color(hex: 0xD9FBFF), Color(hex: 0x8FE9FF), Color(hex: 0x4FB6E8)]
@@ -22,9 +22,9 @@ enum GemStyle: Int {
 
     var glow: Color {
         switch self {
-        case .bronze: return Color(hex: 0xD98C4C)
+        case .bronze: return Color(hex: 0xB5603A)
         case .silver: return Color(hex: 0xD6DEEB)
-        case .gold: return Color(hex: 0xF2C14E)
+        case .gold: return Color(hex: 0xFFD400)
         case .ruby: return Color(hex: 0xFF3A5C)
         case .royal: return Color(hex: 0xB46BFF)
         case .diamond: return Color(hex: 0x9FF0FF)
