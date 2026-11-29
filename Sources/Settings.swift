@@ -44,6 +44,7 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         plusCard
+                        ThemePicker(openPlus: { showPlus = true })
                         goalCard
                         WaterGoalCard()
                         healthCard

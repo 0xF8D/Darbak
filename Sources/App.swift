@@ -15,15 +15,7 @@ struct DarbakApp: App {
     private let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     init() {
-        let tab = UITabBarAppearance()
-        tab.configureWithOpaqueBackground()
-        tab.backgroundColor = UIColor(Palette.bgTop)
-        UITabBar.appearance().standardAppearance = tab
-        UITabBar.appearance().scrollEdgeAppearance = tab
-        UISegmentedControl.appearance().selectedSegmentTintColor = UIColor(Palette.blue)
-        UISegmentedControl.appearance().backgroundColor = UIColor(Palette.card)
-        UISegmentedControl.appearance().setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
-        UISegmentedControl.appearance().setTitleTextAttributes([.foregroundColor: UIColor.white.withAlphaComponent(0.7)], for: .normal)
+        ThemeStore.shared.applyUIKit()
         // التحديث بالخلفية: لازم يتسجل أول ما يشتغل التطبيق
         BackgroundSync.shared.launch()
     }
@@ -86,6 +78,7 @@ enum AppTab: Hashable {
 struct RootView: View {
     @EnvironmentObject var friends: FriendStore
     @ObservedObject private var config = RemoteConfig.shared
+    @ObservedObject private var theme = ThemeStore.shared
     @State private var tab: AppTab = .home
 
     private var locked: Bool { config.mustUpdate && !friends.isAdmin }
@@ -109,6 +102,8 @@ struct RootView: View {
                 .tag(AppTab.stats)
         }
         .tint(Palette.cyan)
+        // الثيم تغير: نعيد بناء الواجهة بالألوان الجديدة
+        .id(theme.current)
         .overlay { CelebrationHost() }
         // تحديث إجباري: التطبيق يتغبش وراه ويوقف
         .blur(radius: locked ? 18 : 0)

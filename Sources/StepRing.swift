@@ -9,6 +9,8 @@ struct StepRing: View {
     private var raw: Double { Double(steps) / Double(max(goal, 1)) }
     private var progress: Double { min(raw, 1) }
     private var complete: Bool { raw >= 1 }
+    @State private var spin = false
+    @State private var glow = false
     private var tier: BadgeTier? { BadgeTier.highest(for: steps) }
 
     var body: some View {
@@ -42,17 +44,27 @@ struct StepRing: View {
 
                 // التقدم
                 if complete {
-                    // وصلت هدفك: الحلقة تقفل كاملة بألوان متصلة (بدون فاصل فوق)، وبس الرقم يزيد
+                    // وصلت هدفك: الحلقة تقفل كاملة بألوان متصلة (اللون الأخير يرجع للأول فما فيه فاصل فوق)،
+                    // والألوان تدور ببطء، وبس الرقم يزيد
                     Circle()
                         .stroke(
-                            AngularGradient(colors: Palette.ring + [Palette.ring[0]],
-                                            center: .center,
-                                            startAngle: .degrees(0),
-                                            endAngle: .degrees(360)),
+                            AngularGradient(colors: Palette.ring + Palette.ring.reversed().dropFirst(),
+                                            center: .center),
                             lineWidth: lw)
-                        .rotationEffect(.degrees(-90))
-                        .shadow(color: Palette.cyan.opacity(0.55), radius: 10)
+                        .rotationEffect(.degrees(spin ? 270 : -90))
+                        .shadow(color: Palette.cyan.opacity(glow ? 0.75 : 0.45), radius: glow ? 14 : 9)
                         .shadow(color: Palette.violet.opacity(0.45), radius: 24)
+                        .onAppear {
+                            withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) { spin = true }
+                            withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { glow = true }
+                        }
+                    // لمعة رفيعة تلف فوق الحلقة
+                    Circle()
+                        .trim(from: 0, to: 0.08)
+                        .stroke(LinearGradient(colors: [.white.opacity(0), .white.opacity(0.85), .white.opacity(0)],
+                                               startPoint: .leading, endPoint: .trailing),
+                                style: StrokeStyle(lineWidth: lw * 0.35, lineCap: .round))
+                        .rotationEffect(.degrees(spin ? 630 : -90))
                 } else {
                     Circle()
                         .trim(from: 0, to: max(progress, 0.002))

@@ -16,17 +16,59 @@ extension Color {
     }
 }
 
-/// ثيم كحلي نيون
-enum Palette {
-    static let bgTop = Color(hex: 0x030820)
-    static let bgBottom = Color(hex: 0x081335)
-    static let card = Color(hex: 0x0E1C45)
-    static let cardDeep = Color(hex: 0x09142F)
+/// ثيمات التطبيق (نيون للكل، والباقي لمشتركين بلس)
+enum AppTheme: String, CaseIterable, Identifiable {
+    case neon, gold, ruby, emerald, night
 
-    static let cyan = Color(hex: 0x22E1FF)
-    static let blue = Color(hex: 0x3D7BFF)
-    static let violet = Color(hex: 0x9B5CFF)
-    static let pink = Color(hex: 0xFF4FD8)
+    var id: String { rawValue }
+
+    /// الثيم الحالي (التطبيق والويدجت يقرونه من App Group)
+    static var active: AppTheme = AppTheme(rawValue: SharedStore.defaults.string(forKey: "appTheme") ?? "") ?? .neon
+
+    var title: String {
+        switch self {
+        case .neon: return "نيون"
+        case .gold: return "ذهبي"
+        case .ruby: return "ياقوتي"
+        case .emerald: return "زمردي"
+        case .night: return "ليلي"
+        }
+    }
+
+    /// خلفية فوق، خلفية تحت، كرت، كرت غامق
+    var surfaces: [UInt32] {
+        switch self {
+        case .neon: return [0x030820, 0x081335, 0x0E1C45, 0x09142F]
+        case .gold: return [0x0F0A03, 0x1E1508, 0x2A2010, 0x1A1309]
+        case .ruby: return [0x12030A, 0x24060F, 0x33101C, 0x200912]
+        case .emerald: return [0x02120D, 0x062019, 0x0D2A20, 0x081C15]
+        case .night: return [0x08031A, 0x140A30, 0x1E1440, 0x130B2A]
+        }
+    }
+
+    /// ألوان الحلقة والأزرار (الأول هو اللون الأساسي)
+    var accents: [UInt32] {
+        switch self {
+        case .neon: return [0x22E1FF, 0x3D7BFF, 0x9B5CFF, 0xFF4FD8]
+        case .gold: return [0xFFE08A, 0xFFC233, 0xE0901A, 0xFFF1B0]
+        case .ruby: return [0xFF8A9B, 0xFF4F6E, 0xE0213F, 0xFF9A3D]
+        case .emerald: return [0x3DFFB0, 0x14C38E, 0x0FA0A0, 0xB6FF5C]
+        case .night: return [0x7FE8FF, 0xA66BFF, 0x6A4DFF, 0xE04DFF]
+        }
+    }
+}
+
+/// الألوان (تتغير مع الثيم)
+enum Palette {
+    static var bgTop: Color { Color(hex: AppTheme.active.surfaces[0]) }
+    static var bgBottom: Color { Color(hex: AppTheme.active.surfaces[1]) }
+    static var card: Color { Color(hex: AppTheme.active.surfaces[2]) }
+    static var cardDeep: Color { Color(hex: AppTheme.active.surfaces[3]) }
+
+    static var cyan: Color { Color(hex: AppTheme.active.accents[0]) }
+    static var blue: Color { Color(hex: AppTheme.active.accents[1]) }
+    static var violet: Color { Color(hex: AppTheme.active.accents[2]) }
+    static var pink: Color { Color(hex: AppTheme.active.accents[3]) }
     static let orange = Color(hex: 0xFF8A3D)
     static let green = Color(hex: 0x3DFFB0)
 
@@ -37,7 +79,7 @@ enum Palette {
     static let text2 = Color.white.opacity(0.62)
     static let text3 = Color.white.opacity(0.4)
 
-    static let ring: [Color] = [cyan, blue, violet, pink]
+    static var ring: [Color] { [cyan, blue, violet, pink] }
 }
 
 // MARK: - الوقت (حسب توقيت جوال الشخص، اليوم يبدأ ١٢ الليل)
