@@ -46,6 +46,19 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
+    /// ألوان الدروع (٧، ٨، ٩، ١٠ آلاف) لكل ثيم
+    func tierColors(_ i: Int) -> [UInt32] {
+        let t: [[UInt32]]
+        switch self {
+        case .neon: t = [[0x22E1FF, 0x1E8BFF], [0x4D8BFF, 0x6A4DFF], [0xA66BFF, 0xD04DFF], [0xFF4FD8, 0xFF7A45]]
+        case .night: t = [[0x7FE8FF, 0x4DA6FF], [0x8F8BFF, 0x6A4DFF], [0xA66BFF, 0xC24DFF], [0xE04DFF, 0xFF6BB5]]
+        case .gold: t = [[0xFFF1B0, 0xFFD066], [0xFFE08A, 0xFFC233], [0xFFC233, 0xE0901A], [0xFFB347, 0xD9691A]]
+        case .ruby: t = [[0xFFB0BC, 0xFF7A8A], [0xFF8A9B, 0xFF4F6E], [0xFF4F6E, 0xE0213F], [0xFF9A3D, 0xE0213F]]
+        case .emerald: t = [[0xB6FF5C, 0x5CE68A], [0x7DFFC9, 0x3DFFB0], [0x3DFFB0, 0x14C38E], [0x2EE6D6, 0x0FA0A0]]
+        }
+        return t[min(max(i, 0), 3)]
+    }
+
     /// ألوان الحلقة والأزرار (الأول هو اللون الأساسي)
     var accents: [UInt32] {
         switch self {
@@ -155,9 +168,12 @@ enum Fmt {
 
 struct BadgeTier: Identifiable {
     let steps: Int
-    let colors: [Color]
+    /// ترتيب الدرع (٠ = ٧ آلاف … ٣ = ١٠ آلاف)
+    let index: Int
     var id: Int { steps }
     var label: String { "\(steps / 1000)K" }
+    /// ألوان الدرع تتبع الثيم
+    var colors: [Color] { AppTheme.active.tierColors(index).map { Color(hex: $0) } }
     var primary: Color { colors[0] }
     var secondary: Color { colors[1] }
     var gradient: LinearGradient {
@@ -165,10 +181,10 @@ struct BadgeTier: Identifiable {
     }
 
     static let all: [BadgeTier] = [
-        BadgeTier(steps: 7_000,  colors: [Color(hex: 0x22E1FF), Color(hex: 0x1E8BFF)]),
-        BadgeTier(steps: 8_000,  colors: [Color(hex: 0x4D8BFF), Color(hex: 0x6A4DFF)]),
-        BadgeTier(steps: 9_000,  colors: [Color(hex: 0xA66BFF), Color(hex: 0xD04DFF)]),
-        BadgeTier(steps: 10_000, colors: [Color(hex: 0xFF4FD8), Color(hex: 0xFF7A45)])
+        BadgeTier(steps: 7_000, index: 0),
+        BadgeTier(steps: 8_000, index: 1),
+        BadgeTier(steps: 9_000, index: 2),
+        BadgeTier(steps: 10_000, index: 3)
     ]
 
     static func tier(_ steps: Int) -> BadgeTier? { all.first { $0.steps == steps } }

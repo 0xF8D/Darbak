@@ -16,7 +16,7 @@ struct ShareCardView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x050C2A), Color(hex: 0x0B1A48), Color(hex: 0x140A36)],
+            LinearGradient(colors: [Palette.bgTop, Palette.bgBottom, Palette.cardDeep],
                            startPoint: .top, endPoint: .bottom)
             Circle().fill(rank.primary.opacity(0.28)).frame(width: 320, height: 320).blur(radius: 100).offset(y: -60)
             Circle().fill(Palette.violet.opacity(0.25)).frame(width: 240, height: 240).blur(radius: 90).offset(x: 130, y: 230)

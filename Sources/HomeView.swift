@@ -98,7 +98,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("دربك")
                     .font(.system(size: 30, weight: .heavy, design: .rounded))
-                    .foregroundStyle(LinearGradient(colors: [.white, Color(hex: 0xA9C4FF)], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(LinearGradient(colors: [.white, Palette.cyan.opacity(0.75)], startPoint: .top, endPoint: .bottom))
                     .shadow(color: Palette.blue.opacity(0.6), radius: 10)
                 Text(Fmt.longDate(health.now))
                     .font(.system(size: 13, design: .rounded))

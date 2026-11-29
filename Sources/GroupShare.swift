@@ -184,7 +184,7 @@ struct InviteCardView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x050C2A), Color(hex: 0x0B1A48), Color(hex: 0x1A0B3A)],
+            LinearGradient(colors: [Palette.bgTop, Palette.bgBottom, Palette.cardDeep],
                            startPoint: .top, endPoint: .bottom)
             Circle().fill(Palette.cyan.opacity(0.28)).frame(width: 300, height: 300).blur(radius: 90).offset(x: -110, y: -200)
             Circle().fill(Palette.pink.opacity(0.25)).frame(width: 260, height: 260).blur(radius: 90).offset(x: 130, y: 220)

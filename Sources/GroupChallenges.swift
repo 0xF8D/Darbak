@@ -154,7 +154,7 @@ struct ChallengeCard: View {
             HStack {
                 Label(statusText, systemImage: finished ? "flag.checkered" : "bolt.fill")
                     .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color(hex: 0xFFB3F0))
+                    .foregroundStyle(Palette.pink.opacity(0.85))
                 Spacer()
                 Text(challenge.isRace ? "سباق" : "الأعلى")
                     .font(.system(size: 10, weight: .heavy, design: .rounded))
@@ -245,7 +245,7 @@ struct ChallengeCard: View {
                     withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() }
                 }
                 .font(.system(size: 12, weight: .bold, design: .rounded))
-                .foregroundStyle(Color(hex: 0xFFB3F0))
+                .foregroundStyle(Palette.pink.opacity(0.85))
             }
 
             if finished && friends.canManage(group) {
@@ -260,7 +260,7 @@ struct ChallengeCard: View {
         .padding(16)
         .background(
             ZStack {
-                LinearGradient(colors: [Color(hex: 0x3A1D6E), Color(hex: 0x1A1050), Color(hex: 0x0B0F3A)],
+                LinearGradient(colors: [Palette.violet.opacity(0.42), Palette.card, Palette.bgTop],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 Circle()
                     .fill(RadialGradient(colors: [Palette.pink.opacity(0.35), .clear], center: .center, startRadius: 0, endRadius: 90))

@@ -136,7 +136,7 @@ struct StepRing: View {
 
             Text(Fmt.num(steps))
                 .font(.system(size: size * 0.19, weight: .heavy, design: .rounded))
-                .foregroundStyle(LinearGradient(colors: [.white, Color(hex: 0xBFD4FF)], startPoint: .top, endPoint: .bottom))
+                .foregroundStyle(LinearGradient(colors: [.white, Palette.cyan.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                 .shadow(color: Palette.blue.opacity(0.6), radius: 12)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
