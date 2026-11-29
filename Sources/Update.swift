@@ -6,8 +6,10 @@
 import SwiftUI
 
 enum AppLinks {
-    static let privacy = URL(string: "https://github.com/0xF8D/Darbak/blob/main/PRIVACY.md")!
-    static let support = URL(string: "https://github.com/0xF8D/Darbak/issues")!
+    static let privacy = URL(string: "https://0xf8d.com/darbak/privacy")!
+    static let support = URL(string: "https://0xf8d.com/darbak/support")!
+    /// رابط دعوة القروب (يفتح صفحة فيها الكود وزر «افتح دربك»)
+    static func join(_ code: String) -> URL { URL(string: "https://0xf8d.com/darbak/join/\(code)")! }
 }
 
 final class UpdateChecker: ObservableObject {

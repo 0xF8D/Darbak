@@ -51,7 +51,7 @@ https://raw.githubusercontent.com/0xF8D/Darbak/main/apps.json
 
 ## الخصوصية
 
-[سياسة الخصوصية كاملة](PRIVACY.md)
+[سياسة الخصوصية كاملة](https://0xf8d.com/darbak/privacy) · [الدعم](https://0xf8d.com/darbak/support) · [الموقع](https://0xf8d.com/darbak)
 
 بياناتك تبقى في جوالك. لو دخلت قروب، ينحفظ اسمك ومستواك ومجموع خطواتك وطوابقك ومسافتك لكل يوم بس، وما يشوفها إلا أعضاء قروباتك. ما فيه حسابات ولا إيميل.
 

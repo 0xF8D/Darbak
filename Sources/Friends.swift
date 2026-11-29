@@ -740,7 +740,10 @@ final class FriendStore: ObservableObject {
     // MARK: روابط الدعوة: darbak://join/ABCD1234
 
     func handleURL(_ url: URL) {
-        guard url.scheme == "darbak", url.host == "join" else { return }
+        // darbak://join/CODE أو https://0xf8d.com/darbak/join/CODE
+        let isApp = url.scheme == "darbak" && url.host == "join"
+        let isWeb = (url.host ?? "").hasSuffix("0xf8d.com") && url.path.contains("/darbak/join/")
+        guard isApp || isWeb else { return }
         let code = url.lastPathComponent.uppercased().filter { $0.isLetter || $0.isNumber }
         guard code.count == 8 else { return }
         pendingCode = String(code)
@@ -755,7 +758,7 @@ final class FriendStore: ObservableObject {
         يا شباب تحدوني في دربك 👑
         ادخلوا قروبي «\(g.name)» بالكود: \(g.code)
 
-        darbak://join/\(g.code)
+        \(AppLinks.join(g.code).absoluteString)
         """
     }
 }
