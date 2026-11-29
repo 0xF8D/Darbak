@@ -480,6 +480,7 @@ struct GroupSettingsSheet: View {
     @State private var loaded = false
     @State private var confirmLeave = false
     @State private var action: MemberAction?
+    @State private var showInvite = false
 
     enum MemberAction: Identifiable {
         case kick(GroupMember), transfer(GroupMember)
@@ -552,6 +553,13 @@ struct GroupSettingsSheet: View {
         .overlay(alignment: .top) {
             if let t = friends.toast { ToastBubble(text: t) { friends.toast = nil } }
         }
+        .sheet(isPresented: $showInvite) {
+            if let g = group {
+                InviteShareView(group: g)
+                    .appEnvironment()
+                    .presentationDragIndicator(.visible)
+            }
+        }
     }
 
     private var actionTitle: String {
@@ -586,7 +594,9 @@ struct GroupSettingsSheet: View {
                     .background(Color.white.opacity(0.07), in: Circle())
             }
             .foregroundStyle(.white)
-            ShareLink(item: FriendStore.inviteText(g)) {
+            Button {
+                showInvite = true
+            } label: {
                 Image(systemName: "square.and.arrow.up")
                     .font(.system(size: 15, weight: .semibold))
                     .frame(width: 40, height: 40)

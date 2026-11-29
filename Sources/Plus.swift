@@ -91,7 +91,10 @@ struct PlusView: View {
                         feature("flag.checkered", "تحديات على كيفك", "خطوات، طوابق، مسافة، أو أيام الهدف، وبالمدة اللي تبيها")
                         feature("lock.shield.fill", "قروب خاص", "محد يدخل إلا لما توافق عليه")
                         feature("person.badge.key.fill", "مشرفين", "تعطي أحد إشراف يقبل الطلبات معك")
-                        feature("crown.fill", "إطار ذهبي", "حول صورتك في كل القروبات، والكل يعرف إنك داعم", last: true)
+                        feature("bell.badge.fill", "«تعداك فلان»", "يوصلك تنبيه لو أحد سبقك اليوم أو في التحدي")
+                        feature("figure.walk.motion", "خله يمشي 👊", "ترسل لأحد في القروب «قم امشِ» ويوصله تنبيه")
+                        feature("rectangle.on.rectangle", "ويدجت القروب", "على شاشة القفل: مركزك وكم باقي لك على اللي قدامك")
+                        feature("sparkles", "هالة ذهبية", "حول صورتك في كل القروبات، والكل يعرف إنك داعم", last: true)
                     }
                     .padding(.horizontal, 16)
                     .glassCard(tint: Palette.gold)

@@ -175,6 +175,37 @@ struct StepsSnapshot: Codable {
     }
 }
 
+// MARK: - ويدجت القروب (للمشترك)
+
+struct GroupSnapshot: Codable {
+    var plus: Bool
+    var groupName: String
+    var myRank: Int
+    var count: Int
+    var mySteps: Int
+    var aheadName: String?
+    var gap: Int
+    var behindName: String?
+    var behindGap: Int
+    var updated: Date
+
+    static let key = "groupSnapshot1"
+
+    static let placeholder = GroupSnapshot(plus: true, groupName: "قروب الاستراحة", myRank: 2, count: 8, mySteps: 9_400,
+                                           aheadName: "فلان", gap: 1_200, behindName: "سعود", behindGap: 800, updated: Date())
+
+    static func load() -> GroupSnapshot? {
+        guard let data = SharedStore.defaults.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(GroupSnapshot.self, from: data)
+    }
+
+    func save() {
+        if let data = try? JSONEncoder().encode(self) {
+            SharedStore.defaults.set(data, forKey: Self.key)
+        }
+    }
+}
+
 // MARK: - وضع المشي (Live Activity)
 
 struct WalkActivityAttributes: ActivityAttributes {

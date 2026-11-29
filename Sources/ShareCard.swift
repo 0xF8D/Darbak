@@ -10,28 +10,22 @@ struct ShareCardView: View {
     let distanceKm: Double
     let date: Date
 
-    private var tier: BadgeTier? { BadgeTier.highest(for: steps) }
     private var progress: Double { min(Double(steps) / Double(max(goal, 1)), 1) }
+    private var rank: Rank { Rank.of(level: level) }
+    private var name: String { FriendStore.shared.trimmedName }
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Palette.bgTop, Color(hex: 0x0B1A48)], startPoint: .top, endPoint: .bottom)
-            Circle()
-                .fill((tier?.primary ?? Palette.blue).opacity(0.35))
-                .frame(width: 300, height: 300)
-                .blur(radius: 90)
-                .offset(y: -40)
-            Circle()
-                .fill(Palette.violet.opacity(0.25))
-                .frame(width: 220, height: 220)
-                .blur(radius: 80)
-                .offset(x: 120, y: 200)
+            LinearGradient(colors: [Color(hex: 0x050C2A), Color(hex: 0x0B1A48), Color(hex: 0x140A36)],
+                           startPoint: .top, endPoint: .bottom)
+            Circle().fill(rank.primary.opacity(0.28)).frame(width: 320, height: 320).blur(radius: 100).offset(y: -60)
+            Circle().fill(Palette.violet.opacity(0.25)).frame(width: 240, height: 240).blur(radius: 90).offset(x: 130, y: 230)
 
-            VStack(spacing: 16) {
+            VStack(spacing: 0) {
                 HStack {
                     Text("دربك")
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                     Spacer()
                     Text(Fmt.dayMonth(date))
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -40,64 +34,94 @@ struct ShareCardView: View {
 
                 Spacer(minLength: 0)
 
-                if let tier {
-                    CrystalBadge(tier: tier, size: 130, animated: false)
-                } else {
-                    Image(systemName: "figure.walk")
-                        .font(.system(size: 60, weight: .bold))
-                        .foregroundStyle(Palette.cyan)
-                        .frame(height: 130)
-                }
-
-                VStack(spacing: 2) {
-                    Text(Fmt.num(steps))
-                        .font(.system(size: 58, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
-                        .shadow(color: (tier?.primary ?? Palette.blue).opacity(0.8), radius: 14)
-                    Text(steps >= goal ? "خطوة اليوم · حققت هدفي ✓" : "خطوة اليوم")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(steps >= goal ? Palette.green : Palette.text2)
-                }
-
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.1))
-                    GeometryReader { g in
-                        Capsule()
-                            .fill(LinearGradient(colors: Palette.ring, startPoint: .leading, endPoint: .trailing))
-                            .frame(width: max(g.size.width * progress, 8))
+                // الحلقة
+                ZStack {
+                    Circle().stroke(Color.white.opacity(0.08), lineWidth: 18)
+                    Circle()
+                        .trim(from: 0, to: max(progress, 0.01))
+                        .stroke(AngularGradient(colors: progress >= 1 ? Palette.ring + [Palette.ring[0]] : Palette.ring,
+                                                center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(progress, 0.05))),
+                                style: StrokeStyle(lineWidth: 18, lineCap: progress >= 1 ? .butt : .round))
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: Palette.cyan.opacity(0.5), radius: 10)
+                    VStack(spacing: 2) {
+                        Text(Fmt.num(steps))
+                            .font(.system(size: 46, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(1)
+                        Text("خطوة اليوم")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Palette.text2)
                     }
+                    .padding(.horizontal, 26)
                 }
-                .frame(height: 10)
+                .environment(\.layoutDirection, .leftToRight)
+                .frame(width: 210, height: 210)
 
-                HStack(spacing: 10) {
-                    pill("⭐ مستوى \(Fmt.num(level))")
-                    pill("📍 \(Fmt.dec(distanceKm)) كم")
-                    pill("🎯 \(Progression.k(goal))")
+                if steps >= goal {
+                    Label("حققت هدفي", systemImage: "checkmark.seal.fill")
+                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Palette.green)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background(Palette.green.opacity(0.12), in: Capsule())
+                        .padding(.top, 14)
                 }
 
                 Spacer(minLength: 0)
 
-                Text("© 0xF8D")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                HStack(spacing: 12) {
+                    RankGem(style: rank.gem, size: 46, effects: false)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name.isEmpty ? "بطل دربك" : name)
+                            .font(.system(size: 17, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Text("\(rank.title) · مستوى \(Fmt.num(level))")
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(rank.primary)
+                    }
+                    Spacer()
+                }
+                .padding(12)
+                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                HStack(spacing: 10) {
+                    tile("location.fill", Fmt.dec(distanceKm), "كم")
+                    tile("target", Fmt.thousands(goal), "الهدف")
+                    tile("percent", Fmt.num(Int((Double(steps) / Double(max(goal, 1)) * 100).rounded())), "من الهدف")
+                }
+                .padding(.top, 10)
+
+                Text("Saudi Made 🇸🇦")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.text3)
+                    .padding(.top, 12)
             }
-            .padding(24)
+            .padding(22)
         }
-        .frame(width: 360, height: 560)
+        .frame(width: 360, height: 600)
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
     }
 
-    private func pill(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 13, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity)
-            .background(Color.white.opacity(0.08), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+    private func tile(_ icon: String, _ value: String, _ label: String) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Palette.cyan)
+            Text(value)
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .foregroundStyle(Palette.text3)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

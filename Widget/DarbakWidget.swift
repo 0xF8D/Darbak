@@ -10,6 +10,7 @@ import SwiftUI
 struct DarbakWidgets: WidgetBundle {
     var body: some Widget {
         StepsWidget()
+        GroupWidget()
         WalkLiveActivity()
     }
 }

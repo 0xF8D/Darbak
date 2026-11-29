@@ -70,7 +70,8 @@ enum Cloud {
         case "plus_required": return "إنشاء القروبات لمشتركين دربك بلس"
         case "not_owner": return "هذي للمالك أو المشرف"
         case "not_configured": return "القروبات مو مفعلة في هذي النسخة"
-        case "server_old": return "السيرفر يحتاج تحديث (شغّل groups.sql)"
+        case "server_old": return "السيرفر يحتاج تحديث (شغّل ملفات supabase الجديدة)"
+        case "nudge_wait": return "نكزته قبل شوي، جرب بعد ساعة"
         case "not_admin": return "هذي للأدمن بس"
         case "consent_required": return "لازم توافق على المشاركة أول"
         default: return "صار خطأ، جرب مرة ثانية"
@@ -328,6 +329,7 @@ final class FriendStore: ObservableObject {
                 }
             }
             try await refreshGroups()
+            await checkNudges()
         } catch {
             let isOffline = (error as? Cloud.Failure)?.code == "offline"
             await MainActor.run { self.offline = isOffline }
@@ -366,6 +368,7 @@ final class FriendStore: ObservableObject {
             if let sel = self.selectedCode, !list.contains(where: { $0.code == sel }) {
                 self.selectedCode = list.first?.code
             }
+            self.afterRefresh(list)
             if list != self.groups {
                 self.groups = list
                 if let encoded = try? JSONEncoder().encode(list) {
@@ -422,7 +425,7 @@ final class FriendStore: ObservableObject {
         try await Cloud.call(fn, auth().merging(extra) { _, new in new })
     }
 
-    private func auth() -> [String: Any] {
+    func auth() -> [String: Any] {
         ["p_id": myID, "p_secret": secret]
     }
 
@@ -536,7 +539,7 @@ final class FriendStore: ObservableObject {
     }
 
     /// دالة جديدة (groups.sql). لو السيرفر قديم نقول للمستخدم
-    private func callV2(_ fn: String, _ params: [String: Any]) async throws -> Data {
+    func callV2(_ fn: String, _ params: [String: Any]) async throws -> Data {
         do {
             return try await Cloud.call(fn, params)
         } catch let e as Cloud.Failure where e.code.contains("Could not find the function") {
@@ -653,7 +656,7 @@ final class FriendStore: ObservableObject {
 
     /// يرسل حسابك أول (لازم قبل أي مجموعة)، بعدين ينفذ الطلب
     @discardableResult
-    private func run(_ action: @escaping () async throws -> String) async -> Bool {
+    func run(_ action: @escaping () async throws -> String) async -> Bool {
         let agreed = await MainActor.run { self.consented }
         guard agreed else {
             await show(Cloud.message(for: Cloud.Failure(code: "consent_required")))
@@ -686,7 +689,7 @@ final class FriendStore: ObservableObject {
         return ok
     }
 
-    private func show(_ message: String) async {
+    func show(_ message: String) async {
         await MainActor.run { self.toast = message }
     }
 

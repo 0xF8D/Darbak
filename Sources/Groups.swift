@@ -116,9 +116,10 @@ struct FriendsView: View {
     @State private var codeInput = ""
 
     enum SheetKind: Identifiable {
-        case join, create, challenge(CloudGroup), settings(CloudGroup), plus
+        case join, create, challenge(CloudGroup), settings(CloudGroup), plus, history(CloudGroup)
         var id: String {
             switch self {
+            case .history(let g): return "h-\(g.code)"
             case .join: return "join"
             case .create: return "create"
             case .challenge(let g): return "ch-\(g.code)"
@@ -134,6 +135,8 @@ struct FriendsView: View {
         let level: Int
         let plus: Bool
         let days: [Int]
+        var member: GroupMember? = nil
+        var group: CloudGroup? = nil
     }
 
     static let relative: RelativeDateTimeFormatter = {
@@ -172,6 +175,7 @@ struct FriendsView: View {
                             }
                             challengeSection(g)
                             rankingCard(g)
+                            historyButton(g)
                             if !editingProfile && friends.hasName {
                                 profileCard
                             }
@@ -202,9 +206,9 @@ struct FriendsView: View {
                 .appEnvironment()
         }
         .sheet(item: $weekMember) { m in
-            MemberWeekView(name: m.name, level: m.level, plus: m.plus, days: m.days)
+            MemberWeekView(name: m.name, level: m.level, plus: m.plus, days: m.days, onNudge: nudgeAction(m))
                 .appEnvironment()
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .onChange(of: friends.importTick) { _ in
@@ -234,6 +238,10 @@ struct FriendsView: View {
                 .presentationDragIndicator(.visible)
         case .plus:
             PlusView()
+        case .history(let g):
+            HistorySheet(group: g)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -674,7 +682,8 @@ struct FriendsView: View {
         .contentShape(Rectangle())
         .onTapGesture {
             Haptics.tap()
-            weekMember = WeekSheet(id: r.id, name: r.name, level: r.level, plus: r.plus, days: r.days)
+            weekMember = WeekSheet(id: r.id, name: r.name, level: r.level, plus: r.plus, days: r.days,
+                                   member: r.isMe ? nil : r.member, group: friends.selectedGroup)
         }
     }
 
@@ -690,6 +699,41 @@ struct FriendsView: View {
     private var syncText: String {
         guard let last = friends.lastSync else { return "يتحدث كل دقيقة" }
         return "يتحدث كل دقيقة · آخر تحديث \(Self.relative.localizedString(for: last, relativeTo: Date()))"
+    }
+
+    private func nudgeAction(_ m: WeekSheet) -> (() -> Void)? {
+        guard let mem = m.member, let g = m.group else { return nil }
+        let store = friends
+        return { Task { await store.nudge(mem, in: g) } }
+    }
+
+    private func historyButton(_ g: CloudGroup) -> some View {
+        Button {
+            sheet = .history(g)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "trophy.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(Palette.gold)
+                    .frame(width: 38, height: 38)
+                    .background(Palette.gold.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("سجل الأبطال")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text("التحديات اللي خلصت ومين فاز فيها")
+                        .font(.system(size: 12, design: .rounded))
+                        .foregroundStyle(Palette.text2)
+                }
+                Spacer()
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Palette.text3)
+            }
+            .padding(14)
+            .glassCard(radius: 18, tint: Palette.gold)
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - البروفايل
@@ -1056,6 +1100,8 @@ struct MemberWeekView: View {
     let level: Int
     let plus: Bool
     let days: [Int]
+    var onNudge: (() -> Void)? = nil
+    @State private var nudged = false
     @EnvironmentObject var health: HealthStore
     @EnvironmentObject var settings: AppSettings
 
@@ -1101,6 +1147,21 @@ struct MemberWeekView: View {
                 .frame(height: 170, alignment: .bottom)
                 .padding(16)
                 .glassCard()
+
+                if let onNudge {
+                    Button {
+                        Haptics.success()
+                        nudged = true
+                        onNudge()
+                    } label: {
+                        Label(nudged ? "وصلته 👊" : "خله يمشي 👊", systemImage: nudged ? "checkmark" : "figure.walk.motion")
+                    }
+                    .buttonStyle(NeonButtonStyle(colors: [Palette.orange, Palette.pink]))
+                    .disabled(nudged)
+                    Text(PlusStore.shared.active ? "يوصله تنبيه: «قم امشِ»" : "لمشتركين دربك بلس 👑")
+                        .font(.system(size: 11, design: .rounded))
+                        .foregroundStyle(Palette.text3)
+                }
 
                 Spacer(minLength: 0)
             }
