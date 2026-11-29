@@ -1,6 +1,6 @@
 // دربك — © 0xF8D
 //
-// اختيار الثيم: نيون للكل، والباقي (ليلي، ذهبي، ياقوتي، زمردي) لمشتركين بلس.
+// اختيار الثيم: ذهبي للكل، والباقي (نيون، ليلي، ياقوتي، زمردي) لمشتركين بلس.
 
 import SwiftUI
 import UIKit
@@ -14,13 +14,13 @@ final class ThemeStore: ObservableObject {
     init() {
         let saved = AppTheme.active
         // لو لغى بلس يرجع نيون
-        current = (saved == .neon || PlusStore.shared.active) ? saved : .neon
+        current = (saved == AppTheme.free || PlusStore.shared.active) ? saved : AppTheme.free
         AppTheme.active = current
         applyUIKit()
     }
 
     func set(_ t: AppTheme) {
-        guard t == .neon || PlusStore.shared.active else { return }
+        guard t == AppTheme.free || PlusStore.shared.active else { return }
         AppTheme.active = t
         SharedStore.defaults.set(t.rawValue, forKey: "appTheme")
         applyUIKit()
@@ -30,7 +30,7 @@ final class ThemeStore: ObservableObject {
     }
 
     func plusChanged() {
-        if !PlusStore.shared.active && current != .neon { set(.neon) }
+        if !PlusStore.shared.active && current != AppTheme.free { set(AppTheme.free) }
     }
 
     func applyUIKit() {
@@ -67,7 +67,7 @@ struct ThemePicker: View {
             }
             HStack(spacing: 8) {
                 ForEach(AppTheme.allCases) { t in
-                    let locked = t != .neon && !plus.active
+                    let locked = t != AppTheme.free && !plus.active
                     let on = theme.current == t
                     Button {
                         if locked { openPlus() } else { theme.set(t) }
