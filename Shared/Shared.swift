@@ -16,9 +16,9 @@ extension Color {
     }
 }
 
-/// ثيمات التطبيق (نيون للكل: أزرق سماوي مع بنفسجي الليل، والباقي لمشتركين بلس)
+/// ثيمات التطبيق (نيون للكل، والباقي لمشتركين بلس)
 enum AppTheme: String, CaseIterable, Identifiable {
-    case neon, gold, ruby, emerald
+    case neon, night, gold, ruby, emerald
 
     var id: String { rawValue }
 
@@ -31,13 +31,15 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .gold: return "ذهبي"
         case .ruby: return "ياقوتي"
         case .emerald: return "زمردي"
+        case .night: return "ليلي"
         }
     }
 
     /// خلفية فوق، خلفية تحت، كرت، كرت غامق
     var surfaces: [UInt32] {
         switch self {
-        case .neon: return [0x05061F, 0x0C0E35, 0x161A4A, 0x0D1035]
+        case .neon: return [0x030820, 0x081335, 0x0E1C45, 0x09142F]
+        case .night: return [0x08031A, 0x140A30, 0x1E1440, 0x130B2A]
         case .gold: return [0x0F0A03, 0x1E1508, 0x2A2010, 0x1A1309]
         case .ruby: return [0x12030A, 0x24060F, 0x33101C, 0x200912]
         case .emerald: return [0x02120D, 0x062019, 0x0D2A20, 0x081C15]
@@ -47,7 +49,8 @@ enum AppTheme: String, CaseIterable, Identifiable {
     /// ألوان الحلقة والأزرار (الأول هو اللون الأساسي)
     var accents: [UInt32] {
         switch self {
-        case .neon: return [0x22E1FF, 0x4D7CFF, 0xA66BFF, 0xF04DE0]
+        case .neon: return [0x22E1FF, 0x3D7BFF, 0x9B5CFF, 0xFF4FD8]
+        case .night: return [0x7FE8FF, 0xA66BFF, 0x6A4DFF, 0xE04DFF]
         case .gold: return [0xFFE08A, 0xFFC233, 0xE0901A, 0xFFF1B0]
         case .ruby: return [0xFF8A9B, 0xFF4F6E, 0xE0213F, 0xFF9A3D]
         case .emerald: return [0x3DFFB0, 0x14C38E, 0x0FA0A0, 0xB6FF5C]
