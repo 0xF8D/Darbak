@@ -77,6 +77,7 @@ struct AdminView: View {
 
     @State private var deleteGroup: AdminStats.Group?
     @State private var deleteUser: AdminStats.User?
+    @State private var adminTarget: AdminStats.User?
     @State private var toast: String?
 
     private static let relative: RelativeDateTimeFormatter = {
@@ -158,6 +159,20 @@ struct AdminView: View {
                 Task { await act("darbak_admin_delete_group", ["p_code": g.code], done: "انحذفت المجموعة") }
             }
             Button("إلغاء", role: .cancel) {}
+        }
+        .confirmationDialog(adminTarget.map { $0.admin ? "تشيل الأدمن عن «\($0.name)»؟" : "متأكد تخلي «\($0.name)» أدمن؟" } ?? "",
+                            isPresented: Binding(get: { adminTarget != nil }, set: { if !$0 { adminTarget = nil } }),
+                            titleVisibility: .visible,
+                            presenting: adminTarget) { u in
+            Button(u.admin ? "شيل الأدمن" : "خله أدمن", role: u.admin ? .destructive : nil) {
+                Task {
+                    await act("darbak_admin_set_admin", ["p_member": u.id, "p_on": !u.admin],
+                              done: u.admin ? "انشال الأدمن عن \(u.name)" : "صار \(u.name) أدمن 👑")
+                }
+            }
+            Button("إلغاء", role: .cancel) {}
+        } message: { u in
+            Text(u.admin ? "ما عاد يقدر يفتح لوحة الأدمن." : "بيقدر يفتح لوحة الأدمن ويتحكم في كل شي: يحذف حسابات وقروبات، ويغير الأسعار والتحديات، ويقفل التطبيق بالتحديث الإجباري.")
         }
         .confirmationDialog(deleteUser.map { "تحذف حساب «\($0.name)»؟ يطلع من كل المجموعات" } ?? "",
                             isPresented: Binding(get: { deleteUser != nil }, set: { if !$0 { deleteUser = nil } }),
@@ -420,13 +435,18 @@ struct AdminView: View {
                             .font(.system(size: 9, design: .rounded))
                             .foregroundStyle(Palette.text3)
                     }
-                    if !u.admin {
+                    if !friends.isMe(id: u.id) {
                         Menu {
                             Button {
                                 UIPasteboard.general.string = u.id
                                 toast = "نسخت رقمه"
                             } label: {
                                 Label("انسخ رقمه", systemImage: "doc.on.doc")
+                            }
+                            Button {
+                                adminTarget = u
+                            } label: {
+                                Label(u.admin ? "شيل الأدمن" : "خله أدمن", systemImage: u.admin ? "person.badge.minus" : "person.badge.key.fill")
                             }
                             if let e = extras {
                                 let granted = e.isGranted(u.id)

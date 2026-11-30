@@ -555,6 +555,7 @@ final class HealthStore: ObservableObject {
         if p != progress { progress = p }
         checkMilestones()
         checkProgress()
+        notifyProgress()
         pushWidget()
         WalkMode.shared.update(steps: todaySteps, goal: settings.goal, distanceKm: todayDistanceKm)
     }
@@ -628,6 +629,55 @@ final class HealthStore: ObservableObject {
         if level > seenLevel {
             d.set(level, forKey: seenLevelKey)
             celebrate(.level(level))
+        }
+    }
+
+    // MARK: - إشعارات: وصلت هدفك، ومستوى جديد
+
+    private let goalNotifiedKey = "goalNotifiedDay"
+    private let levelNotifiedKey = "levelNotified"
+
+    /// لو التطبيق بالخلفية (صحتي صحّته) نرسل إشعار. لو مفتوح، الاحتفال يطلع داخل التطبيق.
+    private func notifyProgress() {
+        let d = UserDefaults.standard
+        let active = UIApplication.shared.applicationState == .active
+        let t = today
+        let dayID = Int(t.timeIntervalSince1970)
+        let s = steps[t] ?? 0
+        let goal = settings.goal
+
+        // وصلت هدفك (مرة باليوم)
+        if s >= goal && d.integer(forKey: goalNotifiedKey) != dayID {
+            d.set(dayID, forKey: goalNotifiedKey)
+            if !active {
+                FriendStore.notify("🎉 وصلت هدفك!",
+                                   "مشيت \(Fmt.num(s)) خطوة اليوم. كفو عليك 💪",
+                                   id: "goal-\(dayID)")
+            }
+        }
+
+        // مستوى جديد (لازم السجل كامل يكون انقرا، عشان ما نحسب على أرقام ناقصة)
+        guard hkAnswered || access == .unavailable else { return }
+        let level = progress.level.level
+        guard d.object(forKey: levelNotifiedKey) != nil else {
+            d.set(level, forKey: levelNotifiedKey)
+            return
+        }
+        let last = d.integer(forKey: levelNotifiedKey)
+        if level > last {
+            d.set(level, forKey: levelNotifiedKey)
+            if !active {
+                let rank = Rank.of(level: level)
+                if rank.title != Rank.of(level: last).title {
+                    FriendStore.notify("💎 صرت \(rank.title)!",
+                                       "وصلت مستوى \(Fmt.num(level)) وفتحت رتبة جديدة. شوفها في إنجازاتي ✨",
+                                       id: "level-\(level)")
+                } else {
+                    FriendStore.notify("⭐ مستوى جديد: \(Fmt.num(level))",
+                                       "كمّل كذا، باقي لك شوي على اللي بعده 🔥",
+                                       id: "level-\(level)")
+                }
+            }
         }
     }
 

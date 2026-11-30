@@ -2,7 +2,7 @@
 
 **آخر تحديث:** ٢٩ نوفمبر ٢٠٢٦
 
-خطوتك تطبيق عداد خطوات من تطوير **0xF8D**. هذي الصفحة توضح وش البيانات اللي يستخدمها التطبيق، ووين تنحفظ، ومين يشوفها.
+خطوتك تطبيق عداد خطوات من تطوير **0xF8D** و**Voidenns**. هذي الصفحة توضح وش البيانات اللي يستخدمها التطبيق، ووين تنحفظ، ومين يشوفها.
 
 ## ١. البيانات اللي تبقى في جوالك
 هذي ما تطلع من جوالك أبداً:
@@ -55,7 +55,7 @@
 
 **Last updated:** November 29, 2026
 
-Khatwatak is a step counter developed by **0xF8D**.
+Khatwatak is a step counter developed by **0xF8D** and **Voidenns**.
 
 **Stays on your device:** steps, distance, active energy and flights read from Apple Health (read-only), phone pedometer data, water and food logs, goals and settings, your block list, and step totals imported from a Health export.
 

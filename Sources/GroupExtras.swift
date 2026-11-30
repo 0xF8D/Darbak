@@ -51,6 +51,7 @@ extension FriendStore {
     func afterRefresh(_ list: [CloudGroup]) {
         let plus = PlusStore.shared.active
         writeWidget(list, plus: plus)
+        notifyRequests(list)
         guard plus else { return }
 
         let d = UserDefaults.standard
@@ -142,6 +143,30 @@ extension FriendStore {
         }
     }
 
+    // MARK: طلبات الدخول (للمالك والمشرف)
+
+    private static let seenRequestsKey = "seenJoinRequests"
+
+    /// أحد طلب يدخل قروبك الخاص: نرسل إشعار (مرة وحدة لكل طلب)
+    func notifyRequests(_ list: [CloudGroup]) {
+        let d = UserDefaults.standard
+        let current = Set(list.filter { canManage($0) }.flatMap { g in g.pendingRequests.map { "\(g.code):\($0.id.lowercased())" } })
+        guard let saved = d.stringArray(forKey: Self.seenRequestsKey) else {
+            d.set(Array(current), forKey: Self.seenRequestsKey)
+            return
+        }
+        let seen = Set(saved)
+        for g in list where canManage(g) {
+            for r in g.pendingRequests where !seen.contains("\(g.code):\(r.id.lowercased())") {
+                Self.notify("🙋 \(r.name) يبي يدخل «\(g.name)»",
+                            "افتح القروب واقبله أو ارفضه",
+                            id: "request-\(g.code)-\(r.id)")
+            }
+        }
+        // نحفظ الطلبات الحالية بس (اللي انقبلت أو انرفضت تنشال)
+        if current != seen { d.set(Array(current), forKey: Self.seenRequestsKey) }
+    }
+
     // MARK: خله يمشي
 
     func nudge(_ m: GroupMember, in g: CloudGroup) async {
@@ -149,11 +174,12 @@ extension FriendStore {
             await show("«خله يمشي» لمشتركين خطوتك بلس 👑")
             return
         }
-        await run {
+        let ok = await run {
             let params = self.auth().merging(["p_code": g.code, "p_member": m.id]) { _, n in n }
             _ = try await self.callV2("darbak_nudge", params)
             return "وصلت «قم امشِ» لـ\(m.name) 👊"
         }
+        if ok { NudgeClock.mark(m.id) }
     }
 
     /// النكزات اللي وصلتك
@@ -183,5 +209,34 @@ extension FriendStore {
             await show(Cloud.message(for: error))
             return nil
         }
+    }
+}
+
+
+// MARK: - تايمر «خله يمشي» (مرة كل ٦ ساعات لنفس الشخص)
+
+enum NudgeClock {
+    static let interval: TimeInterval = 6 * 3600
+    private static let key = "nudgedAt"
+
+    static func mark(_ id: String) {
+        var m = (UserDefaults.standard.dictionary(forKey: key) as? [String: Double]) ?? [:]
+        let now = Date().timeIntervalSince1970
+        m = m.filter { now - $0.value < interval }
+        m[id.lowercased()] = now
+        UserDefaults.standard.set(m, forKey: key)
+    }
+
+    /// كم باقي لين تقدر تنكزه مرة ثانية (nil = تقدر الحين)
+    static func remaining(_ id: String, now: Date = Date()) -> TimeInterval? {
+        let m = (UserDefaults.standard.dictionary(forKey: key) as? [String: Double]) ?? [:]
+        guard let t = m[id.lowercased()] else { return nil }
+        let left = interval - (now.timeIntervalSince1970 - t)
+        return left > 0 ? left : nil
+    }
+
+    static func text(_ s: TimeInterval) -> String {
+        let n = Int(s)
+        return String(format: "%d:%02d:%02d", n / 3600, (n % 3600) / 60, n % 60)
     }
 }

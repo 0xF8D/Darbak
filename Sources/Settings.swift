@@ -436,6 +436,15 @@ struct SettingsView: View {
         .padding(.top, 6)
     }
 
+    private func credit(_ name: String) -> some View {
+        Text(name)
+            .font(.system(size: 14, weight: .heavy, design: .rounded))
+            .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.violet], startPoint: .leading, endPoint: .trailing))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color.white.opacity(0.06), in: Capsule())
+    }
+
     private var about: some View {
         VStack(spacing: 8) {
             Image(systemName: "hexagon.fill")
@@ -453,9 +462,15 @@ struct SettingsView: View {
             Text("الإصدار \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.1")")
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text3)
-            Text("المطور: 0xF8D")
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.violet], startPoint: .leading, endPoint: .trailing))
+            Text("تطوير")
+                .font(.system(size: 11, design: .rounded))
+                .foregroundStyle(Palette.text3)
+            HStack(spacing: 8) {
+                credit("0xF8D")
+                Text("·").foregroundStyle(Palette.text3)
+                credit("Voidenns")
+            }
+            .environment(\.layoutDirection, .leftToRight)
             SaudiMadeBadge()
                 .padding(.vertical, 6)
             HStack(spacing: 16) {
@@ -466,7 +481,7 @@ struct SettingsView: View {
             .font(.system(size: 12, weight: .semibold, design: .rounded))
             .foregroundStyle(Palette.cyan)
             accountRow
-            Text("© 2026 0xF8D — جميع الحقوق محفوظة")
+            Text("© 2026 0xF8D · Voidenns — جميع الحقوق محفوظة")
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(Palette.text3)
         }

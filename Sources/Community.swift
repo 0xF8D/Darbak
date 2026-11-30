@@ -81,6 +81,8 @@ final class CommunityStore: ObservableObject {
     /// الثيم اللي اختاره هدية الدعوة
     @Published private(set) var bonusTheme: String?
     @Published var cache: [BoardPeriod: Leaderboard] = [:]
+    /// انضغط مستطيل الصدارة في الرئيسية: صفحة القروب تفتح على الصدارة
+    @Published var wantBoard = false
     /// كود دعوة وصل من رابط وينتظر لين يصير عندك حساب
     private var pendingInvite: String?
 
@@ -123,6 +125,16 @@ final class CommunityStore: ObservableObject {
             self.invitedBy = obj["invitedBy"] as? Bool ?? false
             self.d.set(self.board, forKey: "boardOn")
             self.d.set(self.invited, forKey: "invitedCount")
+            // أحد استعمل كودك: إشعار (أول مرة نحفظ العدد بدون إشعار)
+            if let seen = self.d.object(forKey: "seenPendingInvites") as? Int {
+                if self.pendingInvites > seen {
+                    let who = (obj["lastInvite"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                    FriendStore.notify(who.map { "🎁 \($0) استعمل كودك!" } ?? "🎁 أحد استعمل كودك!",
+                                       "لما يمشي ٥٠٠ خطوة بيوم، تاخذ ثيم من اختيارك هدية",
+                                       id: "invite-\(self.pendingInvites)")
+                }
+            }
+            self.d.set(self.pendingInvites, forKey: "seenPendingInvites")
         }
         if let code = pendingInvite, canClaim {
             _ = await claim(code)

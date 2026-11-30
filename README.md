@@ -8,7 +8,7 @@
 
 [![Download](https://img.shields.io/badge/Download-Khatwatak.ipa-22E1FF?style=for-the-badge)](https://github.com/0xF8D/Khatwatak/releases/download/latest/Khatwatak.ipa)
 
-iOS 16.2+ · iPhone & iPad · by **0xF8D** · Saudi Made
+iOS 16.2+ · iPhone & iPad · by **0xF8D** · **Voidenns** · Saudi Made
 
 </div>
 
@@ -59,9 +59,26 @@ https://raw.githubusercontent.com/0xF8D/Khatwatak/main/apps.json
 
 بياناتك تبقى في جوالك. لو دخلت قروب، ينحفظ اسمك ومستواك ومجموع خطواتك وطوابقك ومسافتك لكل يوم بس، وما يشوفها إلا أعضاء قروباتك. ما فيه حسابات ولا إيميل.
 
+## المطورين
+
+<div align="center">
+
+<table>
+<tr>
+<td align="center" width="200">
+<a href="https://github.com/0xF8D"><img src="https://github.com/0xF8D.png" width="90" style="border-radius:50%" alt="0xF8D"><br><b>0xF8D</b></a>
+</td>
+<td align="center" width="200">
+<a href="https://github.com/Voidenns"><img src="https://github.com/Voidenns.png" width="90" style="border-radius:50%" alt="Voidenns"><br><b>Voidenns</b></a>
+</td>
+</tr>
+</table>
+
+</div>
+
 ## البناء
 
-SwiftUI + XcodeGen، ويتبنى تلقائي على GitHub Actions مع كل تحديث على `main`. القروبات تشتغل على Supabase (`supabase/schema.sql` ثم `admin.sql` ثم `account.sql` ثم `groups.sql` ثم `plus.sql` ثم `v5.sql`).
+SwiftUI + XcodeGen، ويتبنى تلقائي على GitHub Actions مع كل تحديث على `main`. القروبات تشتغل على Supabase (`supabase/schema.sql` ثم `admin.sql` ثم `account.sql` ثم `groups.sql` ثم `plus.sql` ثم `v5.sql` ثم `v6.sql`).
 
 ---
 
@@ -73,6 +90,6 @@ SwiftUI + XcodeGen، ويتبنى تلقائي على GitHub Actions مع كل �
 
 ---
 
-<p align="center">© 2026 0xF8D · Saudi Made</p>
+<p align="center">© 2026 0xF8D · Voidenns · Saudi Made</p>
 
 <p align="center">مشاريع ثانية: <a href="https://github.com/0xF8D/Salati"><b>صلاتي</b></a> مواقيت الصلاة والقرآن · <a href="https://github.com/0xF8D/Baloot"><b>بلوت</b></a> حاسبة البلوت</p>

@@ -6,6 +6,9 @@ struct HomeView: View {
     @EnvironmentObject var health: HealthStore
     @EnvironmentObject var settings: AppSettings
     var openProgress: () -> Void = {}
+    var openBoard: () -> Void = {}
+    @ObservedObject private var community = CommunityStore.shared
+    @EnvironmentObject var friends: FriendStore
 
     @State var selectedDay: DayStat?
     @State var showSettings = false
@@ -107,6 +110,7 @@ struct HomeView: View {
                     .minimumScaleFactor(0.75)
             }
             Spacer()
+            boardChip
             levelChip
             Button {
                 showSettings = true
@@ -120,6 +124,44 @@ struct HomeView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    /// مستطيل صغير جنب المستوى: مركزك في صدارة اليوم
+    private var boardChip: some View {
+        let rank = community.board ? community.cache[.day]?.me?.rank : nil
+        return Button {
+            Haptics.tap()
+            openBoard()
+        } label: {
+            VStack(spacing: 2) {
+                HStack(spacing: 3) {
+                    Text("🏆").font(.system(size: 15))
+                    if let rank {
+                        Text("#\(Fmt.num(rank))")
+                            .font(.system(size: 16, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                }
+                Text("الصدارة")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.gold)
+            }
+            .frame(minWidth: 44)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6)
+            .background(Palette.gold.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Palette.gold.opacity(0.45), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .task(id: friends.consented && friends.hasName) {
+            guard friends.consented && friends.hasName && community.board else { return }
+            try? await community.load(.day)
+        }
     }
 
     private var levelChip: some View {

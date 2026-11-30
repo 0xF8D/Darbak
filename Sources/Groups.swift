@@ -227,10 +227,18 @@ struct FriendsView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .onAppear { openBoardIfAsked() }
+        .onChange(of: community.wantBoard) { _ in openBoardIfAsked() }
         .onChange(of: friends.importTick) { _ in
             // فتحت رابط دعوة ولسى ما كتبت اسمك
             if !friends.hasName { codeInput = friends.pendingCode }
         }
+    }
+
+    private func openBoardIfAsked() {
+        guard community.wantBoard else { return }
+        community.wantBoard = false
+        boardTab = true
     }
 
     @ViewBuilder
@@ -1191,18 +1199,35 @@ struct MemberWeekView: View {
                 .glassCard()
 
                 if let onNudge {
-                    Button {
-                        Haptics.success()
-                        nudged = true
-                        onNudge()
-                    } label: {
-                        Label(nudged ? "وصلته 👊" : "خله يمشي 👊", systemImage: nudged ? "checkmark" : "figure.walk.motion")
+                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                        let left = memberID.flatMap { NudgeClock.remaining($0, now: ctx.date) }
+                        VStack(spacing: 6) {
+                            if let left {
+                                Label("تقدر تنكزه مرة ثانية بعد \(NudgeClock.text(left))", systemImage: "hourglass")
+                                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                                    .monospacedDigit()
+                                    .foregroundStyle(Palette.orange)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(Palette.orange.opacity(0.1), in: Capsule())
+                                    .overlay(Capsule().strokeBorder(Palette.orange.opacity(0.35), lineWidth: 1))
+                            } else {
+                                Button {
+                                    Haptics.success()
+                                    nudged = true
+                                    onNudge()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) { nudged = false }
+                                } label: {
+                                    Label(nudged ? "جاري الإرسال…" : "خله يمشي 👊", systemImage: "figure.walk.motion")
+                                }
+                                .buttonStyle(NeonButtonStyle(colors: [Palette.orange, Palette.pink]))
+                                .disabled(nudged)
+                            }
+                            Text(PlusStore.shared.active ? "يوصله تنبيه: «قم امشِ» · مرة كل ٦ ساعات" : "لمشتركين خطوتك بلس 👑")
+                                .font(.system(size: 11, design: .rounded))
+                                .foregroundStyle(Palette.text3)
+                        }
                     }
-                    .buttonStyle(NeonButtonStyle(colors: [Palette.orange, Palette.pink]))
-                    .disabled(nudged)
-                    Text(PlusStore.shared.active ? "يوصله تنبيه: «قم امشِ»" : "لمشتركين خطوتك بلس 👑")
-                        .font(.system(size: 11, design: .rounded))
-                        .foregroundStyle(Palette.text3)
                 }
 
                 if let memberID {

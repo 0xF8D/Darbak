@@ -91,7 +91,11 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            HomeView(openProgress: { tab = .progress })
+            HomeView(openProgress: { tab = .progress },
+                     openBoard: {
+                         CommunityStore.shared.wantBoard = true
+                         tab = .friends
+                     })
                 .tabItem { Label("خطواتي", systemImage: "figure.walk") }
                 .tag(AppTab.home)
             BadgesView()

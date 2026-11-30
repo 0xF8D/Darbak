@@ -12,8 +12,8 @@
       "tintColor": "22E1FF",
       "versions": [
         {
-          "version": "5.0",
-          "date": "2026-11-29",
+          "version": "5.1",
+          "date": "2026-11-30",
           "downloadURL": "https://github.com/0xF8D/Khatwatak/releases/download/latest/Khatwatak.ipa",
           "size": 3000000,
           "minOSVersion": "16.2"
