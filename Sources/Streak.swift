@@ -15,6 +15,10 @@ final class StreakStore: ObservableObject {
     static let milestones = [7, 30, 100, 365]
 
     @Published private(set) var current = 0
+    /// السلسلة الحقيقية (current ممكن يكون رقم «وضع العرض» للتصوير)
+    private(set) var real = 0
+    /// التجميد اللي يطلع (رقم وضع العرض لو مفعّل)
+    var shownFreezes: Int { DemoMode.on ? DemoMode.freezes : freezes }
     @Published private(set) var freezes: Int
     /// الأيام اللي انصرف فيها تجميد
     @Published private(set) var frozen: Set<String>
@@ -94,6 +98,12 @@ final class StreakStore: ObservableObject {
         }
         if (steps[today] ?? 0) >= goal { n += 1 }
 
+        real = n
+        if DemoMode.on {
+            if current != DemoMode.streak { current = DemoMode.streak }
+            sendIfNeeded()
+            return
+        }
         if n != current {
             let old = current
             current = n
@@ -160,8 +170,8 @@ final class StreakStore: ObservableObject {
     /// نرسل السلسلة للسيرفر (عشان تطلع جنب اسمك في القروب والصدارة)
     func sendIfNeeded() {
         let f = FriendStore.shared
-        guard current != lastSent, Cloud.isConfigured, f.consented, f.hasName else { return }
-        let value = current
+        guard real != lastSent, Cloud.isConfigured, f.consented, f.hasName else { return }
+        let value = real
         Task {
             do {
                 _ = try await Cloud.call("darbak_set_streak", f.auth().merging(["p_streak": value]) { _, n in n })
@@ -219,7 +229,7 @@ struct StreakChip: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
-                Text("❄️ \(Fmt.num(streak.freezes))")
+                Text("❄️ \(Fmt.num(streak.shownFreezes))")
                     .font(.system(size: 9, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.cyan)
             }
@@ -270,7 +280,7 @@ struct StreakSheet: View {
                     HStack(spacing: 12) {
                         Text("❄️").font(.system(size: 30))
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(L("عندك %1$@ من %2$@ تجميد", "\(Fmt.num(streak.freezes))", "\(Fmt.num(streak.cap))"))
+                            Text(L("عندك %1$@ من %2$@ تجميد", "\(Fmt.num(streak.shownFreezes))", "\(Fmt.num(streak.cap))"))
                                 .font(.system(size: 16, weight: .bold, design: .rounded))
                                 .foregroundStyle(.white)
                             Text(L("لو فاتك يوم، ينصرف تجميد تلقائي وما تنقطع سلسلتك. الجاي بعد %1$@ يوم (الجمعة)", "\(Fmt.num(streak.daysToFriday))"))
@@ -328,5 +338,24 @@ struct StreakBadge: View {
                 .lineLimit(1)
                 .fixedSize()
         }
+    }
+}
+
+
+// MARK: - وضع العرض (للأدمن: يغير أرقام الستريك مؤقت عشان التصوير)
+
+enum DemoMode {
+    private static let d = UserDefaults.standard
+    static var on: Bool {
+        get { d.bool(forKey: "demoOn") }
+        set { d.set(newValue, forKey: "demoOn") }
+    }
+    static var streak: Int {
+        get { d.object(forKey: "demoStreak") as? Int ?? 67 }
+        set { d.set(newValue, forKey: "demoStreak") }
+    }
+    static var freezes: Int {
+        get { d.object(forKey: "demoFreezes") as? Int ?? 4 }
+        set { d.set(newValue, forKey: "demoFreezes") }
     }
 }

@@ -111,6 +111,7 @@ struct AdminView: View {
                             case 0: overview(s)
                             case 1:
                                 PreviewFreeCard()
+                                DemoModeCard()
                                 updateCard(s)
                                 announceCard
                                 if let e = extras {

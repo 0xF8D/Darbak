@@ -286,3 +286,47 @@ struct PreviewFreeCard: View {
         .glassCard(tint: Palette.gold)
     }
 }
+
+
+// MARK: - وضع العرض (للتصوير)
+
+struct DemoModeCard: View {
+    @State private var on = DemoMode.on
+    @State private var streak = String(DemoMode.streak)
+    @State private var freezes = String(DemoMode.freezes)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $on) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("📸 وضع العرض (للتصوير)")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text("يغير رقم السلسلة والتجميد عندك بس، عشان الصور. ما ينرسل للسيرفر، والناس يشوفون رقمك الحقيقي.")
+                        .font(.system(size: 12, design: .rounded))
+                        .foregroundStyle(Palette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Palette.orange)
+            if on {
+                HStack(spacing: 8) {
+                    InputField(title: "السلسلة 🔥", text: $streak, placeholder: "67", keyboard: .numberPad)
+                    InputField(title: "التجميد ❄️", text: $freezes, placeholder: "4", keyboard: .numberPad)
+                }
+            }
+        }
+        .padding(16)
+        .glassCard(tint: Palette.orange)
+        .onChange(of: on) { _ in apply() }
+        .onChange(of: streak) { _ in apply() }
+        .onChange(of: freezes) { _ in apply() }
+    }
+
+    private func apply() {
+        DemoMode.on = on
+        DemoMode.streak = min(max(Int(streak.filter(\.isNumber)) ?? 0, 0), 5000)
+        DemoMode.freezes = min(max(Int(freezes.filter(\.isNumber)) ?? 0, 0), 8)
+        HealthStore.shared.tick(force: true)
+    }
+}
