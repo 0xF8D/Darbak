@@ -413,7 +413,7 @@ struct FriendsView: View {
             Text(L("كيف تشتغل؟"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            step(1, L("صاحبك يرسل لك كود القروب"))
+            step(1, L("خويك يرسل لك كود القروب"))
             step(2, L("تدخل وتشوف ترتيب اليوم والتحديات"))
             step(3, L("اللي يمشي أكثر ياخذ التاج 👑"))
         }

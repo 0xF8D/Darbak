@@ -367,7 +367,7 @@
 "لصق" = "Paste";
 "اكتب اسمك فوق أول" = "Enter your name above first";
 "كيف تشتغل؟" = "How does it work?";
-"صاحبك يرسل لك كود القروب" = "Your friend sends you the group code";
+"خويك يرسل لك كود القروب" = "Your friend sends you the group code";
 "تدخل وتشوف ترتيب اليوم والتحديات" = "You join and see today's ranking and challenges";
 "اللي يمشي أكثر ياخذ التاج 👑" = "Whoever walks the most gets the crown 👑";
 "أنشئ قروبك الخاص" = "Create your own group";
@@ -685,7 +685,7 @@
 "عندك %1$@ هدية! 🎉 اختار ثيمك من فوق" = "You have %1$@ gift(s)! 🎉 Pick your theme above";
 "هداياك: %1$@ ✓" = "Your gifts: %1$@ ✓";
 "جاك ثيم هدية!" = "You got a gift theme!";
-"صاحبك حمّل خطوتك بكودك ومشى فيه. اختار الثيم اللي تبيه، ويصير لك للأبد." = "Your friend installed Khatwatak with your code and walked. Pick the theme you want, it's yours forever.";
+"خويك حمّل خطوتك بكودك ومشى فيه. اختار الثيم اللي تبيه، ويصير لك للأبد." = "Your friend installed Khatwatak with your code and walked. Pick the theme you want, it's yours forever.";
 "بعدين" = "Later";
 "تخطي" = "Skip";
 "احفظ حسابك" = "Save your account";
