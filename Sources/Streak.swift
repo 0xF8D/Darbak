@@ -346,9 +346,10 @@ struct StreakBadge: View {
 
 enum DemoMode {
     private static let d = UserDefaults.standard
+    /// مطفي في نسخ النشر (كان للتصوير بس)
     static var on: Bool {
-        get { d.bool(forKey: "demoOn") }
-        set { d.set(newValue, forKey: "demoOn") }
+        get { false }
+        set { d.removeObject(forKey: "demoOn") }
     }
     static var streak: Int {
         get { d.object(forKey: "demoStreak") as? Int ?? 67 }
