@@ -79,6 +79,15 @@ final class CommunityStore: ObservableObject {
     @Published private(set) var board: Bool
     @Published private(set) var invited: Int
     @Published private(set) var pendingInvites = 0
+    /// اللي استعملوا كودك (الاسم + هل وصل هدفه)
+    @Published private(set) var invitees: [Invitee] = []
+    /// كم واحد لازم يوصل هدفه عشان تاخذ الهدية
+    static let giftNeeded = 3
+
+    struct Invitee: Equatable {
+        let name: String
+        let goal: Bool
+    }
     @Published private(set) var canClaim = false
     @Published private(set) var invitedBy = false
     @Published private(set) var blocked: Set<String>
@@ -112,9 +121,9 @@ final class CommunityStore: ObservableObject {
 
     /// عنده هدية ما اختارها للحين
     /// كم هدية باقي ما اختارها
-    var giftsLeft: Int { max(invited - bonusThemes.count, 0) }
+    var giftsLeft: Int { invited >= Self.giftNeeded && bonusThemes.isEmpty ? 1 : 0 }
 
-    /// عنده هدية ما اختارها، وفيه ثيم مقفل يقدر ياخذه
+    /// وصل ٣ من أخوياه هدفهم، وما اختار هديته، وفيه ثيم مقفل
     var canPickBonus: Bool {
         giftsLeft > 0 && AppTheme.allCases.contains { !ThemeStore.allowed($0) }
     }
@@ -131,6 +140,9 @@ final class CommunityStore: ObservableObject {
             self.board = obj["board"] as? Bool ?? false
             self.invited = obj["invited"] as? Int ?? 0
             self.pendingInvites = obj["pendingInvites"] as? Int ?? 0
+            self.invitees = ((obj["invitees"] as? [[String: Any]]) ?? []).map {
+                Invitee(name: $0["name"] as? String ?? "", goal: $0["goal"] as? Bool ?? false)
+            }
             self.canClaim = obj["canClaim"] as? Bool ?? false
             self.invitedBy = obj["invitedBy"] as? Bool ?? false
             self.d.set(self.board, forKey: "boardOn")
@@ -140,14 +152,14 @@ final class CommunityStore: ObservableObject {
                 if self.pendingInvites > seen {
                     let who = (obj["lastInvite"] as? String).flatMap { $0.isEmpty ? nil : $0 }
                     FriendStore.notify(who.map { L("🎁 %1$@ استعمل كودك!", "\($0)") } ?? L("🎁 أحد استعمل كودك!"),
-                                       L("لما يمشي ٥٠٠ خطوة بيوم، تاخذ ثيم من اختيارك هدية"),
+                                       L("لما يوصل ٣ من أخوياك هدفهم، تاخذ ثيم من اختيارك هدية"),
                                        id: "invite-\(self.pendingInvites)")
                 }
             }
             self.d.set(self.pendingInvites, forKey: "seenPendingInvites")
-            // صاحبك مشى بكودك: تطلع شاشة الهدية (مرة لكل هدية جديدة)
-            if self.canPickBonus && self.invited > self.d.integer(forKey: "giftShownFor") {
-                self.d.set(self.invited, forKey: "giftShownFor")
+            // ٣ من أخوياك وصلوا هدفهم: تطلع شاشة الهدية (مرة وحدة)
+            if self.canPickBonus && !self.d.bool(forKey: "giftShown") {
+                self.d.set(true, forKey: "giftShown")
                 self.showGift = true
             }
         }
@@ -227,7 +239,7 @@ final class CommunityStore: ObservableObject {
     }
 
     func pickBonus(_ t: AppTheme) {
-        guard canPickBonus, !bonusThemes.contains(t.rawValue) else { return }
+        guard canPickBonus, bonusThemes.isEmpty else { return }
         bonusThemes.insert(t.rawValue)
         d.set(Array(bonusThemes), forKey: "bonusThemes")
         ThemeStore.shared.set(t)
@@ -618,7 +630,9 @@ struct InviteCard: View {
             Label(L("ادعُ أخوياك 🎁"), systemImage: "gift.fill")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text(L("كل واحد يحمّل التطبيق بكودك ويمشي فيه، تاخذ ثيم من اختيارك هدية."))
+            Text(community.bonusThemes.isEmpty
+                 ? L("لو ٣ من أخوياك حمّلوا التطبيق بكودك ووصل كل واحد منهم هدفه، تاخذ ثيم من اختيارك هدية.")
+                 : L("شكراً إنك جبت أخوياك 💛 الهدية مرة وحدة بس، بس تقدر تكمل تدعوهم عشان تتنافسون."))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -640,9 +654,13 @@ struct InviteCard: View {
                 .buttonStyle(SoftButtonStyle(color: Palette.gold))
             }
 
+            if community.bonusThemes.isEmpty && !community.invitees.isEmpty {
+                progress
+            }
+
             Text(status)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(community.canPickBonus ? Palette.green : Palette.text2)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundStyle(community.canPickBonus || !community.bonusThemes.isEmpty ? Palette.green : Palette.gold)
 
             if community.canClaim && !community.invitedBy {
                 Divider().overlay(Color.white.opacity(0.08))
@@ -678,17 +696,61 @@ struct InviteCard: View {
     }
 
     private var status: String {
-        if community.canPickBonus {
-            return L("عندك %1$@ هدية! 🎉 اختار ثيمك من فوق", "\(Fmt.num(community.giftsLeft))")
+        if let t = community.bonusThemes.first, let theme = AppTheme(rawValue: t) {
+            return L("هديتك: ثيم %1$@ ✓", "\(theme.title)")
         }
-        if !community.bonusThemes.isEmpty {
-            let names = community.bonusThemes.compactMap { AppTheme(rawValue: $0)?.title }.joined(separator: AppLang.isArabic ? "، " : ", ")
-            return L("هداياك: %1$@ ✓", names)
+        if community.canPickBonus {
+            return L("عندك هدية! 🎉 اختار ثيمك من فوق")
         }
         if community.pendingInvites > 0 {
-            return L("دعيت %1$@ · تنحسب لما يمشي ٥٠٠ خطوة", "\(Fmt.num(community.pendingInvites))")
+            return L("%1$@ من %2$@ وصلوا هدفهم", "\(Fmt.num(min(community.invited, CommunityStore.giftNeeded)))", "\(Fmt.num(CommunityStore.giftNeeded))")
         }
         return L("ما دعيت أحد للحين")
+    }
+
+    /// شريط التقدم وقائمة اللي استعملوا كودك
+    private var progress: some View {
+        let done = min(community.invited, CommunityStore.giftNeeded)
+        let need = CommunityStore.giftNeeded
+        let shown = Array(community.invitees.prefix(need))
+        return VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule()
+                        .fill(LinearGradient(colors: [Palette.gold, Palette.orange], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(g.size.width * CGFloat(done) / CGFloat(need), done > 0 ? 8 : 0))
+                }
+            }
+            .frame(height: 8)
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, p in
+                HStack(spacing: 10) {
+                    Image(systemName: p.goal ? "checkmark" : "hourglass")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(p.goal ? Palette.green : Palette.orange)
+                        .frame(width: 24, height: 24)
+                        .background((p.goal ? Palette.green : Palette.orange).opacity(0.15), in: Circle())
+                    Text(p.goal ? L("%1$@ · وصل هدفه", p.name) : L("%1$@ · حمّل، باقي يوصل هدفه", p.name))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                }
+            }
+            if shown.count < need {
+                ForEach(shown.count..<need, id: \.self) { i in
+                    HStack(spacing: 10) {
+                        Text(Fmt.num(i + 1))
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundStyle(Palette.text3)
+                            .frame(width: 24, height: 24)
+                            .background(Color.white.opacity(0.07), in: Circle())
+                        Text(L("باقي واحد"))
+                            .font(.system(size: 13, design: .rounded))
+                            .foregroundStyle(Palette.text3)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -736,7 +798,7 @@ struct GiftThemeSheet: View {
                 Text(L("جاك ثيم هدية!"))
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                Text(L("صاحبك حمّل خطوتك بكودك ومشى فيه. اختار الثيم اللي تبيه، ويصير لك للأبد."))
+                Text(L("٣ من أخوياك حمّلوا خطوتك بكودك ووصلوا هدفهم. اختار ثيم واحد، ويصير لك للأبد."))
                     .font(.system(size: 14, weight: .medium, design: .rounded))
                     .foregroundStyle(Palette.text2)
                     .multilineTextAlignment(.center)

@@ -695,3 +695,12 @@
 "تغيير اللغة" = "Change language";
 "أعد التشغيل" = "Restart";
 "التطبيق بيتسكّر عشان تتغير اللغة. افتحه مرة ثانية وبتلقاه باللغة الجديدة." = "The app will close to change the language. Open it again and it'll be in the new language.";
+"لما يوصل ٣ من أخوياك هدفهم، تاخذ ثيم من اختيارك هدية" = "Once 3 of your friends hit their goal, you get a theme of your choice as a gift";
+"لو ٣ من أخوياك حمّلوا التطبيق بكودك ووصل كل واحد منهم هدفه، تاخذ ثيم من اختيارك هدية." = "If 3 of your friends install the app with your code and each hits their goal, you get a theme of your choice as a gift.";
+"شكراً إنك جبت أخوياك 💛 الهدية مرة وحدة بس، بس تقدر تكمل تدعوهم عشان تتنافسون." = "Thanks for bringing your friends 💛 The gift is one-time only, but you can keep inviting them to compete.";
+"عندك هدية! 🎉 اختار ثيمك من فوق" = "You have a gift! 🎉 Pick your theme above";
+"%1$@ من %2$@ وصلوا هدفهم" = "%1$@ of %2$@ hit their goal";
+"%1$@ · وصل هدفه" = "%1$@ · hit their goal";
+"%1$@ · حمّل، باقي يوصل هدفه" = "%1$@ · installed, hasn't hit their goal yet";
+"باقي واحد" = "One more spot";
+"٣ من أخوياك حمّلوا خطوتك بكودك ووصلوا هدفهم. اختار ثيم واحد، ويصير لك للأبد." = "3 of your friends installed Khatwatak with your code and hit their goal. Pick one theme, it's yours forever.";

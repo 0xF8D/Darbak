@@ -56,3 +56,33 @@ begin
   perform darbak_check(p_id, p_secret);
   return exists (select 1 from darbak_profiles where id = p_id and apple_uid is not null);
 end $$;
+
+-- ─── هدية الدعوة: ٣ أشخاص يستعملون كودك ويوصل كل واحد هدفه = ثيم واحد ───
+-- invited = كم واحد استعمل كودك ووصل هدفه (يوم كامل) مرة على الأقل
+-- invitees = قائمة اللي استعملوا كودك (الاسم + هل وصل هدفه)
+
+create or replace function public.darbak_my_status(p_id uuid, p_secret text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare
+  me darbak_profiles;
+begin
+  perform darbak_check(p_id, p_secret);
+  select * into me from darbak_profiles where id = p_id;
+  return jsonb_build_object(
+    'plusGranted', me.plus_granted or exists (select 1 from darbak_admins a where a.member_id = p_id),
+    'board', me.board,
+    'invited', (select count(*) from darbak_profiles q
+                where q.ref_by = p_id
+                  and exists (select 1 from darbak_daily d where d.member_id = q.id and d.goal)),
+    'pendingInvites', (select count(*) from darbak_profiles q where q.ref_by = p_id),
+    'lastInvite', (select q.name from darbak_profiles q where q.ref_by = p_id order by q.ref_at desc nulls last limit 1),
+    'invitees', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'name', q.name,
+               'goal', exists (select 1 from darbak_daily d where d.member_id = q.id and d.goal))
+             order by q.ref_at)
+      from (select * from darbak_profiles where ref_by = p_id order by ref_at limit 10) q), '[]'::jsonb),
+    'invitedBy', me.ref_by is not null,
+    'canClaim', me.ref_by is null and me.created_at > now() - interval '7 days'
+  );
+end $$;
