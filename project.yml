@@ -32,6 +32,7 @@ targets:
         CFBundleDisplayName: "خطوتك"
         CFBundleDevelopmentRegion: ar
         CFBundleLocalizations: [ar, en]
+        ITSAppUsesNonExemptEncryption: false
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen:
