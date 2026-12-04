@@ -60,23 +60,23 @@ enum Cloud {
 
     static func message(for error: Error) -> String {
         switch (error as? Failure)?.code ?? "" {
-        case "offline": return "ما فيه اتصال بالإنترنت"
-        case "not_found": return "الكود غلط، تأكد منه"
-        case "banned": return "المالك طلعك من القروب"
-        case "full": return "القروب مليان (٥٠ شخص)"
-        case "too_many": return "وصلت الحد: ٣ قروبات"
-        case "name_required": return "اكتب اسمك أول"
-        case "group_name_required": return "اكتب اسم القروب"
-        case "plus_required": return "إنشاء القروبات لمشتركين خطوتك بلس"
-        case "not_owner": return "هذي للمالك أو المشرف"
-        case "not_configured": return "القروبات مو مفعلة في هذي النسخة"
-        case "server_old": return "السيرفر يحتاج تحديث (شغّل ملفات supabase الجديدة)"
-        case "nudge_wait": return "تقدر تنكز نفس الشخص مرة كل ٦ ساعات"
-        case "not_self": return "ما تقدر تشيل الأدمن عن نفسك"
-        case "not_admin": return "هذي للأدمن بس"
-        case "consent_required": return "لازم توافق على المشاركة أول"
-        case "bad_name": return "الاسم فيه كلمة غير مناسبة"
-        default: return "صار خطأ، جرب مرة ثانية"
+        case "offline": return L("ما فيه اتصال بالإنترنت")
+        case "not_found": return L("الكود غلط، تأكد منه")
+        case "banned": return L("المالك طلعك من القروب")
+        case "full": return L("القروب مليان (٥٠ شخص)")
+        case "too_many": return L("وصلت الحد: ٣ قروبات")
+        case "name_required": return L("اكتب اسمك أول")
+        case "group_name_required": return L("اكتب اسم القروب")
+        case "plus_required": return L("إنشاء القروبات لمشتركين خطوتك بلس")
+        case "not_owner": return L("هذي للمالك أو المشرف")
+        case "not_configured": return L("القروبات مو مفعلة في هذي النسخة")
+        case "server_old": return L("السيرفر يحتاج تحديث (شغّل ملفات supabase الجديدة)")
+        case "nudge_wait": return L("تقدر تنكز نفس الشخص مرة كل ٦ ساعات")
+        case "not_self": return L("ما تقدر تشيل الأدمن عن نفسك")
+        case "not_admin": return L("هذي للأدمن بس")
+        case "consent_required": return L("لازم توافق على المشاركة أول")
+        case "bad_name": return L("الاسم فيه كلمة غير مناسبة")
+        default: return L("صار خطأ، جرب مرة ثانية")
         }
     }
 }
@@ -93,6 +93,7 @@ struct GroupMember: Codable, Identifiable, Equatable {
     let updated: Double
     var plus: Bool? = nil
     var role: String? = nil
+    var streak: Int? = nil
 
     var updatedAt: Date { Date(timeIntervalSince1970: updated) }
     var isPlus: Bool { plus ?? false }
@@ -545,7 +546,7 @@ final class FriendStore: ObservableObject {
             let code = ((try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) as? String) ?? ""
             try await self.refreshGroups()
             await MainActor.run { self.selectedCode = code }
-            return "انشأت «\(n)» 🎉 الكود: \(code)"
+            return L("انشأت «%1$@» 🎉 الكود: %2$@", "\(n)", "\(code)")
         }
     }
 
@@ -562,7 +563,7 @@ final class FriendStore: ObservableObject {
     func joinGroup(code raw: String) async -> Bool {
         let code = String(raw.uppercased().filter { $0.isLetter || $0.isNumber })
         guard code.count == 8 else {
-            await show("الكود ٨ خانات (حروف وأرقام)")
+            await show(L("الكود ٨ خانات (حروف وأرقام)"))
             return false
         }
         return await run {
@@ -575,9 +576,9 @@ final class FriendStore: ObservableObject {
                 if !reply.hasPrefix("pending|") { self.selectedCode = code }
             }
             if reply.hasPrefix("pending|") {
-                return "أرسلنا طلبك لـ«\(reply.dropFirst(8))». انتظر لين المالك يقبلك ⏳"
+                return L("أرسلنا طلبك لـ«%1$@». انتظر لين المالك يقبلك ⏳", "\(reply.dropFirst(8))")
             }
-            return "دخلت «\(reply)» 🎉"
+            return L("دخلت «%1$@» 🎉", "\(reply)")
         }
     }
 
@@ -585,7 +586,7 @@ final class FriendStore: ObservableObject {
         await run {
             _ = try await self.callV2("darbak_cancel_request", self.auth().merging(["p_code": p.code]) { _, n in n })
             try await self.refreshGroups()
-            return "لغيت طلبك"
+            return L("لغيت طلبك")
         }
     }
 
@@ -594,7 +595,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code, "p_member": r.id, "p_accept": accept]) { _, n in n }
             _ = try await self.callV2("darbak_respond_request", params)
             try await self.refreshGroups()
-            return accept ? "دخل \(r.name) القروب ✓" : "رفضت طلب \(r.name)"
+            return accept ? L("دخل %1$@ القروب ✓", "\(r.name)") : L("رفضت طلب %1$@", "\(r.name)")
         }
     }
 
@@ -603,7 +604,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code, "p_member": m.id, "p_role": admin ? "admin" : "member"]) { _, n in n }
             _ = try await self.callV2("darbak_set_role", params)
             try await self.refreshGroups()
-            return admin ? "صار \(m.name) مشرف" : "شلت الإشراف من \(m.name)"
+            return admin ? L("صار %1$@ مشرف", "\(m.name)") : L("شلت الإشراف من %1$@", "\(m.name)")
         }
     }
 
@@ -612,7 +613,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code, "p_member": m.id]) { _, n in n }
             _ = try await self.callV2("darbak_transfer_owner", params)
             try await self.refreshGroups()
-            return "صار \(m.name) المالك، وأنت مشرف"
+            return L("صار %1$@ المالك، وأنت مشرف", "\(m.name)")
         }
     }
 
@@ -621,7 +622,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code, "p_name": name, "p_private": isPrivate]) { _, n in n }
             _ = try await self.callV2("darbak_update_group", params)
             try await self.refreshGroups()
-            return "انحفظت إعدادات القروب ✓"
+            return L("انحفظت إعدادات القروب ✓")
         }
     }
 
@@ -634,7 +635,7 @@ final class FriendStore: ObservableObject {
             ]) { _, n in n }
             _ = try await self.callV2("darbak_create_challenge", params)
             try await self.refreshGroups()
-            return "بدأ التحدي ⚡"
+            return L("بدأ التحدي ⚡")
         }
     }
 
@@ -642,7 +643,7 @@ final class FriendStore: ObservableObject {
         await run {
             _ = try await self.callV2("darbak_cancel_challenge", self.auth().merging(["p_code": g.code]) { _, n in n })
             try await self.refreshGroups()
-            return "انلغى التحدي"
+            return L("انلغى التحدي")
         }
     }
 
@@ -652,7 +653,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code]) { _, new in new }
             _ = try await Cloud.call("darbak_leave_group", params)
             try await self.refreshGroups()
-            return owner ? "انحذف القروب" : "طلعت من «\(g.name)»"
+            return owner ? L("انحذف القروب") : L("طلعت من «%1$@»", "\(g.name)")
         }
     }
 
@@ -661,7 +662,7 @@ final class FriendStore: ObservableObject {
             let params = self.auth().merging(["p_code": g.code, "p_member": member.id]) { _, new in new }
             _ = try await Cloud.call("darbak_kick", params)
             try await self.refreshGroups()
-            return "طلعت \(member.name) من القروب"
+            return L("طلعت %1$@ من القروب", "\(member.name)")
         }
     }
 
@@ -723,7 +724,7 @@ final class FriendStore: ObservableObject {
         await MainActor.run {
             self.resetLocal()
             self.busy = false
-            self.toast = "انحذف حسابك وبياناتك ✓"
+            self.toast = L("انحذف حسابك وبياناتك ✓")
         }
         return true
     }
@@ -772,12 +773,7 @@ final class FriendStore: ObservableObject {
     }
 
     static func inviteText(_ g: CloudGroup) -> String {
-        """
-        يا شباب تحدوني في خطوتك 👑
-        ادخلوا قروبي «\(g.name)» بالكود: \(g.code)
-
-        \(AppLinks.join(g.code).absoluteString)
-        """
+        L("يا شباب تحدوني في خطوتك 👑\nادخلوا قروبي «%1$@» بالكود: %2$@\n\n%3$@", "\(g.name)", "\(g.code)", "\(AppLinks.join(g.code).absoluteString)")
     }
 }
 

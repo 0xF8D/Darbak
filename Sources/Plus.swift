@@ -13,7 +13,7 @@ final class PlusStore: ObservableObject {
     static let regularID = "com.f8d.steps.plus"
     static let offerID = "com.f8d.steps.plus.offer"
     static let ids: Set<String> = [regularID, offerID]
-    static let fallbackPrice = "٢٩٫٩٩ ر.س"
+    static let fallbackPrice = L("٢٩٫٩٩ ر.س")
     static let maxGroups = 3
     static let maxMembers = 50
 
@@ -83,7 +83,7 @@ final class PlusStore: ObservableObject {
         guard let p = product else {
             await MainActor.run {
                 self.busy = false
-                self.message = Distribution.isAppStore ? "الشراء مو متاح الحين، جرب بعد شوي" : "الشراء متاح في نسخة الآب ستور"
+                self.message = Distribution.isAppStore ? L("الشراء مو متاح الحين، جرب بعد شوي") : L("الشراء متاح في نسخة الآب ستور")
             }
             return
         }
@@ -98,17 +98,17 @@ final class PlusStore: ObservableObject {
                         Haptics.success()
                     }
                 } else {
-                    await MainActor.run { self.message = "ما قدرنا نتأكد من الشراء" }
+                    await MainActor.run { self.message = L("ما قدرنا نتأكد من الشراء") }
                 }
             case .pending:
-                await MainActor.run { self.message = "الشراء ينتظر موافقة" }
+                await MainActor.run { self.message = L("الشراء ينتظر موافقة") }
             case .userCancelled:
                 break
             @unknown default:
                 break
             }
         } catch {
-            await MainActor.run { self.message = "ما تم الشراء، جرب مرة ثانية" }
+            await MainActor.run { self.message = L("ما تم الشراء، جرب مرة ثانية") }
         }
         await MainActor.run { self.busy = false }
     }
@@ -119,7 +119,7 @@ final class PlusStore: ObservableObject {
         await refreshEntitlements()
         await MainActor.run {
             self.busy = false
-            self.message = self.purchased ? "رجع لك بلس ✓" : "ما لقينا شراء سابق على حسابك"
+            self.message = self.purchased ? L("رجع لك بلس ✓") : L("ما لقينا شراء سابق على حسابك")
         }
     }
 
@@ -184,38 +184,45 @@ struct PlusView: View {
                     .padding(.top, 4)
 
                     HStack(spacing: 8) {
-                        Text("خطوتك")
+                        Text(L("خطوتك"))
                             .foregroundStyle(.white)
-                        Text("بلس")
+                        Text(L("بلس"))
                             .foregroundStyle(LinearGradient(colors: [Palette.goldLight, Palette.gold],
                                                             startPoint: .top, endPoint: .bottom))
                     }
                     .font(.system(size: 32, weight: .heavy, design: .rounded))
                     .padding(.top, 16)
 
-                    Text(plus.active ? "مفعّل عندك ✓" : "سوّ قروبك وتحدى أخوياك")
+                    Text(plus.active ? L("مفعّل عندك ✓") : L("سوّ قروبك وتحدى أخوياك"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(plus.active ? Palette.green : Palette.text2)
                         .padding(.top, 4)
 
                     VStack(spacing: 0) {
-                        feature("person.3.fill", "أنشئ لين ٣ قروبات", "كل قروب لين ٥٠ شخص، ودخولهم مجاني")
-                        feature("flag.checkered", "تحديات على كيفك", "خطوات، طوابق، مسافة، أو أيام الهدف، وبالمدة اللي تبيها")
-                        feature("lock.shield.fill", "قروب خاص", "محد يدخل إلا لما توافق عليه")
-                        feature("person.badge.key.fill", "مشرفين", "تعطي أحد إشراف يقبل الطلبات معك")
-                        feature("bell.badge.fill", "«تعداك فلان»", "يوصلك تنبيه لو أحد سبقك اليوم أو في التحدي")
-                        feature("figure.walk.motion", "خله يمشي 👊", "ترسل لأحد في القروب «قم امشِ» ويوصله تنبيه")
-                        feature("rectangle.on.rectangle", "ويدجت القروب", "على شاشة القفل: مركزك وكم باقي لك على اللي قدامك")
-                        feature("paintpalette.fill", "ثيمات", "ليلي، ذهبي، ياقوتي، وزمردي")
-                        feature("trophy.fill", "لوحة الصدارة بإطار ذهبي", "اسمك يطلع مميز بين كل الناس")
-                        feature("sparkles", "هالة ذهبية", "حول صورتك في كل القروبات، والكل يعرف إنك داعم", last: true)
+                        Group {
+                            feature("person.3.fill", L("أنشئ لين ٣ قروبات"), L("كل قروب لين ٥٠ شخص، ودخولهم مجاني"))
+                            feature("flag.checkered", L("تحديات على كيفك"), L("خطوات، طوابق، مسافة، أو أيام الهدف، وبالمدة اللي تبيها"))
+                            feature("lock.shield.fill", L("قروب خاص"), L("محد يدخل إلا لما توافق عليه"))
+                            feature("person.badge.key.fill", L("مشرفين"), L("تعطي أحد إشراف يقبل الطلبات معك"))
+                            feature("calendar", L("كل أرقامك القديمة"), L("تقويم تختار منه أي يوم، أو أسبوع، أو شهر، أو سنة"))
+                            feature("fork.knife", L("حاسبة السعرات"), L("سجل أكلك وطبخاتك، واحسب احتياجك اليومي"))
+                            feature("snowflake", L("تجميد أكثر ❄️"), L("تجميدين كل جمعة، ولين ٨ تجميدات تحمي سلسلتك"))
+                        }
+                        Group {
+                            feature("bell.badge.fill", L("«تعداك فلان»"), L("يوصلك تنبيه لو أحد سبقك اليوم أو في التحدي"))
+                            feature("figure.walk.motion", L("خله يمشي 👊"), L("ترسل لأحد في القروب «قم امشِ» ويوصله تنبيه، مرة كل ٦ ساعات"))
+                            feature("rectangle.on.rectangle", L("ويدجت القروب"), L("على شاشة القفل: مركزك وكم باقي لك على اللي قدامك"))
+                            feature("paintpalette.fill", L("ثيمات"), L("ليلي، ذهبي، ياقوتي، وزمردي"))
+                            feature("trophy.fill", L("لوحة الصدارة بإطار ذهبي"), L("اسمك يطلع مميز بين كل الناس"))
+                            feature("sparkles", L("هالة ذهبية"), L("حول صورتك في كل القروبات، والكل يعرف إنك داعم"), last: true)
+                        }
                     }
                     .padding(.horizontal, 16)
                     .glassCard(tint: Palette.gold)
                     .padding(.top, 22)
 
                     if plus.active {
-                        Text(plus.purchased ? "شكراً لدعمك 💛 بلس لك مدى الحياة" : "بلس مفعّل لك من الإدارة")
+                        Text(plus.purchased ? L("شكراً لدعمك 💛 بلس لك مدى الحياة") : L("بلس مفعّل لك من الإدارة"))
                             .font(.system(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(Palette.text2)
                             .padding(.top, 22)
@@ -242,12 +249,12 @@ struct PlusView: View {
                                             .strikethrough()
                                     }
                                 }
-                                Text("ادفع مرة وحدة، وتبقى لك للأبد")
+                                Text(L("ادفع مرة وحدة، وتبقى لك للأبد"))
                                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                                     .foregroundStyle(Palette.text2)
                             }
                             Spacer()
-                            Text("بدون اشتراك شهري")
+                            Text(L("بدون اشتراك شهري"))
                                 .font(.system(size: 11, weight: .heavy, design: .rounded))
                                 .foregroundStyle(Color(hex: 0x3A2600))
                                 .padding(.horizontal, 10)
@@ -265,14 +272,14 @@ struct PlusView: View {
                             if plus.busy {
                                 ProgressView().tint(Color(hex: 0x3A2600))
                             } else {
-                                Label("اشترك في بلس", systemImage: "crown.fill")
+                                Label(L("اشترك في بلس"), systemImage: "crown.fill")
                             }
                         }
                         .buttonStyle(NeonButtonStyle(colors: [Palette.goldLight, Palette.goldDeep]))
                         .disabled(plus.busy)
                         .padding(.top, 14)
 
-                        Button("استعادة المشتريات") {
+                        Button(L("استعادة المشتريات")) {
                             Task { await plus.restore() }
                         }
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -290,8 +297,8 @@ struct PlusView: View {
                     }
 
                     HStack(spacing: 16) {
-                        Link("شروط الاستخدام", destination: AppLinks.terms)
-                        Link("سياسة الخصوصية", destination: AppLinks.privacy)
+                        Link(L("شروط الاستخدام"), destination: AppLinks.terms)
+                        Link(L("سياسة الخصوصية"), destination: AppLinks.privacy)
                     }
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.text3)

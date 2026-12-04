@@ -16,10 +16,10 @@ enum ChallengeMetric: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .steps: return "خطوات"
-        case .floors: return "طوابق"
-        case .distance: return "مسافة"
-        case .goalDays: return "أيام الهدف"
+        case .steps: return L("خطوات")
+        case .floors: return L("طوابق")
+        case .distance: return L("مسافة")
+        case .goalDays: return L("أيام الهدف")
         }
     }
 
@@ -34,10 +34,10 @@ enum ChallengeMetric: String, CaseIterable, Identifiable {
 
     var unit: String {
         switch self {
-        case .steps: return "خطوة"
-        case .floors: return "طابق"
-        case .distance: return "كم"
-        case .goalDays: return "يوم"
+        case .steps: return L("خطوة")
+        case .floors: return L("طابق")
+        case .distance: return L("كم")
+        case .goalDays: return L("يوم")
         }
     }
 
@@ -73,7 +73,7 @@ enum ChallengeMetric: String, CaseIterable, Identifiable {
     /// اسم الهدف بالكلام: «١٠٠ ألف خطوة»
     func phrase(_ display: Int) -> String {
         if self == .steps && display >= 1000 && display % 1000 == 0 {
-            return "\(Fmt.num(display / 1000)) ألف خطوة"
+            return L("%1$@ ألف خطوة", "\(Fmt.num(display / 1000))")
         }
         return "\(Fmt.num(display)) \(unit)"
     }
@@ -128,13 +128,13 @@ struct ChallengeCard: View {
     private var title: String {
         let display = metric == .distance ? challenge.target / 1000 : challenge.target
         if challenge.isRace {
-            return "أول واحد يوصل \(metric.phrase(display))"
+            return L("أول واحد يوصل %1$@", "\(metric.phrase(display))")
         }
         switch metric {
-        case .steps: return "مين يمشي أكثر خطوات؟"
-        case .floors: return "مين يطلع طوابق أكثر؟"
-        case .distance: return "مين يقطع مسافة أطول؟"
-        case .goalDays: return "مين يوصل هدفه أكثر أيام؟"
+        case .steps: return L("مين يمشي أكثر خطوات؟")
+        case .floors: return L("مين يطلع طوابق أكثر؟")
+        case .distance: return L("مين يقطع مسافة أطول؟")
+        case .goalDays: return L("مين يوصل هدفه أكثر أيام؟")
         }
     }
 
@@ -156,7 +156,7 @@ struct ChallengeCard: View {
                     .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.pink.opacity(0.85))
                 Spacer()
-                Text(challenge.isRace ? "سباق" : "الأعلى")
+                Text(challenge.isRace ? L("سباق") : L("الأعلى"))
                     .font(.system(size: 10, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
@@ -164,10 +164,10 @@ struct ChallengeCard: View {
                     .background(Palette.pink, in: Capsule())
                 if friends.canManage(group) {
                     Menu {
-                        Button { onNew() } label: { Label("تحدي جديد", systemImage: "plus") }
+                        Button { onNew() } label: { Label(L("تحدي جديد"), systemImage: "plus") }
                         if !finished {
                             Button(role: .destructive) { confirmCancel = true } label: {
-                                Label("ألغ التحدي", systemImage: "xmark")
+                                Label(L("ألغ التحدي"), systemImage: "xmark")
                             }
                         }
                     } label: {
@@ -195,7 +195,7 @@ struct ChallengeCard: View {
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(Palette.gold)
                     MemberAvatar(name: w.name, level: w.level, plus: w.plus, size: 30)
-                    Text(w.isMe ? "فزت أنت! 🎉" : "فاز \(w.name)")
+                    Text(w.isMe ? L("فزت أنت! 🎉") : L("فاز %1$@", "\(w.name)"))
                         .font(.system(size: 15, weight: .heavy, design: .rounded))
                         .foregroundStyle(Palette.gold)
                     Spacer()
@@ -213,7 +213,7 @@ struct ChallengeCard: View {
                     MemberAvatar(name: line.name, level: line.level, plus: line.plus, size: 30)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text(line.isMe ? "\(line.name) (أنت)" : line.name)
+                            Text(line.isMe ? L("%1$@ (أنت)", "\(line.name)") : line.name)
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
                                 .foregroundStyle(line.isMe ? Palette.cyan : .white)
                                 .lineLimit(1)
@@ -241,7 +241,7 @@ struct ChallengeCard: View {
             }
 
             if l.count > 3 {
-                Button(expanded ? "أقل" : "شوف الكل (\(Fmt.num(l.count)))") {
+                Button(expanded ? L("أقل") : L("شوف الكل (%1$@)", "\(Fmt.num(l.count))")) {
                     withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() }
                 }
                 .font(.system(size: 12, weight: .bold, design: .rounded))
@@ -252,7 +252,7 @@ struct ChallengeCard: View {
                 Button {
                     onNew()
                 } label: {
-                    Label("تحدي جديد", systemImage: "bolt.fill")
+                    Label(L("تحدي جديد"), systemImage: "bolt.fill")
                 }
                 .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))
             }
@@ -271,25 +271,25 @@ struct ChallengeCard: View {
         )
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.pink.opacity(0.4), lineWidth: 1))
         .shadow(color: Palette.pink.opacity(0.15), radius: 14)
-        .confirmationDialog("تلغي التحدي لكل القروب؟", isPresented: $confirmCancel, titleVisibility: .visible) {
-            Button("ألغه", role: .destructive) { Task { await friends.cancelChallenge(in: group) } }
-            Button("رجوع", role: .cancel) {}
+        .confirmationDialog(L("تلغي التحدي لكل القروب؟"), isPresented: $confirmCancel, titleVisibility: .visible) {
+            Button(L("ألغه"), role: .destructive) { Task { await friends.cancelChallenge(in: group) } }
+            Button(L("رجوع"), role: .cancel) {}
         }
     }
 
     private var statusText: String {
-        if challenge.ended { return "خلص التحدي" }
-        if challenge.isRace && winner != nil { return "خلص السباق" }
+        if challenge.ended { return L("خلص التحدي") }
+        if challenge.isRace && winner != nil { return L("خلص السباق") }
         let left = challenge.daysLeft
         let period: String
         switch challenge.totalDays {
-        case 1: period = "تحدي اليوم"
-        case 7: period = "تحدي الأسبوع"
-        case 28...31: period = "تحدي الشهر"
-        default: period = "تحدي \(Fmt.num(challenge.totalDays)) أيام"
+        case 1: period = L("تحدي اليوم")
+        case 7: period = L("تحدي الأسبوع")
+        case 28...31: period = L("تحدي الشهر")
+        default: period = L("تحدي %1$@ أيام", "\(Fmt.num(challenge.totalDays))")
         }
-        if left <= 1 { return "\(period) · آخر يوم" }
-        return "\(period) · باقي \(Fmt.num(left)) أيام"
+        if left <= 1 { return L("%1$@ · آخر يوم", "\(period)") }
+        return L("%1$@ · باقي %2$@ أيام", "\(period)", "\(Fmt.num(left))")
     }
 }
 
@@ -305,24 +305,24 @@ struct ChallengeSheet: View {
     @State private var target = ChallengeMetric.steps.defaultTarget
     @State private var days = 7
 
-    private let durations: [(Int, String)] = [(1, "يوم"), (3, "٣ أيام"), (7, "أسبوع"), (14, "أسبوعين"), (30, "شهر")]
+    private let durations: [(Int, String)] = [(1, L("يوم")), (3, L("٣ أيام")), (7, L("أسبوع")), (14, L("أسبوعين")), (30, L("شهر"))]
 
     var body: some View {
         ZStack {
             AppBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("تحدي جديد")
+                    Text(L("تحدي جديد"))
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
                         .padding(.top, 22)
                     if group.challenge.map({ !$0.ended }) ?? false {
-                        Text("فيه تحدي شغال، الجديد بيلغيه")
+                        Text(L("فيه تحدي شغال، الجديد بيلغيه"))
                             .font(.system(size: 12, design: .rounded))
                             .foregroundStyle(Palette.orange)
                     }
 
-                    section("على وش؟")
+                    section(L("على وش؟"))
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(ChallengeMetric.allCases) { m in
                             Button {
@@ -348,15 +348,15 @@ struct ChallengeSheet: View {
                         }
                     }
 
-                    section("نوع التحدي")
+                    section(L("نوع التحدي"))
                     Picker("", selection: $race) {
-                        Text("🏁 سباق: أول من يوصل").tag(true)
-                        Text("🏆 الأعلى بنهاية المدة").tag(false)
+                        Text(L("🏁 سباق: أول من يوصل")).tag(true)
+                        Text(L("🏆 الأعلى بنهاية المدة")).tag(false)
                     }
                     .pickerStyle(.segmented)
 
                     if race {
-                        section("الهدف")
+                        section(L("الهدف"))
                         HStack {
                             stepButton("minus") { target = max(metric.stepBy, target - metric.stepBy) }
                             Spacer()
@@ -374,11 +374,11 @@ struct ChallengeSheet: View {
                         }
                         .padding(12)
                         .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        chips(metric.presets.map { ($0, metric == .steps ? "\(Fmt.num($0 / 1000)) ألف" : Fmt.num($0)) },
+                        chips(metric.presets.map { ($0, metric == .steps ? L("%1$@ ألف", "\(Fmt.num($0 / 1000))") : Fmt.num($0)) },
                               selected: target) { target = $0 }
                     }
 
-                    section("المدة")
+                    section(L("المدة"))
                     chips(durations.map { ($0.0, $0.1) }, selected: days) {
                         days = $0
                         if metric == .goalDays { target = min(target, days) }
@@ -398,7 +398,7 @@ struct ChallengeSheet: View {
                             }
                         }
                     } label: {
-                        Label("ابدأ التحدي", systemImage: "bolt.fill")
+                        Label(L("ابدأ التحدي"), systemImage: "bolt.fill")
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))
                     .disabled(friends.busy)
@@ -415,11 +415,11 @@ struct ChallengeSheet: View {
     }
 
     private var summary: String {
-        let d = durations.first { $0.0 == days }?.1 ?? "\(Fmt.num(days)) أيام"
+        let d = durations.first { $0.0 == days }?.1 ?? L("%1$@ أيام", "\(Fmt.num(days))")
         if race {
-            return "أول واحد في «\(group.name)» يوصل \(metric.phrase(target)) خلال \(d) يفوز."
+            return L("أول واحد في «%1$@» يوصل %2$@ خلال %3$@ يفوز.", "\(group.name)", "\(metric.phrase(target))", "\(d)")
         }
-        return "اللي يجمع أكثر \(metric.title) في «\(group.name)» خلال \(d) يفوز."
+        return L("اللي يجمع أكثر %1$@ في «%2$@» خلال %3$@ يفوز.", "\(metric.title)", "\(group.name)", "\(d)")
     }
 
     private func section(_ t: String) -> some View {
@@ -507,7 +507,7 @@ struct GroupSettingsSheet: View {
                         codeCard(g)
                         if friends.isOwner(g) { ownerCard(g) }
                         membersCard(g)
-                        Button(friends.isOwner(g) ? "احذف القروب" : "اطلع من القروب") {
+                        Button(friends.isOwner(g) ? L("احذف القروب") : L("اطلع من القروب")) {
                             confirmLeave = true
                         }
                         .buttonStyle(SoftButtonStyle(color: Palette.pink))
@@ -524,28 +524,28 @@ struct GroupSettingsSheet: View {
                     name = g.name
                     isPrivate = g.privateGroup
                 }
-                .confirmationDialog(friends.isOwner(g) ? "تحذف القروب لكل الأعضاء؟" : "تطلع من القروب؟",
+                .confirmationDialog(friends.isOwner(g) ? L("تحذف القروب لكل الأعضاء؟") : L("تطلع من القروب؟"),
                                     isPresented: $confirmLeave, titleVisibility: .visible) {
-                    Button(friends.isOwner(g) ? "احذف القروب" : "اطلع", role: .destructive) {
+                    Button(friends.isOwner(g) ? L("احذف القروب") : L("اطلع"), role: .destructive) {
                         Task {
                             await friends.leave(g)
                             dismiss()
                         }
                     }
-                    Button("إلغاء", role: .cancel) {}
+                    Button(L("إلغاء"), role: .cancel) {}
                 }
                 .confirmationDialog(actionTitle, isPresented: Binding(get: { action != nil }, set: { if !$0 { action = nil } }),
                                     titleVisibility: .visible, presenting: action) { a in
                     switch a {
                     case .kick(let m):
-                        Button("طلّعه", role: .destructive) { Task { await friends.kick(m, from: g) } }
+                        Button(L("طلّعه"), role: .destructive) { Task { await friends.kick(m, from: g) } }
                     case .transfer(let m):
-                        Button("انقل الملكية لـ\(m.name)", role: .destructive) { Task { await friends.transfer(g, to: m) } }
+                        Button(L("انقل الملكية لـ%1$@", "\(m.name)"), role: .destructive) { Task { await friends.transfer(g, to: m) } }
                     }
-                    Button("إلغاء", role: .cancel) {}
+                    Button(L("إلغاء"), role: .cancel) {}
                 }
             } else {
-                Text("القروب ما عاد موجود")
+                Text(L("القروب ما عاد موجود"))
                     .foregroundStyle(Palette.text2)
                     .onAppear { dismiss() }
             }
@@ -564,8 +564,8 @@ struct GroupSettingsSheet: View {
 
     private var actionTitle: String {
         switch action {
-        case .kick(let m)?: return "تطلع \(m.name) من القروب؟ (ما يقدر يرجع بنفس الكود)"
-        case .transfer(let m)?: return "\(m.name) بيصير المالك، وأنت تصير مشرف"
+        case .kick(let m)?: return L("تطلع %1$@ من القروب؟ (ما يقدر يرجع بنفس الكود)", "\(m.name)")
+        case .transfer(let m)?: return L("%1$@ بيصير المالك، وأنت تصير مشرف", "\(m.name)")
         case nil: return ""
         }
     }
@@ -573,7 +573,7 @@ struct GroupSettingsSheet: View {
     private func codeCard(_ g: CloudGroup) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("كود القروب")
+                Text(L("كود القروب"))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
                 Text(g.code)
@@ -586,7 +586,7 @@ struct GroupSettingsSheet: View {
             Button {
                 UIPasteboard.general.string = g.code
                 Haptics.tap()
-                friends.toast = "نسخت الكود ✓"
+                friends.toast = L("نسخت الكود ✓")
             } label: {
                 Image(systemName: "doc.on.doc")
                     .font(.system(size: 15, weight: .semibold))
@@ -610,21 +610,21 @@ struct GroupSettingsSheet: View {
 
     private func ownerCard(_ g: CloudGroup) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            InputField(title: "اسم القروب", text: $name, placeholder: g.name)
-            Text("مين يقدر يدخل؟")
+            InputField(title: L("اسم القروب"), text: $name, placeholder: g.name)
+            Text(L("مين يقدر يدخل؟"))
                 .font(.system(size: 13, weight: .medium, design: .rounded))
                 .foregroundStyle(Palette.text2)
             Picker("", selection: $isPrivate) {
-                Text("عام: بالكود على طول").tag(false)
-                Text("خاص: بموافقتي").tag(true)
+                Text(L("عام: بالكود على طول")).tag(false)
+                Text(L("خاص: بموافقتي")).tag(true)
             }
             .pickerStyle(.segmented)
             if g.privateGroup && !isPrivate && !g.pendingRequests.isEmpty {
-                Text("لو صار عام، الطلبات اللي تنتظر بتدخل كلها")
+                Text(L("لو صار عام، الطلبات اللي تنتظر بتدخل كلها"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.orange)
             }
-            Button("احفظ") {
+            Button(L("احفظ")) {
                 hideKeyboard()
                 Task { await friends.updateGroup(g, name: name, isPrivate: isPrivate) }
             }
@@ -639,7 +639,7 @@ struct GroupSettingsSheet: View {
         let owner = friends.isOwner(g)
         let manager = friends.canManage(g)
         return VStack(alignment: .leading, spacing: 4) {
-            Text("الأعضاء (\(Fmt.num(g.members.count)) من \(Fmt.num(PlusStore.maxMembers)))")
+            Text(L("الأعضاء (%1$@ من %2$@)", "\(Fmt.num(g.members.count))", "\(Fmt.num(PlusStore.maxMembers))"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .padding(.bottom, 6)
@@ -650,11 +650,11 @@ struct GroupSettingsSheet: View {
                                  level: me ? health.progress.level.level : m.level,
                                  plus: me ? PlusStore.shared.active : m.isPlus, size: 36)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(me ? "\(m.name) (أنت)" : m.name)
+                        Text(me ? L("%1$@ (أنت)", "\(m.name)") : m.name)
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text(m.isOwner ? "المالك" : (m.isAdmin ? "مشرف" : "عضو"))
+                        Text(m.isOwner ? L("المالك") : (m.isAdmin ? L("مشرف") : L("عضو")))
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .foregroundStyle(m.isOwner ? Palette.gold : (m.isAdmin ? Palette.cyan : Palette.text3))
                     }
@@ -665,18 +665,18 @@ struct GroupSettingsSheet: View {
                                 Button {
                                     Task { await friends.setRole(m, in: g, admin: !m.isAdmin) }
                                 } label: {
-                                    Label(m.isAdmin ? "شيل الإشراف" : "خله مشرف", systemImage: "person.badge.key")
+                                    Label(m.isAdmin ? L("شيل الإشراف") : L("خله مشرف"), systemImage: "person.badge.key")
                                 }
                                 Button {
                                     action = .transfer(m)
                                 } label: {
-                                    Label("انقل ملكية القروب له", systemImage: "crown")
+                                    Label(L("انقل ملكية القروب له"), systemImage: "crown")
                                 }
                             }
                             Button(role: .destructive) {
                                 action = .kick(m)
                             } label: {
-                                Label("طلّعه من القروب", systemImage: "person.fill.xmark")
+                                Label(L("طلّعه من القروب"), systemImage: "person.fill.xmark")
                             }
                         } label: {
                             Image(systemName: "ellipsis.circle")
@@ -689,7 +689,7 @@ struct GroupSettingsSheet: View {
                 .padding(.vertical, 6)
             }
             if !owner && manager {
-                Text("أنت مشرف: تقبل الطلبات وتطلع الأعضاء وتسوي تحديات")
+                Text(L("أنت مشرف: تقبل الطلبات وتطلع الأعضاء وتسوي تحديات"))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
                     .padding(.top, 4)

@@ -22,7 +22,8 @@ enum Reminder {
     private static let noon = Slot(id: "darbak.noon", hour: 13, minute: 0)
     private static let evening = Slot(id: "darbak.evening", hour: 20, minute: 0)
     private static let lastCall = Slot(id: "darbak.lastcall", hour: 22, minute: 30)
-    private static let slots = [morning, noon, evening, lastCall]
+    private static let streakSlot = Slot(id: "darbak.streak", hour: 21, minute: 0)
+    private static let slots = [morning, noon, evening, lastCall, streakSlot]
 
     /// الإشعارات القديمة (قبل v2.7) نشيلها
     private static let legacyIDs = ["darbak.reminder.today", "darbak.reminder.tomorrow"]
@@ -48,26 +49,33 @@ enum Reminder {
 
         // اليوم: بالأرقام الحالية
         add(morning, on: today, tag: "today",
-            body: "صباح الخير! هدفك اليوم \(goalText) خطوة، لا تنساه 🔥")
+            body: L("صباح الخير! هدفك اليوم %1$@ خطوة، لا تنساه 🔥", "\(goalText)"))
         if steps < goal / 2 {
             add(noon, on: today, tag: "today",
-                body: "نص اليوم راح وأنت على \(Fmt.num(steps)) خطوة، قم تمشى شوي 🚶")
+                body: L("نص اليوم راح وأنت على %1$@ خطوة، قم تمشى شوي 🚶", "\(Fmt.num(steps))"))
         }
         if remaining > 0 {
             add(evening, on: today, tag: "today",
-                body: "باقيلك \(Fmt.num(remaining)) خطوة على هدفك يا وحش 💪")
+                body: L("باقيلك %1$@ خطوة على هدفك يا وحش 💪", "\(Fmt.num(remaining))"))
         }
         if remaining > 0 && remaining < 2_000 {
             add(lastCall, on: today, tag: "today",
-                body: "آخر فرصة! باقيلك \(Fmt.num(remaining)) خطوة وينقفل اليوم ⏳")
+                body: L("آخر فرصة! باقيلك %1$@ خطوة وينقفل اليوم ⏳", "\(Fmt.num(remaining))"))
+        }
+
+        // السلسلة: لو عندك سلسلة وباقي ما وصلت هدف اليوم
+        let streak = StreakStore.shared.current
+        if streak > 0 && remaining > 0 {
+            add(streakSlot, on: today, tag: "today",
+                body: L("🔥 سلسلتك %1$@ يوم! باقيلك %2$@ خطوة لا تنقطع", "\(Fmt.num(streak))", "\(Fmt.num(remaining))"))
         }
 
         // بكرة: احتياط لو ما انفتح التطبيق (بدون أرقام)
         if let tomorrow = cal.date(byAdding: .day, value: 1, to: today) {
             add(morning, on: tomorrow, tag: "tomorrow",
-                body: "صباح الخير! هدفك اليوم \(goalText) خطوة، لا تنساه 🔥")
+                body: L("صباح الخير! هدفك اليوم %1$@ خطوة، لا تنساه 🔥", "\(goalText)"))
             add(evening, on: tomorrow, tag: "tomorrow",
-                body: "لا تنسى هدفك اليوم \(goalText) خطوة يا وحش 💪 افتح خطوتك وشوف كم باقي لك")
+                body: L("لا تنسى هدفك اليوم %1$@ خطوة يا وحش 💪 افتح خطوتك وشوف كم باقي لك", "\(goalText)"))
         }
     }
 
@@ -76,7 +84,7 @@ enum Reminder {
         let interval = fire.timeIntervalSinceNow
         guard interval > 1 else { return }
         let content = UNMutableNotificationContent()
-        content.title = "خطوتك"
+        content.title = L("خطوتك")
         content.body = body
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)

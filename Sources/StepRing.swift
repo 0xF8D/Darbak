@@ -105,7 +105,7 @@ struct StepRing: View {
 
                 center(size: size)
                     .padding(.horizontal, lw * 1.8)
-                    .environment(\.layoutDirection, .rightToLeft)
+                    .environment(\.layoutDirection, AppLang.direction)
             }
             // الحلقة ترسم مع عقارب الساعة من فوق، حتى لو الجوال عربي (بدونها تنقلب وتبدأ من تحت)
             .environment(\.layoutDirection, .leftToRight)
@@ -143,7 +143,7 @@ struct StepRing: View {
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: steps)
 
-            Text("من \(Fmt.num(goal)) خطوة")
+            Text(L("من %1$@ خطوة", "\(Fmt.num(goal))"))
                 .font(.system(size: size * 0.048, weight: .semibold, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .padding(.horizontal, 12)

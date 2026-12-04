@@ -160,21 +160,21 @@ struct WaterSection: View {
                         .foregroundStyle(.white)
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: water.total)
-                    Text("من \(Fmt.num(water.goal)) مل")
+                    Text(L("من %1$@ مل", "\(Fmt.num(water.goal))"))
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, AppLang.direction)
             }
             // الحلقة تمشي مع عقارب الساعة من فوق
             .environment(\.layoutDirection, .leftToRight)
             .frame(width: 200, height: 200)
             .padding(.top, 6)
 
-            Text(water.total >= water.goal ? "كفو، وصلت هدفك 💧" : "باقي \(Fmt.num(water.remaining)) مل على هدفك")
+            Text(water.total >= water.goal ? L("كفو، وصلت هدفك 💧") : L("باقي %1$@ مل على هدفك", "\(Fmt.num(water.remaining))"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(water.total >= water.goal ? Palette.green : Palette.cyan)
-            Text("العداد يتصفر ١٢ الليل · الهدف تغيره من الإعدادات")
+            Text(L("العداد يتصفر ١٢ الليل · الهدف تغيره من الإعدادات"))
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(Palette.text3)
         }
@@ -187,7 +187,7 @@ struct WaterSection: View {
 
     private var quickCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("كم شربت؟")
+            Text(L("كم شربت؟"))
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
@@ -203,7 +203,7 @@ struct WaterSection: View {
                             Text("\(Fmt.num(q.ml))")
                                 .font(.system(size: 16, weight: .heavy, design: .rounded))
                                 .foregroundStyle(.white)
-                            Text("مل")
+                            Text(L("مل"))
                                 .font(.system(size: 11, design: .rounded))
                                 .foregroundStyle(Palette.text2)
                         }
@@ -219,8 +219,8 @@ struct WaterSection: View {
                 }
             }
             HStack(alignment: .bottom, spacing: 8) {
-                InputField(title: "كمية ثانية", text: $custom, placeholder: "مثلا ٤٠٠", keyboard: .numberPad, suffix: "مل")
-                Button("أضف") {
+                InputField(title: L("كمية ثانية"), text: $custom, placeholder: L("مثلا ٤٠٠"), keyboard: .numberPad, suffix: L("مل"))
+                Button(L("أضف")) {
                     if let v = Num.parse(custom) {
                         water.add(Int(v.rounded()))
                     }
@@ -241,7 +241,7 @@ struct WaterSection: View {
     private var entriesCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("شربت اليوم")
+                Text(L("شربت اليوم"))
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
@@ -249,13 +249,13 @@ struct WaterSection: View {
                     Button {
                         water.undo()
                     } label: {
-                        Label("تراجع", systemImage: "arrow.uturn.backward")
+                        Label(L("تراجع"), systemImage: "arrow.uturn.backward")
                     }
                     .buttonStyle(SoftButtonStyle(color: Palette.text2))
                 }
             }
             if water.entries.isEmpty {
-                Text("باقي ما سجلت شي اليوم")
+                Text(L("باقي ما سجلت شي اليوم"))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Palette.text2)
             } else {
@@ -263,7 +263,7 @@ struct WaterSection: View {
                     HStack(spacing: 10) {
                         Image(systemName: "drop.fill")
                             .foregroundStyle(Palette.cyan)
-                        Text("\(Fmt.num(e.ml)) مل")
+                        Text(L("%1$@ مل", "\(Fmt.num(e.ml))"))
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white)
                         Spacer()
@@ -298,7 +298,7 @@ struct WaterSection: View {
         }
         let top = max(days.map { $0.ml }.max() ?? 0, water.goal, 1)
         return VStack(alignment: .leading, spacing: 12) {
-            Text("آخر ٧ أيام")
+            Text(L("آخر ٧ أيام"))
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
             HStack(alignment: .bottom, spacing: 8) {
@@ -327,7 +327,7 @@ struct WaterSection: View {
                 }
             }
             .frame(height: 130, alignment: .bottom)
-            Text("الأرقام فوق بالألف مل (لتر)")
+            Text(L("الأرقام فوق بالألف مل (لتر)"))
                 .font(.system(size: 10, design: .rounded))
                 .foregroundStyle(Palette.text3)
         }
@@ -346,7 +346,7 @@ struct WaterGoalCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("هدف المويه اليومي", systemImage: "drop.fill")
+            Label(L("هدف المويه اليومي"), systemImage: "drop.fill")
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
             HStack(spacing: 8) {
@@ -361,7 +361,7 @@ struct WaterGoalCard: View {
                                 .font(.system(size: 18, weight: .heavy, design: .rounded))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                            Text("لتر")
+                            Text(L("لتر"))
                                 .font(.system(size: 11, design: .rounded))
                         }
                         .foregroundStyle(on ? Color.white : Palette.text2)
@@ -377,9 +377,9 @@ struct WaterGoalCard: View {
                 }
             }
             HStack(alignment: .bottom, spacing: 8) {
-                InputField(title: "أو اكتب هدفك", text: $customGoal,
-                           placeholder: "مثلا ٢٨٠٠", keyboard: .numberPad, suffix: "مل")
-                Button("حفظ") {
+                InputField(title: L("أو اكتب هدفك"), text: $customGoal,
+                           placeholder: L("مثلا ٢٨٠٠"), keyboard: .numberPad, suffix: L("مل"))
+                Button(L("حفظ")) {
                     if let v = Num.parse(customGoal) {
                         water.setGoal(Int(v.rounded()))
                     }
@@ -391,7 +391,7 @@ struct WaterGoalCard: View {
                 .padding(.bottom, 6)
             }
             if !WaterStore.goals.contains(water.goal) {
-                Text("هدفك الحين: \(Fmt.num(water.goal)) مل")
+                Text(L("هدفك الحين: %1$@ مل", "\(Fmt.num(water.goal))"))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.cyan)
             }

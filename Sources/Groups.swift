@@ -143,7 +143,7 @@ struct FriendsView: View {
 
     static let relative: RelativeDateTimeFormatter = {
         let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "ar_SA")
+        f.locale = AppLang.locale
         f.unitsStyle = .short
         return f
     }()
@@ -156,7 +156,7 @@ struct FriendsView: View {
                     header
 
                     if !Cloud.isConfigured {
-                        notice("القروبات مو مفعلة في هذي النسخة.")
+                        notice(L("القروبات مو مفعلة في هذي النسخة."))
                     } else {
                         if !friends.consented {
                             consentCard
@@ -166,8 +166,8 @@ struct FriendsView: View {
 
                         if friends.consented && friends.hasName {
                             Picker("", selection: $boardTab) {
-                                Text("قروبي").tag(false)
-                                Text("🏆 الصدارة").tag(true)
+                                Text(L("قروبي")).tag(false)
+                                Text(L("🏆 الصدارة")).tag(true)
                             }
                             .pickerStyle(.segmented)
                         }
@@ -204,7 +204,7 @@ struct FriendsView: View {
                         }
 
                         if friends.offline {
-                            notice("ما فيه اتصال بالإنترنت. الأرقام تتحدث أول ما يرجع.")
+                            notice(L("ما فيه اتصال بالإنترنت. الأرقام تتحدث أول ما يرجع."))
                         }
                     }
                 }
@@ -275,19 +275,19 @@ struct FriendsView: View {
         HStack(alignment: .bottom) {
             if boardTab {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("الصدارة")
+                    Text(L("الصدارة"))
                         .font(.system(size: 30, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("أكثر الناس مشياً في خطوتك")
+                    Text(L("أكثر الناس مشياً في خطوتك"))
                         .font(.system(size: 14, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
             } else if let g = friends.selectedGroup {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text("\(Fmt.num(g.members.count)) عضو")
+                        Text(L("%1$@ عضو", "\(Fmt.num(g.members.count))"))
                         if g.privateGroup {
-                            Label("خاص", systemImage: "lock.fill")
+                            Label(L("خاص"), systemImage: "lock.fill")
                                 .labelStyle(.titleAndIcon)
                         }
                     }
@@ -301,10 +301,10 @@ struct FriendsView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("القروب")
+                    Text(L("القروب"))
                         .font(.system(size: 30, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("نافس أخوياك على الخطوات")
+                    Text(L("نافس أخوياك على الخطوات"))
                         .font(.system(size: 14, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
@@ -377,10 +377,10 @@ struct FriendsView: View {
                 .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                 .shadow(color: Palette.cyan.opacity(0.5), radius: 12)
                 .padding(.top, 4)
-            Text("ادخل قروب أخوياك")
+            Text(L("ادخل قروب أخوياك"))
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
-            Text("اطلب الكود من مالك القروب وحطه هنا")
+            Text(L("اطلب الكود من مالك القروب وحطه هنا"))
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
             CodeEntry(code: $codeInput)
@@ -391,19 +391,19 @@ struct FriendsView: View {
                         if await friends.joinGroup(code: codeInput) { codeInput = "" }
                     }
                 } label: {
-                    Text("ادخل")
+                    Text(L("ادخل"))
                 }
                 .buttonStyle(NeonButtonStyle())
                 Button {
                     if let s = UIPasteboard.general.string { codeInput = FriendStore.cleanCode(s) }
                 } label: {
-                    Label("لصق", systemImage: "doc.on.clipboard")
+                    Label(L("لصق"), systemImage: "doc.on.clipboard")
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.cyan))
             }
             .disabled(!friends.hasName || friends.busy)
             if !friends.hasName {
-                Text("اكتب اسمك فوق أول")
+                Text(L("اكتب اسمك فوق أول"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.orange)
             }
@@ -415,12 +415,12 @@ struct FriendsView: View {
 
     private var howItWorks: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("كيف تشتغل؟")
+            Text(L("كيف تشتغل؟"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            step(1, "صاحبك يرسل لك كود القروب")
-            step(2, "تدخل وتشوف ترتيب اليوم والتحديات")
-            step(3, "اللي يمشي أكثر ياخذ التاج 👑")
+            step(1, L("صاحبك يرسل لك كود القروب"))
+            step(2, L("تدخل وتشوف ترتيب اليوم والتحديات"))
+            step(3, L("اللي يمشي أكثر ياخذ التاج 👑"))
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -453,15 +453,15 @@ struct FriendsView: View {
                     .background(LinearGradient(colors: [Palette.goldLight, Palette.goldDeep], startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("أنشئ قروبك الخاص")
+                    Text(L("أنشئ قروبك الخاص"))
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("لين ٥٠ شخص، وتحديات تسويها بنفسك")
+                    Text(L("لين ٥٠ شخص، وتحديات تسويها بنفسك"))
                         .font(.system(size: 11, design: .rounded))
                         .foregroundStyle(Palette.text3)
                 }
                 Spacer()
-                Text(plus.active ? "أنشئ" : "بلس 🔒")
+                Text(plus.active ? L("أنشئ") : L("بلس 🔒"))
                     .font(.system(size: 11, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(hex: 0x3A2600))
                     .padding(.horizontal, 9)
@@ -485,16 +485,16 @@ struct FriendsView: View {
                 .frame(width: 38, height: 38)
                 .background(Palette.gold.opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text("طلبت تدخل «\(p.name)»")
+                Text(L("طلبت تدخل «%1$@»", "\(p.name)"))
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                Text("انتظر لين المالك يقبلك")
+                Text(L("انتظر لين المالك يقبلك"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.text2)
             }
             Spacer()
-            Button("إلغاء") {
+            Button(L("إلغاء")) {
                 Task { await friends.cancelRequest(p) }
             }
             .buttonStyle(SoftButtonStyle(color: Palette.pink))
@@ -508,7 +508,7 @@ struct FriendsView: View {
     private func requestsCard(_ g: CloudGroup) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("طلبات دخول", systemImage: "person.crop.circle.badge.questionmark")
+                Label(L("طلبات دخول"), systemImage: "person.crop.circle.badge.questionmark")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
@@ -526,7 +526,7 @@ struct FriendsView: View {
                         Text(r.name)
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                        Text("\(Rank.of(level: r.level).title) · مستوى \(Fmt.num(r.level))")
+                        Text(L("%1$@ · مستوى %2$@", "\(Rank.of(level: r.level).title)", "\(Fmt.num(r.level))"))
                             .font(.system(size: 11, design: .rounded))
                             .foregroundStyle(Palette.text3)
                     }
@@ -576,15 +576,15 @@ struct FriendsView: View {
                         .background(LinearGradient(colors: [Palette.violet, Palette.pink], startPoint: .topLeading, endPoint: .bottomTrailing),
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("سوّ تحدي للقروب")
+                        Text(L("سوّ تحدي للقروب"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                        Text("خطوات، طوابق، مسافة، أو أيام الهدف")
+                        Text(L("خطوات، طوابق، مسافة، أو أيام الهدف"))
                             .font(.system(size: 12, design: .rounded))
                             .foregroundStyle(Palette.text2)
                     }
                     Spacer()
-                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.forward")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(Palette.text3)
                 }
@@ -625,7 +625,7 @@ struct FriendsView: View {
             let current = me || m.week == week
             let days = me ? myDays : (current ? m.days : Array(repeating: 0, count: 7))
             return Row(member: m,
-                       name: me ? friends.trimmedName : (community.isBlocked(m.id) ? "مستخدم محظور" : m.name),
+                       name: me ? friends.trimmedName : (community.isBlocked(m.id) ? L("مستخدم محظور") : m.name),
                        level: me ? health.progress.level.level : m.level,
                        plus: me ? plus.active : m.isPlus,
                        total: t < days.count ? days[t] : 0,
@@ -640,11 +640,11 @@ struct FriendsView: View {
         let list = rows(for: g)
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("ترتيب اليوم")
+                Text(L("ترتيب اليوم"))
                     .font(.system(size: 17, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
-                Text("اضغط على أي واحد تشوف أسبوعه")
+                Text(L("اضغط على أي واحد تشوف أسبوعه"))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
             }
@@ -658,7 +658,7 @@ struct FriendsView: View {
             }
 
             if list.count == 1 {
-                Text("باقي ما دخل أحد. أرسل الكود لأخوياك من زر ⋯ فوق")
+                Text(L("باقي ما دخل أحد. أرسل الكود لأخوياك من زر ⋯ فوق"))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Palette.text2)
                     .padding(.top, 6)
@@ -682,20 +682,21 @@ struct FriendsView: View {
             MemberAvatar(name: r.name, level: r.level, plus: r.plus, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
-                    Text(r.isMe ? "\(r.name) (أنت)" : r.name)
+                    Text(r.isMe ? L("%1$@ (أنت)", "\(r.name)") : r.name)
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(r.isMe ? Palette.cyan : .white)
                         .lineLimit(1)
                     if king {
                         Text("👑").font(.system(size: 13))
                     }
+                    StreakBadge(days: r.isMe ? StreakStore.shared.current : (r.member.streak ?? 0))
                     if role == "owner" {
-                        tag("المالك", Palette.gold)
+                        tag(L("المالك"), Palette.gold)
                     } else if role == "admin" {
-                        tag("مشرف", Palette.cyan)
+                        tag(L("مشرف"), Palette.cyan)
                     }
                 }
-                Text("\(Rank.of(level: r.level).title) · مستوى \(Fmt.num(r.level))")
+                Text(L("%1$@ · مستوى %2$@", "\(Rank.of(level: r.level).title)", "\(Fmt.num(r.level))"))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
                 if !r.isMe {
@@ -726,8 +727,8 @@ struct FriendsView: View {
     /// «آخر تحديث قبل ٥ د»
     private func lastSeen(_ d: Date) -> String {
         let s = Date().timeIntervalSince(d)
-        if s < 120 { return "● متصل الحين" }
-        return "آخر تحديث \(Self.relative.localizedString(for: d, relativeTo: Date()))"
+        if s < 120 { return L("● متصل الحين") }
+        return L("آخر تحديث %1$@", "\(Self.relative.localizedString(for: d, relativeTo: Date()))")
     }
 
     private func tag(_ t: String, _ c: Color) -> some View {
@@ -740,8 +741,8 @@ struct FriendsView: View {
     }
 
     private var syncText: String {
-        guard let last = friends.lastSync else { return "يتحدث كل دقيقة" }
-        return "يتحدث كل دقيقة · آخر تحديث \(Self.relative.localizedString(for: last, relativeTo: Date()))"
+        guard let last = friends.lastSync else { return L("يتحدث كل دقيقة") }
+        return L("يتحدث كل دقيقة · آخر تحديث %1$@", "\(Self.relative.localizedString(for: last, relativeTo: Date()))")
     }
 
     private func nudgeAction(_ m: WeekSheet) -> (() -> Void)? {
@@ -761,15 +762,15 @@ struct FriendsView: View {
                     .frame(width: 38, height: 38)
                     .background(Palette.gold.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("سجل الأبطال")
+                    Text(L("سجل الأبطال"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("التحديات اللي خلصت ومين فاز فيها")
+                    Text(L("التحديات اللي خلصت ومين فاز فيها"))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
                 Spacer()
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.forward")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Palette.text3)
             }
@@ -783,17 +784,17 @@ struct FriendsView: View {
 
     private var profileEditor: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("عرّف بنفسك")
+            Text(L("عرّف بنفسك"))
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            InputField(title: "اسمك (يطلع لأخوياك في القروب)", text: $friends.name, placeholder: "مثلا: أبو فلان")
+            InputField(title: L("اسمك (يطلع لأخوياك في القروب)"), text: $friends.name, placeholder: L("مثلا: أبو فلان"))
             if ContentFilter.isBad(friends.name) {
-                Text("الاسم فيه كلمة غير مناسبة، بيطلع للناس «مستخدم»")
+                Text(L("الاسم فيه كلمة غير مناسبة، بيطلع للناس «مستخدم»"))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.orange)
             }
             if editingProfile && friends.hasName {
-                Button("تم") {
+                Button(L("تم")) {
                     hideKeyboard()
                     editingProfile = false
                 }
@@ -813,7 +814,7 @@ struct FriendsView: View {
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                Text("\(Rank.of(level: level).title) · مستوى \(Fmt.num(level))")
+                Text(L("%1$@ · مستوى %2$@", "\(Rank.of(level: level).title)", "\(Fmt.num(level))"))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Rank.of(level: level).primary)
             }
@@ -822,7 +823,7 @@ struct FriendsView: View {
                 Button {
                     sheet = .plus
                 } label: {
-                    Label("بلس", systemImage: "crown.fill")
+                    Label(L("بلس"), systemImage: "crown.fill")
                         .font(.system(size: 12, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color(hex: 0x3A2600))
                         .padding(.horizontal, 10)
@@ -848,15 +849,15 @@ struct FriendsView: View {
     /// موافقة على المشاركة (قبل أي إرسال للسيرفر)
     private var consentCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("قبل ما تدخل القروب", systemImage: "hand.raised.fill")
+            Label(L("قبل ما تدخل القروب"), systemImage: "hand.raised.fill")
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("عشان تتنافس مع أخوياك، خطوتك يرسل لسيرفر القروبات:")
+            Text(L("عشان تتنافس مع أخوياك، خطوتك يرسل لسيرفر القروبات:"))
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
-            consentRow("person.fill", "اسمك ومستواك")
-            consentRow("figure.walk", "مجموع خطواتك وطوابقك ومسافتك لكل يوم")
-            Text("ما يشوفها إلا أعضاء قروباتك. وما ينرسل أي شي ثاني من «صحتي»، ولا موقعك ولا رقمك ولا إيميلك. وتقدر تحذف حسابك وبياناتك أي وقت من الإعدادات.")
+            consentRow("person.fill", L("اسمك ومستواك"))
+            consentRow("figure.walk", L("مجموع خطواتك وطوابقك ومسافتك لكل يوم"))
+            Text(L("ما يشوفها إلا أعضاء قروباتك. وما ينرسل أي شي ثاني من «صحتي»، ولا موقعك ولا رقمك ولا إيميلك. وتقدر تحذف حسابك وبياناتك أي وقت من الإعدادات."))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -866,11 +867,11 @@ struct FriendsView: View {
                     friends.consented = true
                     Task { await friends.sync(force: true) }
                 } label: {
-                    Label("أوافق", systemImage: "checkmark")
+                    Label(L("أوافق"), systemImage: "checkmark")
                 }
                 .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
                 Link(destination: AppLinks.privacy) {
-                    Text("سياسة الخصوصية")
+                    Text(L("سياسة الخصوصية"))
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.cyan)
                         .underline()
@@ -1000,14 +1001,14 @@ struct GroupSheet: View {
             AppBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("قروب جديد")
+                    Text(L("قروب جديد"))
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
                         .padding(.top, 22)
 
                     Picker("", selection: $tab) {
-                        Text("ادخل بكود").tag(0)
-                        Text("أنشئ قروب 👑").tag(1)
+                        Text(L("ادخل بكود")).tag(0)
+                        Text(L("أنشئ قروب 👑")).tag(1)
                     }
                     .pickerStyle(.segmented)
 
@@ -1025,7 +1026,7 @@ struct GroupSheet: View {
 
     private var joinTab: some View {
         VStack(spacing: 14) {
-            Text("اطلب الكود من مالك القروب")
+            Text(L("اطلب الكود من مالك القروب"))
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
             CodeEntry(code: $code)
@@ -1036,13 +1037,13 @@ struct GroupSheet: View {
                         if await friends.joinGroup(code: code) { dismiss() }
                     }
                 } label: {
-                    Text("ادخل القروب")
+                    Text(L("ادخل القروب"))
                 }
                 .buttonStyle(NeonButtonStyle())
                 Button {
                     if let s = UIPasteboard.general.string { code = FriendStore.cleanCode(s) }
                 } label: {
-                    Text("لصق")
+                    Text(L("لصق"))
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.cyan))
             }
@@ -1059,17 +1060,17 @@ struct GroupSheet: View {
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(LinearGradient(colors: [Palette.goldLight, Palette.goldDeep], startPoint: .top, endPoint: .bottom))
                     .shadow(color: Palette.gold.opacity(0.6), radius: 12)
-                Text("إنشاء القروبات لمشتركين خطوتك بلس")
+                Text(L("إنشاء القروبات لمشتركين خطوتك بلس"))
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                Text("تنشئ لين ٣ قروبات، وكل قروب لين ٥٠ شخص، وتسوي تحديات. وأخوياك يدخلون مجاناً.")
+                Text(L("تنشئ لين ٣ قروبات، وكل قروب لين ٥٠ شخص، وتسوي تحديات. وأخوياك يدخلون مجاناً."))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Palette.text2)
                     .multilineTextAlignment(.center)
                 Button {
                     openPlus()
                 } label: {
-                    Label("شوف خطوتك بلس", systemImage: "crown.fill")
+                    Label(L("شوف خطوتك بلس"), systemImage: "crown.fill")
                 }
                 .buttonStyle(NeonButtonStyle(colors: [Palette.goldLight, Palette.goldDeep]))
             }
@@ -1078,18 +1079,18 @@ struct GroupSheet: View {
             .glassCard(tint: Palette.gold)
         } else {
             VStack(alignment: .leading, spacing: 14) {
-                InputField(title: "اسم القروب", text: $name, placeholder: "مثلا: قروب الاستراحة")
+                InputField(title: L("اسم القروب"), text: $name, placeholder: L("مثلا: قروب الاستراحة"))
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("مين يقدر يدخل؟")
+                    Text(L("مين يقدر يدخل؟"))
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .foregroundStyle(Palette.text2)
                     Picker("", selection: $isPrivate) {
-                        Text("عام: بالكود على طول").tag(false)
-                        Text("خاص: أوافق أنا").tag(true)
+                        Text(L("عام: بالكود على طول")).tag(false)
+                        Text(L("خاص: أوافق أنا")).tag(true)
                     }
                     .pickerStyle(.segmented)
-                    Text(isPrivate ? "أي أحد يحط الكود يوصلك طلب، وتقبله أو ترفضه."
-                                   : "أي أحد عنده الكود يدخل على طول.")
+                    Text(isPrivate ? L("أي أحد يحط الكود يوصلك طلب، وتقبله أو ترفضه.")
+                                   : L("أي أحد عنده الكود يدخل على طول."))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text3)
                 }
@@ -1100,7 +1101,7 @@ struct GroupSheet: View {
                         if await friends.createGroup(named: name, isPrivate: isPrivate) { dismiss() }
                     }
                 } label: {
-                    Label("أنشئ القروب", systemImage: "plus.circle.fill")
+                    Label(L("أنشئ القروب"), systemImage: "plus.circle.fill")
                 }
                 .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))
                 .disabled(friends.busy || friends.ownedCount >= PlusStore.maxGroups)
@@ -1113,11 +1114,11 @@ struct GroupSheet: View {
         let n = friends.ownedCount
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("قروباتك")
+                Text(L("قروباتك"))
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
-                Text("\(Fmt.num(n)) من \(Fmt.num(PlusStore.maxGroups))")
+                Text(L("%1$@ من %2$@", "\(Fmt.num(n))", "\(Fmt.num(PlusStore.maxGroups))"))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.text2)
             }
@@ -1130,7 +1131,7 @@ struct GroupSheet: View {
                 }
             }
             if n >= PlusStore.maxGroups {
-                Text("وصلت الحد. احذف قروب عشان تنشئ واحد جديد.")
+                Text(L("وصلت الحد. احذف قروب عشان تنشئ واحد جديد."))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.orange)
             }
@@ -1166,7 +1167,7 @@ struct MemberWeekView: View {
                 Text(name)
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                Text("\(Rank.of(level: level).title) · مستوى \(Fmt.num(level)) · الأسبوع \(Fmt.num(days.reduce(0, +))) خطوة")
+                Text(L("%1$@ · مستوى %2$@ · الأسبوع %3$@ خطوة", "\(Rank.of(level: level).title)", "\(Fmt.num(level))", "\(Fmt.num(days.reduce(0, +)))"))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.text2)
 
@@ -1203,7 +1204,7 @@ struct MemberWeekView: View {
                         let left = memberID.flatMap { NudgeClock.remaining($0, now: ctx.date) }
                         VStack(spacing: 6) {
                             if let left {
-                                Label("تقدر تنكزه مرة ثانية بعد \(NudgeClock.text(left))", systemImage: "hourglass")
+                                Label(L("تقدر تنكزه مرة ثانية بعد %1$@", "\(NudgeClock.text(left))"), systemImage: "hourglass")
                                     .font(.system(size: 15, weight: .bold, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(Palette.orange)
@@ -1218,12 +1219,12 @@ struct MemberWeekView: View {
                                     onNudge()
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { nudged = false }
                                 } label: {
-                                    Label(nudged ? "جاري الإرسال…" : "خله يمشي 👊", systemImage: "figure.walk.motion")
+                                    Label(nudged ? L("جاري الإرسال…") : L("خله يمشي 👊"), systemImage: "figure.walk.motion")
                                 }
                                 .buttonStyle(NeonButtonStyle(colors: [Palette.orange, Palette.pink]))
                                 .disabled(nudged)
                             }
-                            Text(PlusStore.shared.active ? "يوصله تنبيه: «قم امشِ» · مرة كل ٦ ساعات" : "لمشتركين خطوتك بلس 👑")
+                            Text(PlusStore.shared.active ? L("يوصله تنبيه: «قم امشِ» · مرة كل ٦ ساعات") : L("لمشتركين خطوتك بلس 👑"))
                                 .font(.system(size: 11, design: .rounded))
                                 .foregroundStyle(Palette.text3)
                         }

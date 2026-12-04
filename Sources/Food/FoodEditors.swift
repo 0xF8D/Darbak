@@ -38,10 +38,10 @@ struct IngredientEditor: View {
                 AppBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        InputField(title: "اسم المكون", text: $name, placeholder: "مثلا: كريمة طبخ")
+                        InputField(title: L("اسم المكون"), text: $name, placeholder: L("مثلا: كريمة طبخ"))
 
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("الوحدة")
+                            Text(L("الوحدة"))
                                 .font(.system(size: 13, weight: .medium, design: .rounded))
                                 .foregroundStyle(Palette.text2)
                             Picker("", selection: $unit) {
@@ -53,21 +53,21 @@ struct IngredientEditor: View {
                         }
 
                         HStack(spacing: 12) {
-                            InputField(title: "الكمية", text: $amountText, placeholder: "100",
+                            InputField(title: L("الكمية"), text: $amountText, placeholder: "100",
                                        keyboard: .decimalPad, suffix: unit.title)
                             Text("=")
                                 .font(.system(size: 22, weight: .bold))
                                 .foregroundStyle(Palette.text2)
                                 .padding(.top, 22)
-                            InputField(title: "السعرات", text: $kcalText, placeholder: "200",
-                                       keyboard: .decimalPad, suffix: "سعرة")
+                            InputField(title: L("السعرات"), text: $kcalText, placeholder: "200",
+                                       keyboard: .decimalPad, suffix: L("سعرة"))
                         }
 
                         if let a = amount, let k = kcal {
                             let perOne = k / a
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("كل ١ \(unit.title) = \(Fmt.dec(perOne)) سعرة")
-                                Text("يعني ١٠ \(unit.title) = \(Fmt.num(perOne * 10)) سعرة")
+                                Text(L("كل ١ %1$@ = %2$@ سعرة", "\(unit.title)", "\(Fmt.dec(perOne))"))
+                                Text(L("يعني ١٠ %1$@ = %2$@ سعرة", "\(unit.title)", "\(Fmt.num(perOne * 10))"))
                             }
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
                             .foregroundStyle(Palette.orange)
@@ -81,20 +81,20 @@ struct IngredientEditor: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
-            .navigationTitle(isNew ? "مكون جديد" : "تعديل المكون")
+            .navigationTitle(isNew ? L("مكون جديد") : L("تعديل المكون"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("إلغاء") { dismiss() }
+                    Button(L("إلغاء")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("احفظ") { save() }
+                    Button(L("احفظ")) { save() }
                         .fontWeight(.bold)
                         .disabled(!valid)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("تم") { hideKeyboard() }
+                    Button(L("تم")) { hideKeyboard() }
                 }
             }
         }
@@ -140,7 +140,7 @@ struct RecipeEditor: View {
                 AppBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        InputField(title: "اسم الطبخة", text: $recipe.name, placeholder: "مثلا: باستا بالكريمة")
+                        InputField(title: L("اسم الطبخة"), text: $recipe.name, placeholder: L("مثلا: باستا بالكريمة"))
 
                         Picker("", selection: $recipe.kind) {
                             ForEach(RecipeKind.allCases) { k in
@@ -152,11 +152,11 @@ struct RecipeEditor: View {
                         if recipe.kind == .batch {
                             VStack(spacing: 12) {
                                 Stepper(value: $recipe.days, in: 1...30) {
-                                    stepperLabel("عدد الأيام", recipe.days)
+                                    stepperLabel(L("عدد الأيام"), recipe.days)
                                 }
                                 Divider().overlay(Color.white.opacity(0.08))
                                 Stepper(value: $recipe.meals, in: 1...90) {
-                                    stepperLabel("عدد الوجبات", recipe.meals)
+                                    stepperLabel(L("عدد الوجبات"), recipe.meals)
                                 }
                             }
                             .padding(16)
@@ -172,20 +172,20 @@ struct RecipeEditor: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
-            .navigationTitle(isNew ? "طبخة جديدة" : "تعديل الطبخة")
+            .navigationTitle(isNew ? L("طبخة جديدة") : L("تعديل الطبخة"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("إلغاء") { dismiss() }
+                    Button(L("إلغاء")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("احفظ") { save() }
+                    Button(L("احفظ")) { save() }
                         .fontWeight(.bold)
                         .disabled(!valid)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("تم") { hideKeyboard() }
+                    Button(L("تم")) { hideKeyboard() }
                 }
             }
         }
@@ -219,7 +219,7 @@ struct RecipeEditor: View {
     private var itemsCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("المكونات")
+                Text(L("المكونات"))
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
@@ -227,14 +227,14 @@ struct RecipeEditor: View {
                     hideKeyboard()
                     addingItem = true
                 } label: {
-                    Label("ضيف مكون", systemImage: "plus")
+                    Label(L("ضيف مكون"), systemImage: "plus")
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.cyan))
             }
             .padding(.bottom, 10)
 
             if recipe.items.isEmpty {
-                Text("ما فيه مكونات، اضغط «ضيف مكون».")
+                Text(L("ما فيه مكونات، اضغط «ضيف مكون»."))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Palette.text3)
             } else {
@@ -249,7 +249,7 @@ struct RecipeEditor: View {
                                 .foregroundStyle(Palette.text2)
                         }
                         Spacer()
-                        Text("\(Fmt.num(food.kcal(of: item))) سعرة")
+                        Text(L("%1$@ سعرة", "\(Fmt.num(food.kcal(of: item)))"))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundStyle(Palette.orange)
                         Button {
@@ -272,13 +272,13 @@ struct RecipeEditor: View {
 
     private func totalsCard(_ total: Double) -> some View {
         VStack(spacing: 12) {
-            row("مجموع الطبخة", total, Palette.orange, big: recipe.kind == .single)
+            row(L("مجموع الطبخة"), total, Palette.orange, big: recipe.kind == .single)
             if recipe.kind == .batch {
                 Divider().overlay(Color.white.opacity(0.1))
-                row("الوجبة الوحدة (من \(Fmt.num(recipe.meals)))", total / Double(max(recipe.meals, 1)), Palette.green, big: true)
-                row("اليوم الواحد (من \(Fmt.num(recipe.days)))", total / Double(max(recipe.days, 1)), Palette.cyan, big: false)
+                row(L("الوجبة الوحدة (من %1$@)", "\(Fmt.num(recipe.meals))"), total / Double(max(recipe.meals, 1)), Palette.green, big: true)
+                row(L("اليوم الواحد (من %1$@)", "\(Fmt.num(recipe.days))"), total / Double(max(recipe.days, 1)), Palette.cyan, big: false)
                 let perDayMeals = Double(recipe.meals) / Double(max(recipe.days, 1))
-                Text("يعني تقريبا \(Fmt.dec(perDayMeals)) وجبة باليوم")
+                Text(L("يعني تقريبا %1$@ وجبة باليوم", "\(Fmt.dec(perDayMeals))"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.text3)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,7 +294,7 @@ struct RecipeEditor: View {
                 .font(.system(size: 14, weight: big ? .bold : .regular, design: .rounded))
                 .foregroundStyle(big ? Color.white : Palette.text2)
             Spacer()
-            Text("\(Fmt.num(value)) سعرة")
+            Text(L("%1$@ سعرة", "\(Fmt.num(value))"))
                 .font(.system(size: big ? 24 : 17, weight: .heavy, design: .rounded))
                 .foregroundStyle(color)
         }
@@ -343,7 +343,7 @@ struct AddItemSheet: View {
                         }
 
                         HStack(spacing: 10) {
-                            InputField(title: "دور", text: $search, placeholder: "اسم المكون")
+                            InputField(title: L("دور"), text: $search, placeholder: L("اسم المكون"))
                             Button {
                                 newIngredient = Ingredient(name: search, unit: .ml, refAmount: 100, refKcal: 0)
                             } label: {
@@ -354,7 +354,7 @@ struct AddItemSheet: View {
                         }
 
                         if food.ingredients.isEmpty {
-                            emptyHint("ما عندك مكونات محفوظة. اضغط + وسجل أول مكون (مثلا كريمة طبخ ١٠٠ مل = ٢٠٠ سعرة).")
+                            emptyHint(L("ما عندك مكونات محفوظة. اضغط + وسجل أول مكون (مثلا كريمة طبخ ١٠٠ مل = ٢٠٠ سعرة)."))
                         }
 
                         ForEach(filtered) { ing in
@@ -367,7 +367,7 @@ struct AddItemSheet: View {
                                         Text(ing.name)
                                             .font(.system(size: 15, weight: .bold, design: .rounded))
                                             .foregroundStyle(.white)
-                                        Text("\(Num.string(ing.refAmount)) \(ing.unit.title) = \(Fmt.num(ing.refKcal)) سعرة")
+                                        Text(L("%1$@ %2$@ = %3$@ سعرة", "\(Num.string(ing.refAmount))", "\(ing.unit.title)", "\(Fmt.num(ing.refKcal))"))
                                             .font(.system(size: 12, design: .rounded))
                                             .foregroundStyle(Palette.text2)
                                     }
@@ -387,15 +387,15 @@ struct AddItemSheet: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
-            .navigationTitle("ضيف مكون")
+            .navigationTitle(L("ضيف مكون"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("إلغاء") { dismiss() }
+                    Button(L("إلغاء")) { dismiss() }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("تم") { hideKeyboard() }
+                    Button(L("تم")) { hideKeyboard() }
                 }
             }
         }
@@ -412,14 +412,14 @@ struct AddItemSheet: View {
             Text(ing.name)
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            InputField(title: "كم حطيت؟", text: $amountText, placeholder: "10",
+            InputField(title: L("كم حطيت؟"), text: $amountText, placeholder: "10",
                        keyboard: .decimalPad, suffix: ing.unit.title)
             if let a = amount {
-                Text("\(Num.string(a)) \(ing.unit.title) = \(Fmt.num(ing.kcal(for: a))) سعرة")
+                Text(L("%1$@ %2$@ = %3$@ سعرة", "\(Num.string(a))", "\(ing.unit.title)", "\(Fmt.num(ing.kcal(for: a)))"))
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .foregroundStyle(Palette.orange)
             }
-            Button("ضيفه للطبخة") {
+            Button(L("ضيفه للطبخة")) {
                 guard let a = amount else { return }
                 onAdd(RecipeItem(ingredientID: ing.id, name: ing.name, unit: ing.unit,
                                  amount: a, kcalSnapshot: ing.kcal(for: a)))
@@ -448,10 +448,10 @@ struct QuickAddSheet: View {
             ZStack {
                 AppBackground()
                 VStack(spacing: 14) {
-                    InputField(title: "وش أكلت؟ (اختياري)", text: $name, placeholder: "مثلا: سناك")
-                    InputField(title: "السعرات", text: $kcalText, placeholder: "250",
-                               keyboard: .numberPad, suffix: "سعرة")
-                    Button("سجل") {
+                    InputField(title: L("وش أكلت؟ (اختياري)"), text: $name, placeholder: L("مثلا: سناك"))
+                    InputField(title: L("السعرات"), text: $kcalText, placeholder: "250",
+                               keyboard: .numberPad, suffix: L("سعرة"))
+                    Button(L("سجل")) {
                         guard let k = Num.parse(kcalText), k > 0 else { return }
                         food.addLog(name: name.trimmingCharacters(in: .whitespaces), kcal: k)
                         Haptics.tap()
@@ -464,11 +464,11 @@ struct QuickAddSheet: View {
                 .padding(18)
                 .screenWidth()
             }
-            .navigationTitle("سجل سعرات")
+            .navigationTitle(L("سجل سعرات"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("إلغاء") { dismiss() }
+                    Button(L("إلغاء")) { dismiss() }
                 }
             }
         }

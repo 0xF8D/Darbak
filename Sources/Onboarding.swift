@@ -33,14 +33,14 @@ struct OnboardingView: View {
     private var pages: [Page] {
         [
             Page(icon: "figure.walk", colors: [Palette.cyan, Palette.blue],
-                 title: "هلا فيك في خطوتك 👋",
-                 body: "عداد خطوات يقرأ من «صحتي» (الجوال والساعة)، ويحوّل مشيك لمستويات وتحديات."),
+                 title: L("هلا فيك في خطوتك 👋"),
+                 body: L("عداد خطوات يقرأ من «صحتي» (الجوال والساعة)، ويحوّل مشيك لمستويات وتحديات.")),
             Page(icon: "diamond.fill", colors: [Palette.gold, Palette.orange],
-                 title: "مستويات وجواهر 💎",
-                 body: "كل خطوة تعطيك XP. اطلع من البرونزي لين الماسي، وخلّص تحديات الأسبوع والشهر."),
+                 title: L("مستويات وجواهر 💎"),
+                 body: L("كل خطوة تعطيك XP. اطلع من البرونزي لين الماسي، وخلّص تحديات الأسبوع والشهر.")),
             Page(icon: "person.3.fill", colors: [Palette.violet, Palette.pink],
-                 title: "تحدّ أخوياك 🔥",
-                 body: "ادخل قروب بكود، وشوف ترتيبكم كل يوم، ونافس كل الناس في لوحة الصدارة.")
+                 title: L("تحدّ أخوياك 🔥"),
+                 body: L("ادخل قروب بكود، وشوف ترتيبكم كل يوم، ونافس كل الناس في لوحة الصدارة."))
         ]
     }
 
@@ -60,7 +60,7 @@ struct OnboardingView: View {
                     Button {
                         withAnimation { page += 1 }
                     } label: {
-                        Text("التالي")
+                        Text(L("التالي"))
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
                     .padding(.horizontal, 24)
@@ -71,7 +71,7 @@ struct OnboardingView: View {
                         Onboarding.accept()
                         done()
                     } label: {
-                        Text("يلا نبدأ")
+                        Text(L("يلا نبدأ"))
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
                     .disabled(!agreed)
@@ -118,15 +118,15 @@ struct OnboardingView: View {
                 .font(.system(size: 44, weight: .bold))
                 .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                 .frame(maxWidth: .infinity)
-            Text("خصوصيتك تهمنا")
+            Text(L("خصوصيتك تهمنا"))
                 .font(.system(size: 26, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 12) {
-                point("iphone", "خطواتك تنقرا من «صحتي» وتبقى في جوالك.")
-                point("person.3.fill", "لو دخلت قروب أو الصدارة، ينرسل اسمك ومجموع خطواتك اليومي بس، وبموافقتك.")
-                point("nosign", "ما فيه إعلانات ولا تتبع، وما نبيع بياناتك.")
-                point("trash.fill", "تقدر تحذف حسابك وبياناتك أي وقت من الإعدادات.")
+                point("iphone", L("خطواتك تنقرا من «صحتي» وتبقى في جوالك."))
+                point("person.3.fill", L("لو دخلت قروب أو الصدارة، ينرسل اسمك ومجموع خطواتك اليومي بس، وبموافقتك."))
+                point("nosign", L("ما فيه إعلانات ولا تتبع، وما نبيع بياناتك."))
+                point("trash.fill", L("تقدر تحذف حسابك وبياناتك أي وقت من الإعدادات."))
             }
             .padding(16)
             .glassCard()
@@ -139,7 +139,7 @@ struct OnboardingView: View {
                     Image(systemName: agreed ? "checkmark.square.fill" : "square")
                         .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(agreed ? Palette.cyan : Palette.text2)
-                    Text("قرأت وأوافق على سياسة الخصوصية وشروط الاستخدام")
+                    Text(L("قرأت وأوافق على سياسة الخصوصية وشروط الاستخدام"))
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.leading)
@@ -149,8 +149,8 @@ struct OnboardingView: View {
             .buttonStyle(.plain)
 
             HStack(spacing: 18) {
-                Link("سياسة الخصوصية", destination: AppLinks.privacy)
-                Link("شروط الاستخدام", destination: AppLinks.terms)
+                Link(L("سياسة الخصوصية"), destination: AppLinks.privacy)
+                Link(L("شروط الاستخدام"), destination: AppLinks.terms)
             }
             .font(.system(size: 13, weight: .bold, design: .rounded))
             .foregroundStyle(Palette.cyan)

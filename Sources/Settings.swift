@@ -54,6 +54,7 @@ struct SettingsView: View {
                         WaterGoalCard()
                         healthCard
                         toggles
+                        LanguageCard()
                         walkCard
                         BlockedCard()
                         if friends.isAdmin {
@@ -71,11 +72,11 @@ struct SettingsView: View {
             }
             .task { await friends.checkAdmin() }
             .sheet(isPresented: $showPlus) { PlusView().appEnvironment() }
-            .navigationTitle("الإعدادات")
+            .navigationTitle(L("الإعدادات"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("تم") { dismiss() }
+                    Button(L("تم")) { dismiss() }
                         .fontWeight(.bold)
                 }
             }
@@ -95,15 +96,15 @@ struct SettingsView: View {
                     .background(LinearGradient(colors: [Palette.goldLight, Palette.goldDeep], startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("خطوتك بلس")
+                    Text(L("خطوتك بلس"))
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
                         .foregroundStyle(Palette.gold)
-                    Text(plus.active ? "مفعّل ✓ تقدر تنشئ قروبات وتحديات" : "أنشئ قروبات وتحديات، وإطار ذهبي")
+                    Text(plus.active ? L("مفعّل ✓ تقدر تنشئ قروبات وتحديات") : L("أنشئ قروبات وتحديات، وإطار ذهبي"))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
                 Spacer()
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.forward")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Palette.text3)
             }
@@ -115,7 +116,7 @@ struct SettingsView: View {
 
     private var goalCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("هدفك اليومي", systemImage: "target")
+            Label(L("هدفك اليومي"), systemImage: "target")
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
             HStack(spacing: 10) {
@@ -129,7 +130,7 @@ struct SettingsView: View {
                         VStack(spacing: 2) {
                             Text(Fmt.num(g / 1000))
                                 .font(.system(size: 22, weight: .heavy, design: .rounded))
-                            Text("آلاف")
+                            Text(L("آلاف"))
                                 .font(.system(size: 11, design: .rounded))
                         }
                         .foregroundStyle(on ? Color.white : Palette.text2)
@@ -145,7 +146,7 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                 }
             }
-            Text("أقل هدف ٧ آلاف، والإشعارات تمشي على هدفك.")
+            Text(L("أقل هدف ٧ آلاف، والإشعارات تمشي على هدفك."))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text3)
         }
@@ -157,10 +158,10 @@ struct SettingsView: View {
         VStack(spacing: 14) {
             Toggle(isOn: $settings.milestoneHaptics) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("📳 اهتزاز كل ١٠٠٠ خطوة")
+                    Text(L("📳 اهتزاز كل ١٠٠٠ خطوة"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("يهتز الجوال خفيف كل ما تزيد ألف خطوة")
+                    Text(L("يهتز الجوال خفيف كل ما تزيد ألف خطوة"))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
@@ -174,12 +175,12 @@ struct SettingsView: View {
     /// اسمك اللي يطلع في القروبات والصدارة
     private var nameCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("اسمك", systemImage: "person.fill")
+            Label(L("اسمك"), systemImage: "person.fill")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            InputField(title: "يطلع لأخوياك في القروب والصدارة", text: $friends.name, placeholder: "مثلا: أبو فلان")
+            InputField(title: L("يطلع لأخوياك في القروب والصدارة"), text: $friends.name, placeholder: L("مثلا: أبو فلان"))
             if ContentFilter.isBad(friends.name) {
-                Text("الاسم فيه كلمة غير مناسبة، بيطلع للناس «مستخدم»")
+                Text(L("الاسم فيه كلمة غير مناسبة، بيطلع للناس «مستخدم»"))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.orange)
             }
@@ -193,10 +194,10 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: Binding(get: { walk.isOn }, set: { _ in walk.toggle() })) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("🚶 وضع المشي")
+                    Text(L("🚶 وضع المشي"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("يخلي التطبيق شغال بالخلفية وتطلع خطواتك على شاشة القفل والجزيرة على طول. ياكل بطارية شوي.")
+                    Text(L("يخلي التطبيق شغال بالخلفية وتطلع خطواتك على شاشة القفل والجزيرة على طول. ياكل بطارية شوي."))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
@@ -231,7 +232,7 @@ struct SettingsView: View {
                 }
             }
             if let err = health.authError, health.access != .ok {
-                Text("رد الجوال: \(err)")
+                Text(L("رد الجوال: %1$@", "\(err)"))
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(Palette.text3)
                     .textSelection(.enabled)
@@ -247,7 +248,7 @@ struct SettingsView: View {
                         Button {
                             if let url = URL(string: "x-apple-health://") { openURL(url) }
                         } label: {
-                            Label("افتح الصحة", systemImage: "heart.fill")
+                            Label(L("افتح الصحة"), systemImage: "heart.fill")
                         }
                         .buttonStyle(SoftButtonStyle(color: Palette.pink))
                     }
@@ -255,7 +256,7 @@ struct SettingsView: View {
                         Haptics.tap()
                         health.retryHealth()
                     } label: {
-                        Label("جرب مرة ثانية", systemImage: "arrow.clockwise")
+                        Label(L("جرب مرة ثانية"), systemImage: "arrow.clockwise")
                     }
                     .buttonStyle(SoftButtonStyle(color: Palette.cyan))
                 }
@@ -274,10 +275,10 @@ struct SettingsView: View {
     private var importSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Divider().overlay(Color.white.opacity(0.1))
-            Text("استورد سجلك القديم من الصحة")
+            Text(L("استورد سجلك القديم من الصحة"))
                 .font(.system(size: 14, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("١. افتح تطبيق الصحة ← صورتك فوق ← «تصدير كل البيانات الصحية».\n٢. احفظ الملف في «الملفات».\n٣. افتح الملف المضغوط في «الملفات» عشان ينفك.\n٤. ارجع هنا واضغط الزر، واختار ملف export.xml")
+            Text(L("١. افتح تطبيق الصحة ← صورتك فوق ← «تصدير كل البيانات الصحية».\n٢. احفظ الملف في «الملفات».\n٣. افتح الملف المضغوط في «الملفات» عشان ينفك.\n٤. ارجع هنا واضغط الزر، واختار ملف export.xml"))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -285,7 +286,7 @@ struct SettingsView: View {
                 importMessage = nil
                 showImporter = true
             } label: {
-                Label(importing ? "يقرأ الملف… (ممكن ياخذ دقيقة)" : "اختار ملف export.xml",
+                Label(importing ? L("يقرأ الملف… (ممكن ياخذ دقيقة)") : L("اختار ملف export.xml"),
                       systemImage: importing ? "hourglass" : "square.and.arrow.down")
             }
             .buttonStyle(SoftButtonStyle(color: Palette.green))
@@ -295,7 +296,7 @@ struct SettingsView: View {
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.green)
             }
-            Text("بعدها كل يوم جديد ينحفظ في جوالك، فما تضيع أيامك.")
+            Text(L("بعدها كل يوم جديد ينحفظ في جوالك، فما تضيع أيامك."))
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(Palette.text3)
         }
@@ -312,41 +313,41 @@ struct SettingsView: View {
             }.value
             importing = false
             guard let days, !days.isEmpty else {
-                importMessage = "ما لقيت خطوات في الملف. تأكد إنك اخترت export.xml"
+                importMessage = L("ما لقيت خطوات في الملف. تأكد إنك اخترت export.xml")
                 return
             }
             let added = health.importHistory(days)
             Haptics.success()
-            importMessage = "قريت \(Fmt.num(days.count)) يوم، وانضاف \(Fmt.num(added)) يوم لسجلك ✓"
+            importMessage = L("قريت %1$@ يوم، وانضاف %2$@ يوم لسجلك ✓", "\(Fmt.num(days.count))", "\(Fmt.num(added))")
         }
     }
 
     private var healthStatus: (icon: String, color: Color, title: String, detail: String) {
         switch health.access {
         case .ok:
-            return ("heart.text.square.fill", Palette.green, "مربوط بالصحة ✓",
-                    "يقرأ كل سجلك من الجوال والساعة.")
+            return ("heart.text.square.fill", Palette.green, L("مربوط بالصحة ✓"),
+                    L("يقرأ كل سجلك من الجوال والساعة."))
         case .checking:
-            return ("hourglass", Palette.text2, "يتحقق من الصحة…", "لحظات.")
+            return ("hourglass", Palette.text2, L("يتحقق من الصحة…"), L("لحظات."))
         case .noHistory:
-            return ("exclamationmark.triangle.fill", Palette.orange, "الصحة مو مربوطة",
-                    "يقرأ آخر ٧ أيام بس من عداد الجوال، فمستواك ودروعك القديمة ما تنحسب.\nالحل: افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل».")
+            return ("exclamationmark.triangle.fill", Palette.orange, L("الصحة مو مربوطة"),
+                    L("يقرأ آخر ٧ أيام بس من عداد الجوال، فمستواك ودروعك القديمة ما تنحسب.\nالحل: افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل»."))
         case .blocked:
-            return ("xmark.shield.fill", Palette.pink, "الصحة مقفلة على التطبيق",
-                    "البرنامج اللي ثبت فيه خطوتك شال صلاحية الصحة، فيقرأ آخر ٧ أيام بس.\nالحل: ثبته ببرنامج أو شهادة تدعم الصحة (HealthKit).")
+            return ("xmark.shield.fill", Palette.pink, L("الصحة مقفلة على التطبيق"),
+                    L("البرنامج اللي ثبت فيه خطوتك شال صلاحية الصحة، فيقرأ آخر ٧ أيام بس.\nالحل: ثبته ببرنامج أو شهادة تدعم الصحة (HealthKit)."))
         case .unavailable:
-            return ("iphone.slash", Palette.text2, "الجهاز ما يدعم الصحة",
-                    "يقرأ من عداد الجوال بس.")
+            return ("iphone.slash", Palette.text2, L("الجهاز ما يدعم الصحة"),
+                    L("يقرأ من عداد الجوال بس."))
         }
     }
 
     /// حذف الحساب والبيانات من سيرفر القروبات (مطلوب من أبل)
     private var accountCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("حسابك في القروب", systemImage: "person.crop.circle")
+            Label(L("حسابك في القروب"), systemImage: "person.crop.circle")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("اسمك ومستواك وأرقام أيامك محفوظة في سيرفر القروبات عشان يشوفها أخوياك. تقدر تحذفها كلها، وتطلع من كل القروبات.")
+            Text(L("اسمك ومستواك وأرقام أيامك محفوظة في سيرفر القروبات عشان يشوفها أخوياك. تقدر تحذفها كلها، وتطلع من كل القروبات."))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -354,12 +355,12 @@ struct SettingsView: View {
                 Button(role: .destructive) {
                     confirmDelete = true
                 } label: {
-                    Label("احذف حسابي وبياناتي", systemImage: "trash")
+                    Label(L("احذف حسابي وبياناتي"), systemImage: "trash")
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.pink))
                 .disabled(friends.busy)
                 Link(destination: AppLinks.privacy) {
-                    Text("سياسة الخصوصية")
+                    Text(L("سياسة الخصوصية"))
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.cyan)
                         .underline()
@@ -369,13 +370,13 @@ struct SettingsView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
-        .confirmationDialog("تحذف حسابك وبياناتك؟", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("احذف كل شي", role: .destructive) {
+        .confirmationDialog(L("تحذف حسابك وبياناتك؟"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L("احذف كل شي"), role: .destructive) {
                 Task { await friends.deleteAccount() }
             }
-            Button("إلغاء", role: .cancel) {}
+            Button(L("إلغاء"), role: .cancel) {}
         } message: {
-            Text("تطلع من كل القروبات، والقروبات اللي أنت مالكها تنحذف. خطواتك في جوالك ما تتأثر.")
+            Text(L("تطلع من كل القروبات، والقروبات اللي أنت مالكها تنحذف. خطواتك في جوالك ما تتأثر."))
         }
     }
 
@@ -389,15 +390,15 @@ struct SettingsView: View {
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Palette.gold)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("لوحة الأدمن")
+                    Text(L("لوحة الأدمن"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("الإحصائيات، التحديث الإجباري، رسالة للكل، الناس والمجموعات")
+                    Text(L("الإحصائيات، التحديث الإجباري، رسالة للكل، الناس والمجموعات"))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
                 Spacer()
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.forward")
                     .foregroundStyle(Palette.text3)
             }
             .padding(16)
@@ -413,7 +414,7 @@ struct SettingsView: View {
     /// رقم حسابك (مو سر). تحتاجه عشان تخلي نفسك أدمن في Supabase
     private var accountRow: some View {
         VStack(spacing: 4) {
-            Text("رقم حسابك")
+            Text(L("رقم حسابك"))
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(Palette.text3)
             Button {
@@ -452,17 +453,17 @@ struct SettingsView: View {
                 .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.violet, Palette.pink],
                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
                 .shadow(color: Palette.violet.opacity(0.7), radius: 10)
-            Text("خطوتك")
+            Text(L("خطوتك"))
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
-            Text("عداد خطوات: مستويات وتحديات وتنافس مع أخوياك في القروب")
+            Text(L("عداد خطوات: مستويات وتحديات وتنافس مع أخوياك في القروب"))
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .multilineTextAlignment(.center)
-            Text("الإصدار \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.1")")
+            Text(L("الإصدار %1$@", "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.1")"))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text3)
-            Text("تطوير")
+            Text(L("تطوير"))
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(Palette.text3)
             HStack(spacing: 8) {
@@ -474,19 +475,70 @@ struct SettingsView: View {
             SaudiMadeBadge()
                 .padding(.vertical, 6)
             HStack(spacing: 16) {
-                Link("شروط الاستخدام", destination: AppLinks.terms)
-                Link("سياسة الخصوصية", destination: AppLinks.privacy)
-                Link("الدعم", destination: AppLinks.support)
+                Link(L("شروط الاستخدام"), destination: AppLinks.terms)
+                Link(L("سياسة الخصوصية"), destination: AppLinks.privacy)
+                Link(L("الدعم"), destination: AppLinks.support)
             }
             .font(.system(size: 12, weight: .semibold, design: .rounded))
             .foregroundStyle(Palette.cyan)
             accountRow
-            Text("© 2026 0xF8D · Voidenns — جميع الحقوق محفوظة")
+            Text(L("© 2026 0xF8D · Voidenns — جميع الحقوق محفوظة"))
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(Palette.text3)
         }
         .frame(maxWidth: .infinity)
         .padding(20)
+        .glassCard()
+    }
+}
+
+
+// MARK: - اللغة
+
+enum LanguageChoice: String, CaseIterable, Identifiable {
+    case auto, ar, en
+    var id: String { rawValue }
+
+    static var current: LanguageChoice {
+        LanguageChoice(rawValue: UserDefaults.standard.string(forKey: "appLanguage") ?? "auto") ?? .auto
+    }
+
+    func apply() {
+        let d = UserDefaults.standard
+        d.set(rawValue, forKey: "appLanguage")
+        switch self {
+        case .auto: d.removeObject(forKey: "AppleLanguages")
+        case .ar: d.set(["ar"], forKey: "AppleLanguages")
+        case .en: d.set(["en"], forKey: "AppleLanguages")
+        }
+    }
+}
+
+struct LanguageCard: View {
+    @State private var choice = LanguageChoice.current
+    @State private var changed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(L("اللغة"), systemImage: "globe")
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+            Picker("", selection: $choice) {
+                Text(L("تلقائي")).tag(LanguageChoice.auto)
+                Text("العربية").tag(LanguageChoice.ar)
+                Text("English").tag(LanguageChoice.en)
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: choice) { c in
+                c.apply()
+                changed = true
+            }
+            Text(changed ? L("سكّر التطبيق وافتحه عشان تتغير اللغة") : L("«تلقائي» يمشي على لغة جوالك"))
+                .font(.system(size: 12, weight: changed ? .bold : .regular, design: .rounded))
+                .foregroundStyle(changed ? Palette.orange : Palette.text2)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
     }
 }

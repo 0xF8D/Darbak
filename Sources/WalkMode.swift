@@ -39,7 +39,7 @@ final class WalkMode: NSObject, ObservableObject, CLLocationManagerDelegate {
         case .notDetermined:
             location.requestWhenInUseAuthorization()
         case .denied, .restricted:
-            message = "الموقع مقفل، فالتحديث بالخلفية ممكن يوقف. فعله من الإعدادات > خطوتك > الموقع."
+            message = L("الموقع مقفل، فالتحديث بالخلفية ممكن يوقف. فعله من الإعدادات > خطوتك > الموقع.")
         default:
             beginLocation()
         }
@@ -93,7 +93,7 @@ final class WalkMode: NSObject, ObservableObject, CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let s = manager.authorizationStatus
         if s == .denied || s == .restricted, isOn {
-            message = "الموقع مقفل، فالتحديث بالخلفية ممكن يوقف. فعله من الإعدادات > خطوتك > الموقع."
+            message = L("الموقع مقفل، فالتحديث بالخلفية ممكن يوقف. فعله من الإعدادات > خطوتك > الموقع.")
         }
         beginLocation()
     }
@@ -106,7 +106,7 @@ final class WalkMode: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     private func startActivity() {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-            message = "فعل «الأنشطة المباشرة» من الإعدادات > خطوتك عشان تطلع خطواتك على شاشة القفل."
+            message = L("فعل «الأنشطة المباشرة» من الإعدادات > خطوتك عشان تطلع خطواتك على شاشة القفل.")
             return
         }
         let h = HealthStore.shared
@@ -120,7 +120,7 @@ final class WalkMode: NSObject, ObservableObject, CLLocationManagerDelegate {
             lastState = state
             lastPush = Date()
         } catch {
-            message = "ما قدرت أشغل العرض على شاشة القفل: \(error.localizedDescription)"
+            message = L("ما قدرت أشغل العرض على شاشة القفل: %1$@", "\(error.localizedDescription)")
         }
     }
 }

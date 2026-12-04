@@ -31,8 +31,8 @@ struct GroupWidget: Widget {
         StaticConfiguration(kind: kind, provider: GroupProvider()) { entry in
             GroupWidgetView(entry: entry)
         }
-        .configurationDisplayName("ترتيبك في القروب")
-        .description("مركزك اليوم وكم باقي لك على اللي قدامك (خطوتك بلس)")
+        .configurationDisplayName(L("ترتيبك في القروب"))
+        .description(L("مركزك اليوم وكم باقي لك على اللي قدامك (خطوتك بلس)"))
         .supportedFamilies([.accessoryRectangular, .accessoryInline, .systemSmall])
     }
 }
@@ -46,16 +46,16 @@ struct GroupWidgetView: View {
     var body: some View {
         if #available(iOS 17.0, *) {
             content
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, AppLang.direction)
                 .containerBackground(for: .widget) { background }
         } else if isAccessory {
-            content.environment(\.layoutDirection, .rightToLeft)
+            content.environment(\.layoutDirection, AppLang.direction)
         } else {
             ZStack {
                 background
                 content.padding(14)
             }
-            .environment(\.layoutDirection, .rightToLeft)
+            .environment(\.layoutDirection, AppLang.direction)
         }
     }
 
@@ -71,13 +71,13 @@ struct GroupWidgetView: View {
     }
 
     private var line: String {
-        guard let s = entry.snap, s.plus else { return "للمشتركين في خطوتك بلس" }
+        guard let s = entry.snap, s.plus else { return L("للمشتركين في خطوتك بلس") }
         if s.myRank == 1 {
-            if let b = s.behindName { return "أنت الأول 👑 قدام \(b) بـ \(Fmt.num(s.behindGap))" }
-            return "أنت الأول 👑"
+            if let b = s.behindName { return L("أنت الأول 👑 قدام %1$@ بـ %2$@", "\(b)", "\(Fmt.num(s.behindGap))") }
+            return L("أنت الأول 👑")
         }
-        if let a = s.aheadName { return "باقي لك \(Fmt.num(s.gap)) على \(a)" }
-        return "مركزك \(Fmt.num(s.myRank))"
+        if let a = s.aheadName { return L("باقي لك %1$@ على %2$@", "\(Fmt.num(s.gap))", "\(a)") }
+        return L("مركزك %1$@", "\(Fmt.num(s.myRank))")
     }
 
     @ViewBuilder
@@ -86,17 +86,17 @@ struct GroupWidgetView: View {
         let ok = s?.plus == true
         switch family {
         case .accessoryInline:
-            Text(ok ? "🏆 \(Fmt.num(s?.myRank ?? 0)) من \(Fmt.num(s?.count ?? 0)) · \(line)" : "خطوتك بلس")
+            Text(ok ? L("🏆 %1$@ من %2$@ · %3$@", "\(Fmt.num(s?.myRank ?? 0))", "\(Fmt.num(s?.count ?? 0))", "\(line)") : L("خطوتك بلس"))
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Image(systemName: "person.3.fill")
-                    Text(ok ? (s?.groupName ?? "القروب") : "القروب")
+                    Text(ok ? (s?.groupName ?? L("القروب")) : L("القروب"))
                         .lineLimit(1)
                 }
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 if ok, let s {
-                    Text("المركز \(Fmt.num(s.myRank)) من \(Fmt.num(s.count))")
+                    Text(L("المركز %1$@ من %2$@", "\(Fmt.num(s.myRank))", "\(Fmt.num(s.count))"))
                         .font(.system(size: 18, weight: .heavy, design: .rounded))
                 }
                 Text(line)
@@ -110,7 +110,7 @@ struct GroupWidgetView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "crown.fill")
                         .foregroundStyle(Palette.gold)
-                    Text(ok ? (s?.groupName ?? "القروب") : "خطوتك بلس")
+                    Text(ok ? (s?.groupName ?? L("القروب")) : L("خطوتك بلس"))
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -121,11 +121,11 @@ struct GroupWidgetView: View {
                         Text("#\(Fmt.num(s.myRank))")
                             .font(.system(size: 38, weight: .heavy, design: .rounded))
                             .foregroundStyle(s.myRank == 1 ? Palette.gold : .white)
-                        Text("من \(Fmt.num(s.count))")
+                        Text(L("من %1$@", "\(Fmt.num(s.count))"))
                             .font(.system(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(Palette.text2)
                     }
-                    Text("\(Fmt.num(s.mySteps)) خطوة")
+                    Text(L("%1$@ خطوة", "\(Fmt.num(s.mySteps))"))
                         .font(.system(size: 12, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.cyan)
                 }

@@ -1,0 +1,332 @@
+// خطوتك — © 0xF8D
+//
+// الأيام المتتالية (الستريك): كل يوم توصل فيه هدفك يزيد العداد.
+// لو فاتك يوم وعندك تجميد ❄️ ينصرف تلقائي وما تنقطع السلسلة.
+// كل جمعة: المجاني ياخذ تجميد واحد (أقصى ٤)، وبلس ياخذ اثنين (أقصى ٨).
+// كل شي ينحسب من سجل خطواتك، والتجميد ينحفظ في الجوال.
+
+import SwiftUI
+
+final class StreakStore: ObservableObject {
+    static let shared = StreakStore()
+
+    static let freeCap = 4
+    static let plusCap = 8
+    static let milestones = [7, 30, 100, 365]
+
+    @Published private(set) var current = 0
+    @Published private(set) var freezes: Int
+    /// الأيام اللي انصرف فيها تجميد
+    @Published private(set) var frozen: Set<String>
+
+    private let d = UserDefaults.standard
+    private var lastSent: Int
+
+    var cap: Int { PlusStore.shared.active ? Self.plusCap : Self.freeCap }
+    var weekly: Int { PlusStore.shared.active ? 2 : 1 }
+
+    init() {
+        freezes = d.object(forKey: "streakFreezes") as? Int ?? 1
+        frozen = Set(d.stringArray(forKey: "streakFrozen") ?? [])
+        lastSent = d.object(forKey: "streakSent") as? Int ?? -1
+        current = d.integer(forKey: "streakCurrent")
+    }
+
+    private static let keyFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .autoupdatingCurrent
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    static func key(_ date: Date) -> String { keyFormatter.string(from: date) }
+
+    /// يحسب السلسلة. يستدعى بعد ما ينقرا سجل الصحة كامل (عشان ما نصرف تجميد على أرقام ناقصة)
+    func update(steps: [Date: Int], goal: Int, today: Date) {
+        let cal = AppCalendar.local
+        guard let yesterday = cal.date(byAdding: .day, value: -1, to: today) else { return }
+
+        grantFridays(today: today)
+
+        // الأيام اللي خلصت من آخر مرة: نصرف تجميد لو فاتك يوم والسلسلة شغالة
+        var frozenSet = frozen
+        var left = freezes
+        if let doneKey = d.string(forKey: "streakProcessed"),
+           let done = Self.keyFormatter.date(from: doneKey).map({ cal.startOfDay(for: $0) }),
+           done < yesterday {
+            var day = cal.date(byAdding: .day, value: 1, to: done) ?? yesterday
+            var guardCount = 0
+            while day <= yesterday && guardCount < 60 {
+                guardCount += 1
+                let k = Self.key(day)
+                let reached = (steps[day] ?? 0) >= goal
+                if !reached && !frozenSet.contains(k) && left > 0,
+                   let prev = cal.date(byAdding: .day, value: -1, to: day),
+                   counts(prev, steps: steps, goal: goal, frozen: frozenSet) {
+                    frozenSet.insert(k)
+                    left -= 1
+                    FriendStore.notify(L("❄️ انصرف تجميد"),
+                                       L("فاتك هدف أمس، بس سلسلتك ما انقطعت. باقي عندك %1$@ تجميد", "\(Fmt.num(left))"),
+                                       id: "freeze-\(k)")
+                }
+                guard let next = cal.date(byAdding: .day, value: 1, to: day) else { break }
+                day = next
+            }
+        }
+        d.set(Self.key(yesterday), forKey: "streakProcessed")
+        if frozenSet != frozen {
+            // نخلي آخر ٤٠٠ يوم بس
+            let kept = frozenSet.sorted().suffix(400)
+            frozen = Set(kept)
+            d.set(Array(kept), forKey: "streakFrozen")
+        }
+        if left != freezes { setFreezes(left) }
+
+        // العد من أمس لورا
+        var n = 0
+        var day = yesterday
+        while n < 5000 && counts(day, steps: steps, goal: goal, frozen: frozen) {
+            n += 1
+            guard let prev = cal.date(byAdding: .day, value: -1, to: day) else { break }
+            day = prev
+        }
+        if (steps[today] ?? 0) >= goal { n += 1 }
+
+        if n != current {
+            let old = current
+            current = n
+            d.set(n, forKey: "streakCurrent")
+            if n > old { checkMilestone(n) }
+            if n < old { d.set(0, forKey: "streakMilestone") }
+        }
+        sendIfNeeded()
+    }
+
+    private func counts(_ day: Date, steps: [Date: Int], goal: Int, frozen: Set<String>) -> Bool {
+        (steps[day] ?? 0) >= goal || frozen.contains(Self.key(day))
+    }
+
+    /// كل جمعة: تجميد (أو اثنين لبلس)
+    private func grantFridays(today: Date) {
+        let cal = AppCalendar.local
+        guard let lastKey = d.string(forKey: "streakGrant"),
+              let last = Self.keyFormatter.date(from: lastKey).map({ cal.startOfDay(for: $0) }) else {
+            d.set(Self.key(today), forKey: "streakGrant")
+            if d.object(forKey: "streakFreezes") == nil { setFreezes(1) }
+            return
+        }
+        guard last < today else { return }
+        var add = 0
+        var day = cal.date(byAdding: .day, value: 1, to: last) ?? today
+        var guardCount = 0
+        while day <= today && guardCount < 400 {
+            guardCount += 1
+            if cal.component(.weekday, from: day) == 6 { add += weekly }
+            guard let next = cal.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        d.set(Self.key(today), forKey: "streakGrant")
+        if add > 0 {
+            let new = min(freezes + add, cap)
+            if new > freezes {
+                setFreezes(new)
+                FriendStore.notify(L("❄️ جاك تجميد جديد"),
+                                   L("صار عندك %1$@ تجميد. لو فاتك يوم، سلسلتك ما تنقطع", "\(Fmt.num(new))"),
+                                   id: "grant-\(Self.key(today))")
+            }
+        }
+    }
+
+    private func setFreezes(_ n: Int) {
+        freezes = max(0, min(n, Self.plusCap))
+        d.set(freezes, forKey: "streakFreezes")
+    }
+
+    private func checkMilestone(_ n: Int) {
+        let done = d.integer(forKey: "streakMilestone")
+        guard let m = Self.milestones.last(where: { n >= $0 }), m > done else { return }
+        d.set(m, forKey: "streakMilestone")
+        if UIApplication.shared.applicationState == .active {
+            HealthStore.shared.celebrateStreak(m)
+        } else {
+            FriendStore.notify(L("🔥 %1$@ يوم ورا بعض!", "\(Fmt.num(m))"),
+                               L("سلسلتك مولعة. كمّل ولا توقف 💪"),
+                               id: "streak-\(m)-\(Self.key(Date()))")
+        }
+    }
+
+    /// نرسل السلسلة للسيرفر (عشان تطلع جنب اسمك في القروب والصدارة)
+    func sendIfNeeded() {
+        let f = FriendStore.shared
+        guard current != lastSent, Cloud.isConfigured, f.consented, f.hasName else { return }
+        let value = current
+        Task {
+            do {
+                _ = try await Cloud.call("darbak_set_streak", f.auth().merging(["p_streak": value]) { _, n in n })
+                await MainActor.run {
+                    self.lastSent = value
+                    self.d.set(value, forKey: "streakSent")
+                }
+            } catch {}
+        }
+    }
+
+    /// أطول سلسلة بين تاريخين (لملخص الشهر)
+    func longest(from start: Date, to end: Date, steps: [Date: Int], goal: Int) -> Int {
+        let cal = AppCalendar.local
+        var best = 0, run = 0
+        var day = start
+        while day < end {
+            if counts(day, steps: steps, goal: goal, frozen: frozen) {
+                run += 1
+                best = max(best, run)
+            } else {
+                run = 0
+            }
+            guard let next = cal.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return best
+    }
+
+    /// كم باقي على الجمعة الجاية
+    var daysToFriday: Int {
+        let w = AppCalendar.local.component(.weekday, from: Date())
+        let n = (6 - w + 7) % 7
+        return n == 0 ? 7 : n
+    }
+}
+
+// MARK: - مستطيل الستريك (في الرئيسية)
+
+struct StreakChip: View {
+    @ObservedObject private var streak = StreakStore.shared
+    @State private var open = false
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            open = true
+        } label: {
+            VStack(spacing: 2) {
+                HStack(spacing: 2) {
+                    Text("🔥").font(.system(size: 15))
+                    Text(Fmt.num(streak.current))
+                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                Text("❄️ \(Fmt.num(streak.freezes))")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.cyan)
+            }
+            .frame(minWidth: 40)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(Palette.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Palette.orange.opacity(0.45), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $open) {
+            StreakSheet()
+                .appEnvironment()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+struct StreakSheet: View {
+    @ObservedObject private var streak = StreakStore.shared
+    @ObservedObject private var plus = PlusStore.shared
+    @EnvironmentObject var health: HealthStore
+    @EnvironmentObject var settings: AppSettings
+    @State private var showPlus = false
+
+    var body: some View {
+        let reachedToday = health.todaySteps >= settings.goal
+        ZStack {
+            AppBackground()
+            ScrollView {
+                VStack(spacing: 14) {
+                    Text("🔥")
+                        .font(.system(size: 64))
+                        .padding(.top, 26)
+                    Text(L("%1$@ يوم ورا بعض", "\(Fmt.num(streak.current))"))
+                        .font(.system(size: 26, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text(reachedToday ? L("وصلت هدفك اليوم ✓ السلسلة محسوبة") :
+                            L("باقيلك %1$@ خطوة اليوم عشان تزيد السلسلة", "\(Fmt.num(max(settings.goal - health.todaySteps, 0)))"))
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(reachedToday ? Palette.green : Palette.text2)
+                        .multilineTextAlignment(.center)
+
+                    HStack(spacing: 12) {
+                        Text("❄️").font(.system(size: 30))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(L("عندك %1$@ من %2$@ تجميد", "\(Fmt.num(streak.freezes))", "\(Fmt.num(streak.cap))"))
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                            Text(L("لو فاتك يوم، ينصرف تجميد تلقائي وما تنقطع سلسلتك. الجاي بعد %1$@ يوم (الجمعة)", "\(Fmt.num(streak.daysToFriday))"))
+                                .font(.system(size: 12, design: .rounded))
+                                .foregroundStyle(Palette.text2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(16)
+                    .glassCard(tint: Palette.cyan)
+
+                    if !plus.active {
+                        Button {
+                            showPlus = true
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "crown.fill")
+                                    .foregroundStyle(Palette.gold)
+                                Text(L("مع بلس: تجميدين كل جمعة، ولين ٨ تجميدات"))
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.white)
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.forward")
+                                    .font(.system(size: 12, weight: .bold))
+                                    .foregroundStyle(Palette.text3)
+                            }
+                            .padding(14)
+                            .glassCard(tint: Palette.gold)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Text(L("السلسلة تنحسب على هدفك اليومي (%1$@ خطوة)", "\(Fmt.num(settings.goal))"))
+                        .font(.system(size: 11, design: .rounded))
+                        .foregroundStyle(Palette.text3)
+                }
+                .padding(.horizontal, 18)
+                .screenWidth()
+            }
+        }
+        .sheet(isPresented: $showPlus) { PlusView().appEnvironment() }
+    }
+}
+
+/// 🔥١٢ صغيرة جنب الاسم
+struct StreakBadge: View {
+    let days: Int
+
+    var body: some View {
+        if days > 0 {
+            Text("🔥\(Fmt.num(days))")
+                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .foregroundStyle(Palette.orange)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+}

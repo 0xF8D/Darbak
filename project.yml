@@ -1,13 +1,14 @@
 name: Darbak
 options:
   bundleIdPrefix: com.f8d
+  developmentLanguage: ar
   deploymentTarget:
     iOS: "16.2"
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.1"
-    CURRENT_PROJECT_VERSION: "29"
+    MARKETING_VERSION: "5.2"
+    CURRENT_PROJECT_VERSION: "30"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
   Darbak:
@@ -30,6 +31,7 @@ targets:
       properties:
         CFBundleDisplayName: "خطوتك"
         CFBundleDevelopmentRegion: ar
+        CFBundleLocalizations: [ar, en]
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen:
@@ -81,6 +83,8 @@ targets:
       path: Config/Widget-Info.plist
       properties:
         CFBundleDisplayName: "خطوتك"
+        CFBundleDevelopmentRegion: ar
+        CFBundleLocalizations: [ar, en]
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:

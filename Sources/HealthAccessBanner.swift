@@ -13,13 +13,13 @@ struct HealthAccessBanner: View {
         switch health.access {
         case .noHistory:
             card(icon: "heart.text.square.fill",
-                 title: "سجلك القديم مو طالع؟",
-                 text: "خطوتك ما عنده إذن يقرأ من «الصحة»، فشايف آخر ٧ أيام بس من عداد الجوال.\nعشان تطلع كل أيامك ودروعك القديمة:\nافتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل».",
+                 title: L("سجلك القديم مو طالع؟"),
+                 text: L("خطوتك ما عنده إذن يقرأ من «الصحة»، فشايف آخر ٧ أيام بس من عداد الجوال.\nعشان تطلع كل أيامك ودروعك القديمة:\nافتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل»."),
                  showOpenHealth: true)
         case .blocked:
             card(icon: "exclamationmark.shield.fill",
-                 title: "الصحة مقفلة على التطبيق",
-                 text: "البرنامج اللي ثبت فيه خطوتك شال صلاحية «الصحة» من التطبيق، فما نقدر نقرأ سجلك القديم (شايفين آخر ٧ أيام بس).\nجرب تثبته ببرنامج توقيع أو شهادة ثانية تدعم الصحة (HealthKit).",
+                 title: L("الصحة مقفلة على التطبيق"),
+                 text: L("البرنامج اللي ثبت فيه خطوتك شال صلاحية «الصحة» من التطبيق، فما نقدر نقرأ سجلك القديم (شايفين آخر ٧ أيام بس).\nجرب تثبته ببرنامج توقيع أو شهادة ثانية تدعم الصحة (HealthKit)."),
                  showOpenHealth: false)
         default:
             EmptyView()
@@ -45,7 +45,7 @@ struct HealthAccessBanner: View {
                     Button {
                         if let url = URL(string: "x-apple-health://") { openURL(url) }
                     } label: {
-                        Label("افتح الصحة", systemImage: "heart.fill")
+                        Label(L("افتح الصحة"), systemImage: "heart.fill")
                     }
                     .buttonStyle(SoftButtonStyle(color: Palette.pink))
                 }
@@ -53,7 +53,7 @@ struct HealthAccessBanner: View {
                     Haptics.tap()
                     health.retryHealth()
                 } label: {
-                    Label("جرب مرة ثانية", systemImage: "arrow.clockwise")
+                    Label(L("جرب مرة ثانية"), systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.cyan))
             }

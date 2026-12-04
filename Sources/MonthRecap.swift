@@ -13,6 +13,7 @@ struct MonthSummary {
     let goalDays: Int
     let activeDays: Int
     let daysCounted: Int
+    let longestStreak: Int
 
     static func make(monthOffset: Int, steps: [Date: Int], goal: Int, today: Date) -> MonthSummary? {
         let cal = AppCalendar.local
@@ -35,9 +36,11 @@ struct MonthSummary {
             guard let next = cal.date(byAdding: .day, value: 1, to: d) else { break }
             d = next
         }
+        let streakEnd = min(interval.end, cal.date(byAdding: .day, value: 1, to: today) ?? interval.end)
+        let longest = StreakStore.shared.longest(from: interval.start, to: streakEnd, steps: steps, goal: goal)
         return MonthSummary(start: interval.start, total: total, average: total / max(counted, 1),
                             bestSteps: best, bestDay: bestDay, goalDays: goalDays,
-                            activeDays: active, daysCounted: counted)
+                            activeDays: active, daysCounted: counted, longestStreak: longest)
     }
 }
 
@@ -45,7 +48,7 @@ enum RecapFormat {
     static let month: DateFormatter = {
         let f = DateFormatter()
         f.calendar = AppCalendar.local
-        f.locale = Locale(identifier: "ar_SA")
+        f.locale = AppLang.locale
         f.timeZone = .autoupdatingCurrent
         f.dateFormat = "MMMM yyyy"
         return f
@@ -69,11 +72,11 @@ struct MonthRecapCard: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("خطوتك")
+                    Text(L("خطوتك"))
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                     Spacer()
-                    Text("ملخص الشهر")
+                    Text(L("ملخص الشهر"))
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
@@ -89,18 +92,18 @@ struct MonthRecapCard: View {
                         .foregroundStyle(LinearGradient(colors: [.white, Palette.cyan], startPoint: .top, endPoint: .bottom))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    Text("خطوة هذا الشهر")
+                    Text(L("خطوة هذا الشهر"))
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
                 .padding(.top, 14)
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    tile("chart.line.uptrend.xyaxis", Fmt.num(summary.average), "معدلك باليوم", Palette.cyan)
+                    tile("chart.line.uptrend.xyaxis", Fmt.num(summary.average), L("معدلك باليوم"), Palette.cyan)
                     tile("bolt.fill", Fmt.num(summary.bestSteps),
-                         summary.bestDay.map { "أفضل يوم · \(Fmt.dayMonth($0))" } ?? "أفضل يوم", Palette.violet)
-                    tile("target", "\(Fmt.num(summary.goalDays)) يوم", "وصلت هدفك \(Fmt.thousands(goal))", Palette.green)
-                    tile("flame.fill", "\(Fmt.num(summary.activeDays)) يوم", "مشيت فيها", Palette.orange)
+                         summary.bestDay.map { L("أفضل يوم · %1$@", "\(Fmt.dayMonth($0))") } ?? L("أفضل يوم"), Palette.violet)
+                    tile("target", L("%1$@ يوم", "\(Fmt.num(summary.goalDays))"), L("وصلت هدفك %1$@", "\(Fmt.thousands(goal))"), Palette.green)
+                    tile("flame.fill", L("%1$@ يوم", "\(Fmt.num(summary.longestStreak))"), L("أطول سلسلة"), Palette.orange)
                 }
                 .padding(.top, 22)
 
@@ -109,11 +112,11 @@ struct MonthRecapCard: View {
                 HStack(spacing: 12) {
                     RankGem(style: rank.gem, size: 46, effects: false)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name.isEmpty ? "بطل خطوتك" : name)
+                        Text(name.isEmpty ? L("بطل خطوتك") : name)
                             .font(.system(size: 17, weight: .heavy, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text("\(rank.title) · مستوى \(Fmt.num(level))")
+                        Text(L("%1$@ · مستوى %2$@", "\(rank.title)", "\(Fmt.num(level))"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundStyle(rank.primary)
                     }
@@ -122,10 +125,32 @@ struct MonthRecapCard: View {
                 .padding(12)
                 .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
-                Text("Saudi Made 🇸🇦")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundStyle(Palette.text3)
-                    .padding(.top, 12)
+                HStack(spacing: 10) {
+                    Image("AppLogo")
+                        .resizable()
+                        .frame(width: 36, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(L("حمّل خطوتك وتحداني"))
+                            .font(.system(size: 14, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                        Text("0xf8d.com/khatwatak")
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(Palette.cyan)
+                            .environment(\.layoutDirection, .leftToRight)
+                    }
+                    Spacer(minLength: 4)
+                    Text("Saudi Made 🇸🇦")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(Palette.text3)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(LinearGradient(colors: [Palette.cyan.opacity(0.12), Palette.violet.opacity(0.15)],
+                                           startPoint: .leading, endPoint: .trailing),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+                .padding(.top, 12)
             }
             .padding(22)
         }
@@ -165,14 +190,14 @@ struct MonthRecapSheet: View {
         ZStack {
             AppBackground()
             VStack(spacing: 16) {
-                Text("ملخص الشهر")
+                Text(L("ملخص الشهر"))
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.top, 24)
 
                 Picker("", selection: $offset) {
-                    Text("الشهر اللي فات").tag(-1)
-                    Text("هذا الشهر").tag(0)
+                    Text(L("الشهر اللي فات")).tag(-1)
+                    Text(L("هذا الشهر")).tag(0)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 24)
@@ -185,8 +210,8 @@ struct MonthRecapSheet: View {
                         .shadow(color: Palette.violet.opacity(0.4), radius: 20)
 
                     ShareLink(item: Image(uiImage: image),
-                              preview: SharePreview("ملخص شهري في خطوتك", image: Image(uiImage: image))) {
-                        Label("شارك", systemImage: "square.and.arrow.up")
+                              preview: SharePreview(L("ملخص شهري في خطوتك"), image: Image(uiImage: image))) {
+                        Label(L("شارك"), systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))
                     .padding(.horizontal, 24)
@@ -207,8 +232,8 @@ struct MonthRecapSheet: View {
         guard let s = MonthSummary.make(monthOffset: offset, steps: health.steps, goal: settings.goal, today: health.today) else { return }
         let renderer = ImageRenderer(content:
             MonthRecapCard(summary: s, level: health.progress.level.level, goal: settings.goal)
-                .environment(\.layoutDirection, .rightToLeft)
-                .environment(\.locale, Locale(identifier: "ar_SA"))
+                .environment(\.layoutDirection, AppLang.direction)
+                .environment(\.locale, AppLang.locale)
         )
         renderer.scale = 3
         image = renderer.uiImage
@@ -231,15 +256,15 @@ struct MonthRecapButton: View {
                     .frame(width: 42, height: 42)
                     .background(Palette.violet.opacity(0.14), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("ملخص الشهر 📊")
+                    Text(L("ملخص الشهر 📊"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("بطاقة فيها إنجازاتك، شاركها مع أخوياك")
+                    Text(L("بطاقة فيها إنجازاتك، شاركها مع أخوياك"))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
                 Spacer()
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.forward")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Palette.text3)
             }

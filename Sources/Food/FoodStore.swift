@@ -10,9 +10,9 @@ enum FoodUnit: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .ml: return "مل"
-        case .g: return "جرام"
-        case .piece: return "حبة"
+        case .ml: return L("مل")
+        case .g: return L("جرام")
+        case .piece: return L("حبة")
         }
     }
 }
@@ -43,8 +43,8 @@ enum RecipeKind: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .single: return "وجبة وحدة"
-        case .batch: return "مجموعة (تقسيم)"
+        case .single: return L("وجبة وحدة")
+        case .batch: return L("مجموعة (تقسيم)")
         }
     }
 }
@@ -71,16 +71,16 @@ enum Plan: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .cut: return "تنشيف −٥٠٠"
-        case .maintain: return "ثبات"
-        case .bulk: return "تضخيم +٥٠٠"
+        case .cut: return L("تنشيف −٥٠٠")
+        case .maintain: return L("ثبات")
+        case .bulk: return L("تضخيم +٥٠٠")
         }
     }
     var shortTitle: String {
         switch self {
-        case .cut: return "تنشيف"
-        case .maintain: return "ثبات"
-        case .bulk: return "تضخيم"
+        case .cut: return L("تنشيف")
+        case .maintain: return L("ثبات")
+        case .bulk: return L("تضخيم")
         }
     }
     var delta: Double {
@@ -106,11 +106,11 @@ enum ActivityLevel: Int, Codable, CaseIterable, Identifiable {
     }
     var title: String {
         switch self {
-        case .sedentary: return "قليل الحركة (دوام مكتبي وما تتمرن)"
-        case .light: return "خفيف (تتمرن ١-٣ أيام بالأسبوع)"
-        case .moderate: return "متوسط (تتمرن ٣-٥ أيام بالأسبوع)"
-        case .high: return "عالي (تتمرن ٦-٧ أيام بالأسبوع)"
-        case .extreme: return "عالي مرة (شغل بدني + تمرين يومي)"
+        case .sedentary: return L("قليل الحركة (دوام مكتبي وما تتمرن)")
+        case .light: return L("خفيف (تتمرن ١-٣ أيام بالأسبوع)")
+        case .moderate: return L("متوسط (تتمرن ٣-٥ أيام بالأسبوع)")
+        case .high: return L("عالي (تتمرن ٦-٧ أيام بالأسبوع)")
+        case .extreme: return L("عالي مرة (شغل بدني + تمرين يومي)")
         }
     }
 }

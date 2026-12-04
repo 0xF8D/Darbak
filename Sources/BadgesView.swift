@@ -24,7 +24,7 @@ struct BadgesView: View {
             AppBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    ScreenTitle(title: "إنجازاتي", subtitle: "مستواك وتحدياتك ودروعك")
+                    ScreenTitle(title: L("إنجازاتي"), subtitle: L("مستواك وتحدياتك ودروعك"))
 
                     HealthAccessBanner()
 
@@ -32,17 +32,17 @@ struct BadgesView: View {
 
                     RanksCard(level: health.progress.level.level)
 
-                    ChallengesCard(title: "تحديات الأسبوع", challenges: health.progress.week,
+                    ChallengesCard(title: L("تحديات الأسبوع"), challenges: health.progress.week,
                                    ends: health.progress.weekEnd, tint: Palette.cyan)
 
-                    ChallengesCard(title: "تحديات الشهر", challenges: health.progress.month,
+                    ChallengesCard(title: L("تحديات الشهر"), challenges: health.progress.month,
                                    ends: health.progress.monthEnd, tint: Palette.violet)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("الدروع")
+                        Text(L("الدروع"))
                             .font(.system(size: 22, weight: .heavy, design: .rounded))
                             .foregroundStyle(.white)
-                        Text("كل يوم توصل فيه الرقم ينحسب لك درع (+٢٥ XP)")
+                        Text(L("كل يوم توصل فيه الرقم ينحسب لك درع (+٢٥ XP)"))
                             .font(.system(size: 13, design: .rounded))
                             .foregroundStyle(Palette.text2)
                     }
@@ -85,7 +85,7 @@ struct BadgesView: View {
         } label: {
             VStack(spacing: 12) {
                 CrystalBadge(tier: tier, size: 104, earned: count > 0, count: count)
-                Text("\(Fmt.num(tier.steps)) خطوة")
+                Text(L("%1$@ خطوة", "\(Fmt.num(tier.steps))"))
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
             }
@@ -107,7 +107,7 @@ struct BadgesView: View {
             HStack(spacing: 18) {
                 CrystalBadge.best(size: 120, earned: best != nil)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("أفضل يوم لك")
+                    Text(L("أفضل يوم لك"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.text2)
                     Text(best.map { Fmt.num($0.steps) } ?? "—")
@@ -117,7 +117,7 @@ struct BadgesView: View {
                         .shadow(color: Palette.gold.opacity(0.6), radius: 10)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
-                    Text(best.map { "خطوة · \(Fmt.longDate($0.date))" } ?? "امش وأول رقم قياسي لك يطلع هنا")
+                    Text(best.map { L("خطوة · %1$@", "\(Fmt.longDate($0.date))") } ?? L("امش وأول رقم قياسي لك يطلع هنا"))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                         .lineLimit(2)
@@ -134,14 +134,14 @@ struct BadgesView: View {
 
     private var xpRules: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("كيف تجمع XP؟", systemImage: "sparkles")
+            Label(L("كيف تجمع XP؟"), systemImage: "sparkles")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            rule("figure.walk", "كل ١٠٠ خطوة", "+١ XP")
-            rule("hexagon.fill", "كل درع تجيبه باليوم", "+٢٥ XP")
-            rule("flag.checkered", "تحدي أسبوعي", "+١٥٠ XP")
-            rule("trophy.fill", "تحدي شهري", "+٤٠٠ XP")
-            Text("كل شي يتحسب من سجل خطواتك، فمستواك يشمل أيامك القديمة بعد.")
+            rule("figure.walk", L("كل ١٠٠ خطوة"), "+١ XP")
+            rule("hexagon.fill", L("كل درع تجيبه باليوم"), "+٢٥ XP")
+            rule("flag.checkered", L("تحدي أسبوعي"), "+١٥٠ XP")
+            rule("trophy.fill", L("تحدي شهري"), "+٤٠٠ XP")
+            Text(L("كل شي يتحسب من سجل خطواتك، فمستواك يشمل أيامك القديمة بعد."))
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(Palette.text3)
                 .padding(.top, 2)
@@ -175,7 +175,7 @@ struct RanksCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("المستويات")
+            Text(L("المستويات"))
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .padding(.bottom, 4)
@@ -190,7 +190,7 @@ struct RanksCard: View {
                         .font(.system(size: 15, weight: current ? .heavy : .semibold, design: .rounded))
                         .foregroundStyle(current ? Color.white : (passed ? Palette.text2 : Palette.text3))
                     if current {
-                        Text("أنت هنا")
+                        Text(L("أنت هنا"))
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundStyle(r.primary)
                             .padding(.horizontal, 8)
@@ -202,7 +202,7 @@ struct RanksCard: View {
                             .foregroundStyle(Palette.green)
                     }
                     Spacer()
-                    Text("من \(Fmt.num(r.from)) إلى \(Fmt.num(r.to))")
+                    Text(L("من %1$@ إلى %2$@", "\(Fmt.num(r.from))", "\(Fmt.num(r.to))"))
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(current ? Palette.text2 : Palette.text3)
                 }
@@ -238,7 +238,7 @@ struct LevelCard: View {
                     Text(rank.title)
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .foregroundStyle(rank.primary)
-                    Text("مستوى \(Fmt.num(level.level))")
+                    Text(L("مستوى %1$@", "\(Fmt.num(level.level))"))
                         .font(.system(size: 30, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
                         .shadow(color: rank.primary.opacity(0.6), radius: 10)
@@ -263,10 +263,10 @@ struct LevelCard: View {
                 }
                 .frame(height: 10)
                 HStack {
-                    Text(level.isMax ? "وصلت أعلى مستوى"
-                                     : "باقي \(Fmt.num(level.remaining)) XP للمستوى \(Fmt.num(level.level + 1))")
+                    Text(level.isMax ? L("وصلت أعلى مستوى")
+                                     : L("باقي %1$@ XP للمستوى %2$@", "\(Fmt.num(level.remaining))", "\(Fmt.num(level.level + 1))"))
                     Spacer()
-                    Text("اليوم +\(Fmt.num(todayXP))")
+                    Text(L("اليوم +%1$@", "\(Fmt.num(todayXP))"))
                         .foregroundStyle(Palette.green)
                 }
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
@@ -293,10 +293,10 @@ struct ChallengesCard: View {
 
     private var daysLeftText: String {
         switch daysLeft {
-        case ...1: return "آخر يوم!"
-        case 2: return "باقي يومين"
-        case 3...10: return "باقي \(Fmt.num(daysLeft)) أيام"
-        default: return "باقي \(Fmt.num(daysLeft)) يوم"
+        case ...1: return L("آخر يوم!")
+        case 2: return L("باقي يومين")
+        case 3...10: return L("باقي %1$@ أيام", "\(Fmt.num(daysLeft))")
+        default: return L("باقي %1$@ يوم", "\(Fmt.num(daysLeft))")
         }
     }
 
@@ -370,7 +370,7 @@ struct ChallengeRow: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                         Spacer(minLength: 4)
-                        Text(c.done ? "خلصته ✓" : c.progressText)
+                        Text(c.done ? L("خلصته ✓") : c.progressText)
                             .foregroundStyle(c.done ? Palette.green : Palette.text2)
                     }
                     .font(.system(size: 11, design: .rounded))
@@ -397,12 +397,12 @@ struct BadgeDetailView: View {
                     CrystalBadge(tier: tier, size: 170, earned: !days.isEmpty)
                         .padding(.top, 34)
 
-                    Text(days.isEmpty ? "باقي ما جبته" : "جبته \(Fmt.num(days.count)) مرة")
+                    Text(days.isEmpty ? L("باقي ما جبته") : L("جبته %1$@ مرة", "\(Fmt.num(days.count))"))
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("وين وصلت اليوم")
+                        Text(L("وين وصلت اليوم"))
                             .font(.system(size: 14, design: .rounded))
                             .foregroundStyle(Palette.text2)
                         GeometryReader { g in
@@ -414,7 +414,7 @@ struct BadgeDetailView: View {
                             }
                         }
                         .frame(height: 10)
-                        Text(remaining == 0 ? "جبته اليوم ✓" : "باقي \(Fmt.num(remaining)) خطوة")
+                        Text(remaining == 0 ? L("جبته اليوم ✓") : L("باقي %1$@ خطوة", "\(Fmt.num(remaining))"))
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundStyle(tier.primary)
                     }
@@ -422,13 +422,13 @@ struct BadgeDetailView: View {
                     .glassCard(tint: tier.primary)
 
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("الأيام اللي جبته فيها")
+                        Text(L("الأيام اللي جبته فيها"))
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .padding(.bottom, 12)
 
                         if days.isEmpty {
-                            Text("لما توصل \(Fmt.num(tier.steps)) خطوة في يوم، يتسجل هنا.")
+                            Text(L("لما توصل %1$@ خطوة في يوم، يتسجل هنا.", "\(Fmt.num(tier.steps))"))
                                 .font(.system(size: 14, design: .rounded))
                                 .foregroundStyle(Palette.text2)
                         } else {

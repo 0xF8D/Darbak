@@ -35,7 +35,7 @@ struct DayDetailView: View {
                         Text(Fmt.num(day.steps))
                             .font(.system(size: 44, weight: .heavy, design: .rounded))
                             .foregroundStyle(.white)
-                        Text("خطوة")
+                        Text(L("خطوة"))
                             .font(.system(size: 14, design: .rounded))
                             .foregroundStyle(Palette.text2)
                     }
@@ -51,10 +51,10 @@ struct DayDetailView: View {
                             }
                         }
                         .frame(height: 10)
-                        Text(day.steps >= goal ? "كفو، وصلت هدفك ✓" : "ناقصك \(Fmt.num(goal - day.steps)) خطوة على الهدف")
+                        Text(day.steps >= goal ? L("كفو، وصلت هدفك ✓") : L("ناقصك %1$@ خطوة على الهدف", "\(Fmt.num(goal - day.steps))"))
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
                             .foregroundStyle(day.steps >= goal ? Palette.green : Palette.text2)
-                        Text("+\(Fmt.num(Progression.dayXP(day.steps))) XP بهذا اليوم")
+                        Text(L("+%1$@ XP بهذا اليوم", "\(Fmt.num(Progression.dayXP(day.steps)))"))
                             .font(.system(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(Palette.gold)
                     }
@@ -64,13 +64,13 @@ struct DayDetailView: View {
                     HStack(spacing: 12) {
                         StatBox(icon: "location.north.line.fill",
                                 value: extras.map { Fmt.dec($0.distanceKm) } ?? "…",
-                                unit: "كم", color: Palette.cyan)
+                                unit: L("كم"), color: Palette.cyan)
                         StatBox(icon: "flame.fill",
                                 value: extras.map { Fmt.num($0.kcal) } ?? "…",
-                                unit: "سعرة حرارية", color: Palette.orange)
+                                unit: L("سعرة حرارية"), color: Palette.orange)
                         StatBox(icon: "figure.stairs",
                                 value: extras.map { Fmt.num($0.floors) } ?? "…",
-                                unit: "طابق", color: Palette.violet)
+                                unit: L("طابق"), color: Palette.violet)
                     }
 
                     HStack(spacing: 10) {

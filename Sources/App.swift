@@ -96,19 +96,19 @@ struct RootView: View {
                          CommunityStore.shared.wantBoard = true
                          tab = .friends
                      })
-                .tabItem { Label("خطواتي", systemImage: "figure.walk") }
+                .tabItem { Label(L("خطواتي"), systemImage: "figure.walk") }
                 .tag(AppTab.home)
             BadgesView()
-                .tabItem { Label("إنجازاتي", systemImage: "star.circle.fill") }
+                .tabItem { Label(L("إنجازاتي"), systemImage: "star.circle.fill") }
                 .tag(AppTab.progress)
             FriendsView()
-                .tabItem { Label("القروب", systemImage: "person.3.fill") }
+                .tabItem { Label(L("القروب"), systemImage: "person.3.fill") }
                 .tag(AppTab.friends)
             CaloriesView()
-                .tabItem { Label("السعرات", systemImage: "fork.knife") }
+                .tabItem { Label(L("السعرات"), systemImage: "fork.knife") }
                 .tag(AppTab.calories)
             StatsView()
-                .tabItem { Label("أرقامي", systemImage: "chart.bar.fill") }
+                .tabItem { Label(L("أرقامي"), systemImage: "chart.bar.fill") }
                 .tag(AppTab.stats)
         }
         .tint(Palette.cyan)

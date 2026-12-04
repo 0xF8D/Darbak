@@ -61,8 +61,8 @@ struct StepsWidget: Widget {
         StaticConfiguration(kind: kind, provider: StepsProvider()) { entry in
             StepsWidgetView(entry: entry)
         }
-        .configurationDisplayName("خطوتك")
-        .description("خطواتك اليوم وهدفك ومستواك")
+        .configurationDisplayName(L("خطوتك"))
+        .description(L("خطواتك اليوم وهدفك ومستواك"))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -81,12 +81,12 @@ struct StepsWidgetView: View {
     var body: some View {
         if #available(iOS 17.0, *) {
             content
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, AppLang.direction)
                 .containerBackground(for: .widget) { background }
         } else if isAccessory {
             // iOS 16: ويدجت شاشة القفل بدون خلفية
             content
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, AppLang.direction)
         } else {
             // iOS 16: نرسم الخلفية بأنفسنا ونضيف هوامش
             ZStack {
@@ -94,7 +94,7 @@ struct StepsWidgetView: View {
                 content
                     .padding(14)
             }
-            .environment(\.layoutDirection, .rightToLeft)
+            .environment(\.layoutDirection, AppLang.direction)
         }
     }
 
@@ -123,7 +123,7 @@ struct StepsWidgetView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Image(systemName: "figure.walk")
-                    Text("خطوتك")
+                    Text(L("خطوتك"))
                     Spacer()
                     Text("⭐\(Fmt.num(s.level))")
                 }
@@ -150,7 +150,7 @@ struct StepsWidgetView: View {
                         .foregroundStyle(.white)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
-                    Text("من \(Fmt.num(s.goal))")
+                    Text(L("من %1$@", "\(Fmt.num(s.goal))"))
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
@@ -177,7 +177,7 @@ struct StepsWidgetView: View {
                         .foregroundStyle(.white)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
-                    Text("من \(Fmt.num(s.goal))")
+                    Text(L("من %1$@", "\(Fmt.num(s.goal))"))
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
@@ -186,13 +186,13 @@ struct StepsWidgetView: View {
             .frame(width: 120, height: 120)
 
             VStack(alignment: .leading, spacing: 7) {
-                Text("خطوتك")
+                Text(L("خطوتك"))
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                row("location.north.line.fill", "\(Fmt.dec(s.distanceKm)) كم", Palette.cyan)
-                row("flame.fill", "\(Fmt.num(s.kcal)) سعرة", Palette.orange)
-                row("figure.stairs", "\(Fmt.num(s.floors)) طابق", Palette.violet)
-                Text("⭐ مستوى \(Fmt.num(s.level))")
+                row("location.north.line.fill", L("%1$@ كم", "\(Fmt.dec(s.distanceKm))"), Palette.cyan)
+                row("flame.fill", L("%1$@ سعرة", "\(Fmt.num(s.kcal))"), Palette.orange)
+                row("figure.stairs", L("%1$@ طابق", "\(Fmt.num(s.floors))"), Palette.violet)
+                Text(L("⭐ مستوى %1$@", "\(Fmt.num(s.level))"))
                     .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.gold)
             }

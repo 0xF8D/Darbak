@@ -23,7 +23,7 @@ struct ShareCardView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("خطوتك")
+                    Text(L("خطوتك"))
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                     Spacer()
@@ -50,7 +50,7 @@ struct ShareCardView: View {
                             .foregroundStyle(.white)
                             .minimumScaleFactor(0.6)
                             .lineLimit(1)
-                        Text("خطوة اليوم")
+                        Text(L("خطوة اليوم"))
                             .font(.system(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(Palette.text2)
                     }
@@ -60,7 +60,7 @@ struct ShareCardView: View {
                 .frame(width: 210, height: 210)
 
                 if steps >= goal {
-                    Label("حققت هدفي", systemImage: "checkmark.seal.fill")
+                    Label(L("حققت هدفي"), systemImage: "checkmark.seal.fill")
                         .font(.system(size: 14, weight: .heavy, design: .rounded))
                         .foregroundStyle(Palette.green)
                         .padding(.horizontal, 14)
@@ -74,11 +74,11 @@ struct ShareCardView: View {
                 HStack(spacing: 12) {
                     RankGem(style: rank.gem, size: 46, effects: false)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name.isEmpty ? "بطل خطوتك" : name)
+                        Text(name.isEmpty ? L("بطل خطوتك") : name)
                             .font(.system(size: 17, weight: .heavy, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text("\(rank.title) · مستوى \(Fmt.num(level))")
+                        Text(L("%1$@ · مستوى %2$@", "\(rank.title)", "\(Fmt.num(level))"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundStyle(rank.primary)
                     }
@@ -88,9 +88,9 @@ struct ShareCardView: View {
                 .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                 HStack(spacing: 10) {
-                    tile("location.fill", Fmt.dec(distanceKm), "كم")
-                    tile("target", Fmt.thousands(goal), "الهدف")
-                    tile("percent", Fmt.num(Int((Double(steps) / Double(max(goal, 1)) * 100).rounded())), "من الهدف")
+                    tile("location.fill", Fmt.dec(distanceKm), L("كم"))
+                    tile("target", Fmt.thousands(goal), L("الهدف"))
+                    tile("percent", Fmt.num(Int((Double(steps) / Double(max(goal, 1)) * 100).rounded())), L("من الهدف"))
                 }
                 .padding(.top, 10)
 
@@ -133,7 +133,7 @@ struct ShareSheetView: View {
         ZStack {
             AppBackground()
             VStack(spacing: 20) {
-                Text("بطاقة المشاركة")
+                Text(L("بطاقة المشاركة"))
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.top, 24)
@@ -146,8 +146,8 @@ struct ShareSheetView: View {
                         .shadow(color: Palette.violet.opacity(0.4), radius: 20)
 
                     ShareLink(item: Image(uiImage: image),
-                              preview: SharePreview("خطوتك", image: Image(uiImage: image))) {
-                        Label("شارك", systemImage: "square.and.arrow.up")
+                              preview: SharePreview(L("خطوتك"), image: Image(uiImage: image))) {
+                        Label(L("شارك"), systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))
                     .padding(.horizontal, 24)
@@ -165,8 +165,8 @@ struct ShareSheetView: View {
     private func render() {
         let renderer = ImageRenderer(content:
             card
-                .environment(\.layoutDirection, .rightToLeft)
-                .environment(\.locale, Locale(identifier: "ar_SA"))
+                .environment(\.layoutDirection, AppLang.direction)
+                .environment(\.locale, AppLang.locale)
         )
         renderer.scale = 3
         image = renderer.uiImage

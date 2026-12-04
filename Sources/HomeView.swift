@@ -38,11 +38,11 @@ struct HomeView: View {
 
                     HStack(spacing: 12) {
                         StatBox(icon: "location.north.line.fill", value: Fmt.dec(health.todayDistanceKm),
-                                unit: "كم", color: Palette.cyan)
+                                unit: L("كم"), color: Palette.cyan)
                         StatBox(icon: "flame.fill", value: Fmt.num(health.todayKcal),
-                                unit: "سعرة حرارية", color: Palette.orange)
+                                unit: L("سعرة حرارية"), color: Palette.orange)
                         StatBox(icon: "figure.stairs", value: Fmt.num(health.todayFloors),
-                                unit: "طابق", color: Palette.violet)
+                                unit: L("طابق"), color: Palette.violet)
                     }
 
                     weekCard(goal: goal)
@@ -52,14 +52,14 @@ struct HomeView: View {
                     Button {
                         showShare = true
                     } label: {
-                        Label("شارك إنجازك", systemImage: "square.and.arrow.up")
+                        Label(L("شارك إنجازك"), systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))
 
                     if let msg = health.errorMessage, !health.hasAnyData {
                         hint(msg)
                     } else if !health.isLoading && !health.hasAnyData {
-                        hint("ما جتني خطوات. افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل».")
+                        hint(L("ما جتني خطوات. افتح تطبيق الصحة ← صورتك فوق ← التطبيقات ← خطوتك ← شغل «الكل»."))
                     }
 
                     Text("© 0xF8D")
@@ -97,19 +97,23 @@ struct HomeView: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("خطوتك")
-                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                Text(L("خطوتك"))
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(LinearGradient(colors: [.white, Palette.cyan.opacity(0.75)], startPoint: .top, endPoint: .bottom))
                     .shadow(color: Palette.blue.opacity(0.6), radius: 10)
                 Text(Fmt.longDate(health.now))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Palette.text2)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.6)
             }
-            Spacer()
+            .layoutPriority(-1)
+            Spacer(minLength: 0)
+            StreakChip()
             boardChip
             levelChip
             Button {
@@ -144,7 +148,7 @@ struct HomeView: View {
                             .minimumScaleFactor(0.6)
                     }
                 }
-                Text("الصدارة")
+                Text(L("الصدارة"))
                     .font(.system(size: 9, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.gold)
             }
@@ -209,14 +213,14 @@ struct HomeView: View {
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("تحديات الأسبوع")
+                    Text(L("تحديات الأسبوع"))
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                     Text("\(Fmt.num(done))/\(Fmt.num(week.count))")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.cyan)
                     Spacer()
-                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.forward")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Palette.text3)
                 }
@@ -237,12 +241,12 @@ struct HomeView: View {
         if let next = BadgeTier.next(after: steps) {
             HStack(spacing: 6) {
                 Circle().fill(next.gradient).frame(width: 8, height: 8)
-                Text("هدفك الجاي \(Fmt.num(next.steps)) - باقي \(Fmt.num(next.steps - steps)) خطوة")
+                Text(L("هدفك الجاي %1$@ - باقي %2$@ خطوة", "\(Fmt.num(next.steps))", "\(Fmt.num(next.steps - steps))"))
             }
             .font(.system(size: 13, weight: .semibold, design: .rounded))
             .foregroundStyle(next.primary)
         } else {
-            Text("فناااان، خلصت كل أهدافك 👑")
+            Text(L("فناااان، خلصت كل أهدافك 👑"))
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(Palette.gold)
         }
@@ -252,11 +256,11 @@ struct HomeView: View {
         let days = health.lastDays(6)
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("آخر ٦ أيام")
+                Text(L("آخر ٦ أيام"))
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
-                Text("اضغط على اليوم تشوف تفاصيله")
+                Text(L("اضغط على اليوم تشوف تفاصيله"))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
             }
@@ -325,7 +329,7 @@ struct WeekDayCircle: View {
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                     if !day.isFuture && day.steps >= 1000 {
-                        Text("ألف")
+                        Text(L("ألف"))
                             .font(.system(size: 7.5, weight: .medium, design: .rounded))
                             .foregroundStyle(Palette.text2)
                     }

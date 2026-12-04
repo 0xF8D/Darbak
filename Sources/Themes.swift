@@ -61,16 +61,16 @@ struct ThemePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("الثيم", systemImage: "paintpalette.fill")
+                Label(L("الثيم"), systemImage: "paintpalette.fill")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
                 if community.canPickBonus && !plus.active {
-                    Text("🎁 اختار ثيم هدية")
+                    Text(L("🎁 اختار ثيم هدية"))
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.green)
                 } else if !plus.active {
-                    Text("الباقي لمشتركين بلس 👑")
+                    Text(L("الباقي لمشتركين بلس 👑"))
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.gold)
                 }

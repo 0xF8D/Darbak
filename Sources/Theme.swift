@@ -59,8 +59,8 @@ extension View {
             .environmentObject(WalkMode.shared)
             .environmentObject(FoodStore.shared)
             .environmentObject(FriendStore.shared)
-            .environment(\.layoutDirection, .rightToLeft)
-            .environment(\.locale, Locale(identifier: "ar_SA"))
+            .environment(\.layoutDirection, AppLang.direction)
+            .environment(\.locale, AppLang.locale)
             .preferredColorScheme(.dark)
     }
 }

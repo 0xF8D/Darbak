@@ -8,6 +8,7 @@ import UIKit
 
 // MARK: - فلتر الكلمات (نفس اللي في السيرفر)
 
+// l10n:off
 enum ContentFilter {
     private static let anywhere = ["شرموط", "قحب", "منيوك", "منيك", "نياك", "عاهر", "لوطي", "سكس", "زبي", "كسمك", "كس امك",
                                    "fuck", "shit", "bitch", "porn", "pussy", "dick", "nigg", "whore", "slut", "cunt"]
@@ -22,6 +23,8 @@ enum ContentFilter {
     }
 }
 
+// l10n:on
+
 // MARK: - البيانات
 
 struct BoardRow: Decodable, Identifiable, Equatable {
@@ -32,6 +35,7 @@ struct BoardRow: Decodable, Identifiable, Equatable {
     let plus: Bool
     let steps: Int
     let rank: Int
+    var streak: Int? = nil
 }
 
 struct Leaderboard: Decodable, Equatable {
@@ -50,9 +54,9 @@ enum BoardPeriod: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .day: return "اليوم"
-        case .week: return "الأسبوع"
-        case .month: return "الشهر"
+        case .day: return L("اليوم")
+        case .week: return L("الأسبوع")
+        case .month: return L("الشهر")
         }
     }
 }
@@ -98,12 +102,7 @@ final class CommunityStore: ObservableObject {
     var myCode: String { String(FriendStore.shared.myID.prefix(8)).uppercased() }
 
     var inviteText: String {
-        """
-        حمّل «خطوتك» وتحدّاني في الخطوات 👟
-        كود الدعوة حقي: \(myCode)
-
-        \(AppLinks.invite(myCode).absoluteString)
-        """
+        L("حمّل «خطوتك» وتحدّاني في الخطوات 👟\nكود الدعوة حقي: %1$@\n\n%2$@", "\(myCode)", "\(AppLinks.invite(myCode).absoluteString)")
     }
 
     /// عنده هدية ما اختارها للحين
@@ -129,8 +128,8 @@ final class CommunityStore: ObservableObject {
             if let seen = self.d.object(forKey: "seenPendingInvites") as? Int {
                 if self.pendingInvites > seen {
                     let who = (obj["lastInvite"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-                    FriendStore.notify(who.map { "🎁 \($0) استعمل كودك!" } ?? "🎁 أحد استعمل كودك!",
-                                       "لما يمشي ٥٠٠ خطوة بيوم، تاخذ ثيم من اختيارك هدية",
+                    FriendStore.notify(who.map { L("🎁 %1$@ استعمل كودك!", "\($0)") } ?? L("🎁 أحد استعمل كودك!"),
+                                       L("لما يمشي ٥٠٠ خطوة بيوم، تاخذ ثيم من اختيارك هدية"),
                                        id: "invite-\(self.pendingInvites)")
                 }
             }
@@ -181,8 +180,8 @@ final class CommunityStore: ObservableObject {
     func claim(_ raw: String) async -> String {
         let f = FriendStore.shared
         let code = raw.uppercased().filter { $0.isHexDigit }
-        guard code.count == 8 else { return "الكود ٨ خانات" }
-        guard code != myCode else { return "هذا كودك أنت 😄" }
+        guard code.count == 8 else { return L("الكود ٨ خانات") }
+        guard code != myCode else { return L("هذا كودك أنت 😄") }
         do {
             let data = try await Cloud.call("darbak_claim_invite", f.auth().merging(["p_code": code]) { _, n in n })
             let name = (try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) as? String ?? ""
@@ -192,7 +191,7 @@ final class CommunityStore: ObservableObject {
                 self.canClaim = false
                 self.invitedBy = true
             }
-            return name.isEmpty ? "تم ✓" : "تم ✓ «\(name)» دعاك"
+            return name.isEmpty ? L("تم ✓") : L("تم ✓ «%1$@» دعاك", "\(name)")
         } catch {
             let c = (error as? Cloud.Failure)?.code ?? ""
             if c == "already_invited" || c == "invite_too_late" {
@@ -203,9 +202,9 @@ final class CommunityStore: ObservableObject {
                 }
             }
             switch c {
-            case "already_invited": return "مسجل إن أحد دعاك من قبل"
-            case "invite_too_late": return "كود الدعوة ينحط أول ٧ أيام بس"
-            case "not_found": return "الكود غلط، تأكد منه"
+            case "already_invited": return L("مسجل إن أحد دعاك من قبل")
+            case "invite_too_late": return L("كود الدعوة ينحط أول ٧ أيام بس")
+            case "not_found": return L("الكود غلط، تأكد منه")
             default: return Cloud.message(for: error)
             }
         }
@@ -226,7 +225,7 @@ final class CommunityStore: ObservableObject {
         if let group { params["p_group"] = group } else { params["p_group"] = NSNull() }
         do {
             _ = try await Cloud.call("darbak_report", f.auth().merging(params) { _, n in n })
-            await f.show("وصل بلاغك ✓ بنراجعه")
+            await f.show(L("وصل بلاغك ✓ بنراجعه"))
         } catch {
             await f.show(Cloud.message(for: error))
         }
@@ -261,7 +260,7 @@ struct ReportBlockBar: View {
             Button {
                 askReport = true
             } label: {
-                Label("إبلاغ", systemImage: "exclamationmark.bubble.fill")
+                Label(L("إبلاغ"), systemImage: "exclamationmark.bubble.fill")
             }
             .buttonStyle(SoftButtonStyle(color: Palette.orange))
 
@@ -269,33 +268,33 @@ struct ReportBlockBar: View {
                 Button {
                     community.unblock(id)
                 } label: {
-                    Label("فك الحظر", systemImage: "hand.raised.slash.fill")
+                    Label(L("فك الحظر"), systemImage: "hand.raised.slash.fill")
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.text2))
             } else {
                 Button {
                     askBlock = true
                 } label: {
-                    Label("حظر", systemImage: "hand.raised.fill")
+                    Label(L("حظر"), systemImage: "hand.raised.fill")
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.pink))
             }
         }
-        .confirmationDialog("وش المشكلة في «\(name)»؟", isPresented: $askReport, titleVisibility: .visible) {
+        .confirmationDialog(L("وش المشكلة في «%1$@»؟", "\(name)"), isPresented: $askReport, titleVisibility: .visible) {
             ForEach(ReportReason.allCases) { r in
-                Button(r.rawValue) {
+                Button(L(r.rawValue)) {
                     Task { await community.report(id, group: group, reason: r) }
                 }
             }
-            Button("إلغاء", role: .cancel) {}
+            Button(L("إلغاء"), role: .cancel) {}
         }
-        .confirmationDialog("تحظر «\(name)»؟", isPresented: $askBlock, titleVisibility: .visible) {
-            Button("حظر", role: .destructive) {
+        .confirmationDialog(L("تحظر «%1$@»؟", "\(name)"), isPresented: $askBlock, titleVisibility: .visible) {
+            Button(L("حظر"), role: .destructive) {
                 community.block(id)
             }
-            Button("إلغاء", role: .cancel) {}
+            Button(L("إلغاء"), role: .cancel) {}
         } message: {
-            Text("ما بيطلع لك اسمه في الصدارة والقروبات، وتقدر تفك الحظر من الإعدادات.")
+            Text(L("ما بيطلع لك اسمه في الصدارة والقروبات، وتقدر تفك الحظر من الإعدادات."))
         }
     }
 }
@@ -334,7 +333,7 @@ struct LeaderboardSection: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 40)
             } else if failed {
-                Text("ما قدرنا نجيب الصدارة. اسحب لتحت وجرب مرة ثانية.")
+                Text(L("ما قدرنا نجيب الصدارة. اسحب لتحت وجرب مرة ثانية."))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Palette.text2)
                     .padding(16)
@@ -364,10 +363,10 @@ struct LeaderboardSection: View {
 
     private var joinCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("اسمك مو ظاهر في الصدارة", systemImage: "trophy.fill")
+            Label(L("اسمك مو ظاهر في الصدارة"), systemImage: "trophy.fill")
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("لو شغلتها يطلع اسمك ومستواك ومجموع خطواتك لكل مستخدمين خطوتك. تقدر تطفيها أي وقت.")
+            Text(L("لو شغلتها يطلع اسمك ومستواك ومجموع خطواتك لكل مستخدمين خطوتك. تقدر تطفيها أي وقت."))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -378,7 +377,7 @@ struct LeaderboardSection: View {
                     await load()
                 }
             } label: {
-                Label("اظهر في الصدارة", systemImage: "checkmark")
+                Label(L("اظهر في الصدارة"), systemImage: "checkmark")
             }
             .buttonStyle(NeonButtonStyle(colors: [Palette.gold, Palette.orange]))
         }
@@ -393,10 +392,10 @@ struct LeaderboardSection: View {
                 .font(.system(size: 26, weight: .heavy, design: .rounded))
                 .foregroundStyle(Palette.gold)
             VStack(alignment: .leading, spacing: 2) {
-                Text("مركزك \(period.title)")
+                Text(L("مركزك %1$@", "\(period.title)"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                Text("من \(Fmt.num(total)) شخص")
+                Text(L("من %1$@ شخص", "\(Fmt.num(total))"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.text2)
             }
@@ -413,17 +412,17 @@ struct LeaderboardSection: View {
         let rows = b.rows.filter { !community.isBlocked($0.id) }
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("الصدارة · \(period.title)")
+                Text(L("الصدارة · %1$@", "\(period.title)"))
                     .font(.system(size: 17, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
-                Text("أول ١٠٠")
+                Text(L("أول ١٠٠"))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
             }
             .padding(.bottom, 4)
             if rows.isEmpty {
-                Text("باقي ما فيه أحد. كن أول واحد 🔥")
+                Text(L("باقي ما فيه أحد. كن أول واحد 🔥"))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Palette.text2)
                     .padding(.vertical, 8)
@@ -454,11 +453,14 @@ struct LeaderboardSection: View {
             .frame(width: 28)
             MemberAvatar(name: me ? friends.trimmedName : r.name, level: r.level, plus: me ? plus.active : r.plus, size: 38)
             VStack(alignment: .leading, spacing: 2) {
-                Text(me ? "\(friends.trimmedName) (أنت)" : r.name)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundStyle(me ? Palette.cyan : .white)
-                    .lineLimit(1)
-                Text("\(Rank.of(level: r.level).title) · مستوى \(Fmt.num(r.level))")
+                HStack(spacing: 5) {
+                    Text(me ? L("%1$@ (أنت)", "\(friends.trimmedName)") : r.name)
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(me ? Palette.cyan : .white)
+                        .lineLimit(1)
+                    StreakBadge(days: me ? StreakStore.shared.current : (r.streak ?? 0))
+                }
+                Text(L("%1$@ · مستوى %2$@", "\(Rank.of(level: r.level).title)", "\(Fmt.num(r.level))"))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Palette.text3)
             }
@@ -492,10 +494,10 @@ struct BoardPersonSheet: View {
                 Text(row.name)
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                Text("\(Rank.of(level: row.level).title) · مستوى \(Fmt.num(row.level))")
+                Text(L("%1$@ · مستوى %2$@", "\(Rank.of(level: row.level).title)", "\(Fmt.num(row.level))"))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.text2)
-                Text("المركز \(Fmt.num(row.rank)) · \(Fmt.num(row.steps)) خطوة")
+                Text(L("المركز %1$@ · %2$@ خطوة", "\(Fmt.num(row.rank))", "\(Fmt.num(row.steps))"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.gold)
                 ReportBlockBar(id: row.id, name: row.name)
@@ -518,17 +520,17 @@ struct InviteCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("ادعُ أخوياك 🎁", systemImage: "gift.fill")
+            Label(L("ادعُ أخوياك 🎁"), systemImage: "gift.fill")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("لو حمّل أحد التطبيق بكودك ومشى فيه، تاخذ ثيم من اختيارك هدية.")
+            Text(L("لو حمّل أحد التطبيق بكودك ومشى فيه، تاخذ ثيم من اختيارك هدية."))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("كودك")
+                    Text(L("كودك"))
                         .font(.system(size: 11, design: .rounded))
                         .foregroundStyle(Palette.text3)
                     Text(community.myCode)
@@ -538,7 +540,7 @@ struct InviteCard: View {
                 }
                 Spacer()
                 ShareLink(item: community.inviteText) {
-                    Label("أرسله", systemImage: "square.and.arrow.up")
+                    Label(L("أرسله"), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.gold))
             }
@@ -549,12 +551,12 @@ struct InviteCard: View {
 
             if community.canClaim && !community.invitedBy {
                 Divider().overlay(Color.white.opacity(0.08))
-                Text("أحد دعاك؟ حط كوده")
+                Text(L("أحد دعاك؟ حط كوده"))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                 HStack(alignment: .bottom, spacing: 8) {
-                    InputField(title: "كود الدعوة", text: $code, placeholder: "مثلا A1B2C3D4")
-                    Button("تم") {
+                    InputField(title: L("كود الدعوة"), text: $code, placeholder: L("مثلا A1B2C3D4"))
+                    Button(L("تم")) {
                         hideKeyboard()
                         busy = true
                         Task {
@@ -582,15 +584,15 @@ struct InviteCard: View {
 
     private var status: String {
         if let t = community.bonusTheme, let theme = AppTheme(rawValue: t) {
-            return "هديتك: ثيم \(theme.title) ✓"
+            return L("هديتك: ثيم %1$@ ✓", "\(theme.title)")
         }
         if community.canPickBonus {
-            return "عندك هدية! 🎉 اختار أي ثيم من فوق"
+            return L("عندك هدية! 🎉 اختار أي ثيم من فوق")
         }
         if community.pendingInvites > 0 {
-            return "دعيت \(Fmt.num(community.pendingInvites)) · تنحسب لما يمشي ٥٠٠ خطوة"
+            return L("دعيت %1$@ · تنحسب لما يمشي ٥٠٠ خطوة", "\(Fmt.num(community.pendingInvites))")
         }
-        return "ما دعيت أحد للحين"
+        return L("ما دعيت أحد للحين")
     }
 }
 
@@ -602,13 +604,13 @@ struct BlockedCard: View {
     var body: some View {
         if !community.blocked.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Label("المحظورين", systemImage: "hand.raised.fill")
+                Label(L("المحظورين"), systemImage: "hand.raised.fill")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                Text("عندك \(Fmt.num(community.blocked.count)) محظور. ما تطلع لك أسماءهم في الصدارة والقروبات.")
+                Text(L("عندك %1$@ محظور. ما تطلع لك أسماءهم في الصدارة والقروبات.", "\(Fmt.num(community.blocked.count))"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.text2)
-                Button("فك الحظر عن الكل") {
+                Button(L("فك الحظر عن الكل")) {
                     for id in community.blocked { community.unblock(id) }
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.text2))

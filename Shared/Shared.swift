@@ -27,11 +27,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .neon: return "نيون"
-        case .gold: return "ذهبي"
-        case .ruby: return "ياقوتي"
-        case .emerald: return "زمردي"
-        case .night: return "ليلي"
+        case .neon: return L("نيون")
+        case .gold: return L("ذهبي")
+        case .ruby: return L("ياقوتي")
+        case .emerald: return L("زمردي")
+        case .night: return L("ليلي")
         }
     }
 
@@ -102,17 +102,35 @@ enum AppCalendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = .autoupdatingCurrent
         c.firstWeekday = 1
-        c.locale = Locale(identifier: "ar_SA")
+        c.locale = AppLang.locale
         return c
     }()
 
     static func startOfToday() -> Date { local.startOfDay(for: Date()) }
 }
 
+// MARK: - اللغة (عربي أو إنجليزي حسب الجوال، أو حسب اختيارك في الإعدادات)
+
+enum AppLang {
+    static let isArabic: Bool = (Bundle.main.preferredLocalizations.first ?? "ar").hasPrefix("ar")
+    static let locale = Locale(identifier: isArabic ? "ar_SA" : "en_US")
+    static var direction: LayoutDirection { isArabic ? .rightToLeft : .leftToRight }
+}
+
+/// نص مترجم
+func L(_ key: String) -> String {
+    NSLocalizedString(key, comment: "")
+}
+
+/// نص مترجم فيه أرقام أو أسماء (%1$@ %2$@ ...)
+func L(_ key: String, _ args: String...) -> String {
+    String(format: NSLocalizedString(key, comment: ""), arguments: args.map { $0 as CVarArg })
+}
+
 // MARK: - تنسيق الأرقام والتواريخ
 
 enum Fmt {
-    static let locale = Locale(identifier: "ar_SA")
+    static var locale: Locale { AppLang.locale }
 
     private static func numberFormatter(maxFraction: Int) -> NumberFormatter {
         let f = NumberFormatter()
@@ -153,13 +171,25 @@ enum Fmt {
         return f
     }
 
-    private static let longDay = make("EEEE، d MMMM yyyy")
+    private static let longDay = make(AppLang.isArabic ? "EEEE، d MMMM yyyy" : "EEEE, d MMMM yyyy")
     private static let shortDay = make("EEE")
     private static let dayMonthF = make("d MMMM")
     private static let timeF = make("h:mm a")
 
     static func longDate(_ d: Date) -> String { longDay.string(from: d) }
     static func weekday(_ d: Date) -> String { shortDay.string(from: d) }
+    private static let monthYearF = make("MMMM yyyy")
+    static func monthYear(_ d: Date) -> String { monthYearF.string(from: d) }
+    /// أسماء الشهور مختصرة (للرسم السنوي)
+    static var shortMonths: [String] {
+        if AppLang.isArabic { return (1...12).map { num($0) } }
+        let f = make("MMM")
+        let cal = AppCalendar.local
+        return (1...12).map { m in
+            let d = cal.date(from: DateComponents(year: 2026, month: m, day: 1)) ?? Date()
+            return f.string(from: d)
+        }
+    }
     static func dayMonth(_ d: Date) -> String { dayMonthF.string(from: d) }
     static func time(_ d: Date) -> String { timeF.string(from: d) }
 }
@@ -249,8 +279,8 @@ struct GroupSnapshot: Codable {
 
     static let key = "groupSnapshot1"
 
-    static let placeholder = GroupSnapshot(plus: true, groupName: "قروب الاستراحة", myRank: 2, count: 8, mySteps: 9_400,
-                                           aheadName: "فلان", gap: 1_200, behindName: "سعود", behindGap: 800, updated: Date())
+    static let placeholder = GroupSnapshot(plus: true, groupName: L("قروب الاستراحة"), myRank: 2, count: 8, mySteps: 9_400,
+                                           aheadName: L("فلان"), gap: 1_200, behindName: L("سعود"), behindGap: 800, updated: Date())
 
     static func load() -> GroupSnapshot? {
         guard let data = SharedStore.defaults.data(forKey: key) else { return nil }

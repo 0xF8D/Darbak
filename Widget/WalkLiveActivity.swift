@@ -26,7 +26,7 @@ struct WalkLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text("\(Fmt.dec(st.distanceKm)) كم")
+                    Text(L("%1$@ كم", "\(Fmt.dec(st.distanceKm))"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.cyan)
                 }
@@ -34,7 +34,7 @@ struct WalkLiveActivity: Widget {
                     VStack(spacing: 6) {
                         ProgressView(value: p)
                             .tint(Palette.cyan)
-                        Text(st.steps >= st.goal ? "حققت هدفك 🔥" : "باقي \(Fmt.num(st.goal - st.steps)) خطوة على هدفك")
+                        Text(st.steps >= st.goal ? L("حققت هدفك 🔥") : L("باقي %1$@ خطوة على هدفك", "\(Fmt.num(st.goal - st.steps))"))
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
                             .foregroundStyle(Palette.text2)
                     }
@@ -78,14 +78,14 @@ struct WalkLockView: View {
             .frame(width: 56, height: 56)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("وضع المشي · خطوتك")
+                Text(L("وضع المشي · خطوتك"))
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(Palette.text2)
                 Text(Fmt.num(state.steps))
                     .font(.system(size: 30, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                     .contentTransition(.numericText())
-                Text(remaining > 0 ? "باقي \(Fmt.num(remaining)) على هدفك" : "حققت هدفك 🔥")
+                Text(remaining > 0 ? L("باقي %1$@ على هدفك", "\(Fmt.num(remaining))") : L("حققت هدفك 🔥"))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.cyan)
             }
@@ -96,12 +96,12 @@ struct WalkLockView: View {
                 Text(Fmt.dec(state.distanceKm))
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                Text("كم")
+                Text(L("كم"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.text2)
             }
         }
         .padding(16)
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, AppLang.direction)
     }
 }

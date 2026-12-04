@@ -39,7 +39,7 @@ struct HistorySheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("سجل الأبطال 🏆")
+                        Text(L("سجل الأبطال 🏆"))
                             .font(.system(size: 24, weight: .heavy, design: .rounded))
                             .foregroundStyle(.white)
                         Text(group.name)
@@ -55,10 +55,10 @@ struct HistorySheet: View {
                             Image(systemName: "trophy")
                                 .font(.system(size: 40, weight: .bold))
                                 .foregroundStyle(Palette.gold.opacity(0.6))
-                            Text("ما خلص أي تحدي للحين")
+                            Text(L("ما خلص أي تحدي للحين"))
                                 .font(.system(size: 16, weight: .bold, design: .rounded))
                                 .foregroundStyle(.white)
-                            Text("أول ما يخلص تحدي، الفايز يطلع هنا")
+                            Text(L("أول ما يخلص تحدي، الفايز يطلع هنا"))
                                 .font(.system(size: 13, design: .rounded))
                                 .foregroundStyle(Palette.text2)
                         }
@@ -66,7 +66,7 @@ struct HistorySheet: View {
                         .padding(.vertical, 40)
                     } else {
                         podium
-                        Text("كل التحديات")
+                        Text(L("كل التحديات"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .padding(.top, 6)
@@ -103,7 +103,7 @@ struct HistorySheet: View {
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text("\(Fmt.num(c.wins)) فوز")
+                        Text(L("%1$@ فوز", "\(Fmt.num(c.wins))"))
                             .font(.system(size: 12, weight: .heavy, design: .rounded))
                             .foregroundStyle(i == 0 ? Palette.gold : Palette.text2)
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -127,7 +127,7 @@ struct HistorySheet: View {
     private func row(_ h: HistoryItem) -> some View {
         let m = ChallengeMetric(rawValue: h.metric) ?? .steps
         let display = m == .distance ? h.target / 1000 : h.target
-        let title = h.kind == "race" ? "سباق \(m.phrase(display))" : "الأعلى \(m.title)"
+        let title = h.kind == "race" ? L("سباق %1$@", "\(m.phrase(display))") : L("الأعلى %1$@", "\(m.title)")
         return HStack(spacing: 12) {
             Image(systemName: m.icon)
                 .font(.system(size: 15, weight: .bold))
@@ -160,7 +160,7 @@ struct HistorySheet: View {
                     }
                 }
             } else {
-                Text("ما فاز أحد")
+                Text(L("ما فاز أحد"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Palette.text3)
             }
@@ -191,7 +191,7 @@ struct InviteCardView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("خطوتك")
+                    Text(L("خطوتك"))
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
                         .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom))
                     Spacer()
@@ -207,7 +207,7 @@ struct InviteCardView: View {
                     .foregroundStyle(LinearGradient(colors: [Palette.cyan, Palette.violet], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .shadow(color: Palette.cyan.opacity(0.6), radius: 16)
 
-                Text("\(inviter) يتحداك 🔥")
+                Text(L("%1$@ يتحداك 🔥", "\(inviter)"))
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.text2)
                     .padding(.top, 14)
@@ -218,7 +218,7 @@ struct InviteCardView: View {
                     .minimumScaleFactor(0.6)
                     .padding(.top, 2)
 
-                Text("كود القروب")
+                Text(L("كود القروب"))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.text3)
                     .padding(.top, 22)
@@ -238,9 +238,9 @@ struct InviteCardView: View {
                 Spacer(minLength: 0)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    step(1, "حمّل خطوتك")
-                    step(2, "افتح «القروب» واضغط ＋")
-                    step(3, "حط الكود وادخل")
+                    step(1, L("حمّل خطوتك"))
+                    step(2, L("افتح «القروب» واضغط ＋"))
+                    step(3, L("حط الكود وادخل"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
@@ -280,7 +280,7 @@ struct InviteShareView: View {
         ZStack {
             AppBackground()
             VStack(spacing: 18) {
-                Text("ادعُ أخوياك")
+                Text(L("ادعُ أخوياك"))
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.top, 24)
@@ -291,19 +291,19 @@ struct InviteShareView: View {
                         .frame(maxHeight: 440)
                         .shadow(color: Palette.cyan.opacity(0.35), radius: 20)
                     ShareLink(item: Image(uiImage: image),
-                              subject: Text("خطوتك"),
+                              subject: Text(L("خطوتك")),
                               message: Text(FriendStore.inviteText(group)),
-                              preview: SharePreview("قروب \(group.name)", image: Image(uiImage: image))) {
-                        Label("أرسل الدعوة", systemImage: "square.and.arrow.up")
+                              preview: SharePreview(L("قروب %1$@", "\(group.name)"), image: Image(uiImage: image))) {
+                        Label(L("أرسل الدعوة"), systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(NeonButtonStyle(colors: [Palette.violet, Palette.pink]))
                     .padding(.horizontal, 24)
                     Button {
                         UIPasteboard.general.string = group.code
                         Haptics.tap()
-                        friends.toast = "نسخت الكود ✓"
+                        friends.toast = L("نسخت الكود ✓")
                     } label: {
-                        Label("انسخ الكود بس", systemImage: "doc.on.doc")
+                        Label(L("انسخ الكود بس"), systemImage: "doc.on.doc")
                     }
                     .buttonStyle(SoftButtonStyle(color: Palette.cyan))
                 } else {
@@ -319,8 +319,8 @@ struct InviteShareView: View {
     @MainActor
     private func render() {
         let card = InviteCardView(groupName: group.name, code: group.code, inviter: friends.trimmedName)
-            .environment(\.layoutDirection, .rightToLeft)
-            .environment(\.locale, Locale(identifier: "ar_SA"))
+            .environment(\.layoutDirection, AppLang.direction)
+            .environment(\.locale, AppLang.locale)
         let r = ImageRenderer(content: card)
         r.scale = 3
         image = r.uiImage

@@ -52,18 +52,23 @@ struct CelebrationEvent: Identifiable, Equatable {
     var gemLevel: Int? = nil
 
     static func badge(_ tier: BadgeTier) -> CelebrationEvent {
-        CelebrationEvent(title: "كفو! جاك درع جديد", subtitle: "وصلت \(Fmt.num(tier.steps)) خطوة يا وحش 🔥",
+        CelebrationEvent(title: L("كفو! جاك درع جديد"), subtitle: L("وصلت %1$@ خطوة يا وحش 🔥", "\(Fmt.num(tier.steps))"),
                          colors: tier.colors, label: tier.label)
     }
 
     static func level(_ level: Int) -> CelebrationEvent {
         let rank = Rank.of(level: level)
-        return CelebrationEvent(title: "مبروك! المستوى الجديد", subtitle: "صرت مستوى \(Fmt.num(level)) · \(rank.title)",
+        return CelebrationEvent(title: L("مبروك! المستوى الجديد"), subtitle: L("صرت مستوى %1$@ · %2$@", "\(Fmt.num(level))", "\(rank.title)"),
                                 colors: rank.colors, label: Fmt.num(level), gemLevel: level)
     }
 
+    static func streak(_ days: Int) -> CelebrationEvent {
+        CelebrationEvent(title: L("%1$@ يوم ورا بعض! 🔥", "\(Fmt.num(days))"), subtitle: L("سلسلتك مولعة، كمّل ولا توقف"),
+                         colors: [Palette.orange, Palette.pink], label: "", symbol: "flame.fill")
+    }
+
     static func challenge(_ c: Challenge) -> CelebrationEvent {
-        CelebrationEvent(title: "خلصت تحدي!", subtitle: "\(c.title) · +\(Fmt.num(c.xp)) XP",
+        CelebrationEvent(title: L("خلصت تحدي!"), subtitle: "\(c.title) · +\(Fmt.num(c.xp)) XP",
                          colors: [Palette.green, Palette.cyan], label: "", symbol: "flag.checkered")
     }
 }
@@ -556,6 +561,9 @@ final class HealthStore: ObservableObject {
         checkMilestones()
         checkProgress()
         notifyProgress()
+        if hkAnswered || access == .unavailable {
+            StreakStore.shared.update(steps: m, goal: settings.goal, today: t)
+        }
         pushWidget()
         WalkMode.shared.update(steps: todaySteps, goal: settings.goal, distanceKm: todayDistanceKm)
     }
@@ -650,8 +658,8 @@ final class HealthStore: ObservableObject {
         if s >= goal && d.integer(forKey: goalNotifiedKey) != dayID {
             d.set(dayID, forKey: goalNotifiedKey)
             if !active {
-                FriendStore.notify("🎉 وصلت هدفك!",
-                                   "مشيت \(Fmt.num(s)) خطوة اليوم. كفو عليك 💪",
+                FriendStore.notify(L("🎉 وصلت هدفك!"),
+                                   L("مشيت %1$@ خطوة اليوم. كفو عليك 💪", "\(Fmt.num(s))"),
                                    id: "goal-\(dayID)")
             }
         }
@@ -669,16 +677,20 @@ final class HealthStore: ObservableObject {
             if !active {
                 let rank = Rank.of(level: level)
                 if rank.title != Rank.of(level: last).title {
-                    FriendStore.notify("💎 صرت \(rank.title)!",
-                                       "وصلت مستوى \(Fmt.num(level)) وفتحت رتبة جديدة. شوفها في إنجازاتي ✨",
+                    FriendStore.notify(L("💎 صرت %1$@!", "\(rank.title)"),
+                                       L("وصلت مستوى %1$@ وفتحت رتبة جديدة. شوفها في إنجازاتي ✨", "\(Fmt.num(level))"),
                                        id: "level-\(level)")
                 } else {
-                    FriendStore.notify("⭐ مستوى جديد: \(Fmt.num(level))",
-                                       "كمّل كذا، باقي لك شوي على اللي بعده 🔥",
+                    FriendStore.notify(L("⭐ مستوى جديد: %1$@", "\(Fmt.num(level))"),
+                                       L("كمّل كذا، باقي لك شوي على اللي بعده 🔥"),
                                        id: "level-\(level)")
                 }
             }
         }
+    }
+
+    func celebrateStreak(_ days: Int) {
+        celebrate(.streak(days))
     }
 
     private func celebrate(_ e: CelebrationEvent) {

@@ -102,15 +102,15 @@ struct UpdateBanner: View {
                     .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(Palette.cyan)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("فيه تحديث جديد v\(v)")
+                    Text(L("فيه تحديث جديد v%1$@", "\(v)"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text(Distribution.isAppStore ? "حدّثه من الآب ستور، وبياناتك ما تروح" : "ثبته فوق القديم، وبياناتك ما تروح")
+                    Text(Distribution.isAppStore ? L("حدّثه من الآب ستور، وبياناتك ما تروح") : L("ثبته فوق القديم، وبياناتك ما تروح"))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
                 Spacer(minLength: 4)
-                Button("حمله") {
+                Button(L("حمله")) {
                     openURL(AppLinks.updatePage)
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.cyan))
@@ -246,13 +246,13 @@ struct ForceUpdateGate: View {
             }
             .frame(height: 130)
 
-            Text("يرجى التحديث")
+            Text(L("يرجى التحديث"))
                 .font(.system(size: 28, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
                 .padding(.top, 6)
 
             Text(config.updateMessage.flatMap { $0.isEmpty ? nil : $0 }
-                 ?? "نزلت نسخة جديدة من خطوتك، حدّث عشان تكمل.")
+                 ?? L("نزلت نسخة جديدة من خطوتك، حدّث عشان تكمل."))
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .multilineTextAlignment(.center)
@@ -260,11 +260,11 @@ struct ForceUpdateGate: View {
                 .padding(.top, 8)
 
             HStack(spacing: 10) {
-                versionPill("نسختك", UpdateChecker.shared.current, Palette.text3)
-                Image(systemName: "arrow.left")
+                versionPill(L("نسختك"), UpdateChecker.shared.current, Palette.text3)
+                Image(systemName: "arrow.forward")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Palette.text3)
-                versionPill("المطلوب", config.minVersion ?? "", Palette.cyan)
+                versionPill(L("المطلوب"), config.minVersion ?? "", Palette.cyan)
             }
             .padding(.top, 18)
 
@@ -273,7 +273,7 @@ struct ForceUpdateGate: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.down.circle.fill")
-                    Text("حمّل التحديث")
+                    Text(L("حمّل التحديث"))
                 }
                 .font(.system(size: 17, weight: .heavy, design: .rounded))
                 .foregroundStyle(Palette.bgTop)
@@ -288,7 +288,7 @@ struct ForceUpdateGate: View {
             .buttonStyle(.plain)
             .padding(.top, 22)
 
-            Label(Distribution.isAppStore ? "حدّثه من الآب ستور، وبياناتك ما تروح" : "ثبّته فوق القديم، وبياناتك ما تروح", systemImage: "checkmark.shield.fill")
+            Label(Distribution.isAppStore ? L("حدّثه من الآب ستور، وبياناتك ما تروح") : L("ثبّته فوق القديم، وبياناتك ما تروح"), systemImage: "checkmark.shield.fill")
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(Palette.text3)
                 .padding(.top, 14)

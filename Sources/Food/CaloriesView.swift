@@ -17,6 +17,8 @@ struct CaloriesView: View {
     @State var editingIngredient: Ingredient?
     @State var editingRecipe: Recipe?
     @State var showQuickAdd = false
+    @ObservedObject private var plus = PlusStore.shared
+    @State private var showPlus = false
 
     var body: some View {
         NavigationStack {
@@ -24,15 +26,18 @@ struct CaloriesView: View {
                 AppBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        ScreenTitle(title: "السعرات")
+                        ScreenTitle(title: L("السعرات"))
 
                         Picker("", selection: $section) {
                             ForEach(FoodSection.allCases) { s in
-                                Text(s.rawValue).tag(s)
+                                Text(L(s.rawValue)).tag(s)
                             }
                         }
                         .pickerStyle(.segmented)
 
+                        if !plus.active && section != .water {
+                            CaloriesLocked(openPlus: { showPlus = true }, openWater: { section = .water })
+                        } else {
                         switch section {
                         case .today:
                             TodayFoodSection(section: $section, showQuickAdd: $showQuickAdd)
@@ -45,6 +50,7 @@ struct CaloriesView: View {
                         case .calculator:
                             CalculatorSection()
                         }
+                        }
                     }
                     .padding(.horizontal, 18)
                     .screenWidth()
@@ -56,10 +62,11 @@ struct CaloriesView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("تم") { hideKeyboard() }
+                    Button(L("تم")) { hideKeyboard() }
                 }
             }
         }
+        .sheet(isPresented: $showPlus) { PlusView().appEnvironment() }
         .sheet(item: $editingIngredient) { ing in
             IngredientEditor(ingredient: ing)
                 .appEnvironment()
@@ -90,19 +97,19 @@ struct TodayFoodSection: View {
                 targetCard(profile: profile, eaten: eaten)
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("احسب سعراتك أول")
+                    Text(L("احسب سعراتك أول"))
                         .font(.system(size: 17, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("حط وزنك وطولك ونشاطك، ونطلع لك هدفك اليومي (تنشيف أو ثبات أو تضخيم).")
+                    Text(L("حط وزنك وطولك ونشاطك، ونطلع لك هدفك اليومي (تنشيف أو ثبات أو تضخيم)."))
                         .font(.system(size: 13, design: .rounded))
                         .foregroundStyle(Palette.text2)
-                    Button("افتح الحاسبة") { section = .calculator }
+                    Button(L("افتح الحاسبة")) { section = .calculator }
                         .buttonStyle(NeonButtonStyle())
                 }
                 .padding(16)
                 .glassCard()
                 if eaten > 0 {
-                    Text("أكلت اليوم: \(Fmt.num(eaten)) سعرة")
+                    Text(L("أكلت اليوم: %1$@ سعرة", "\(Fmt.num(eaten))"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.orange)
                 }
@@ -111,13 +118,13 @@ struct TodayFoodSection: View {
             Button {
                 showQuickAdd = true
             } label: {
-                Label("سجل سعرات", systemImage: "plus")
+                Label(L("سجل سعرات"), systemImage: "plus")
             }
             .buttonStyle(NeonButtonStyle(colors: [Palette.orange, Palette.pink]))
 
             if !food.recipes.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("أكلت من طبخاتي")
+                    Text(L("أكلت من طبخاتي"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -132,7 +139,7 @@ struct TodayFoodSection: View {
                                             .font(.system(size: 14, weight: .bold, design: .rounded))
                                             .foregroundStyle(.white)
                                             .lineLimit(1)
-                                        Text("+ \(Fmt.num(food.perMeal(r))) سعرة")
+                                        Text(L("+ %1$@ سعرة", "\(Fmt.num(food.perMeal(r)))"))
                                             .font(.system(size: 12, design: .rounded))
                                             .foregroundStyle(Palette.orange)
                                     }
@@ -148,19 +155,19 @@ struct TodayFoodSection: View {
             }
 
             VStack(alignment: .leading, spacing: 0) {
-                Text("سجل اليوم")
+                Text(L("سجل اليوم"))
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.bottom, 10)
                 if food.todayLog.isEmpty {
-                    Text("ما سجلت شي اليوم.")
+                    Text(L("ما سجلت شي اليوم."))
                         .font(.system(size: 13, design: .rounded))
                         .foregroundStyle(Palette.text3)
                 } else {
                     ForEach(food.todayLog) { e in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(e.name.isEmpty ? "سعرات" : e.name)
+                                Text(e.name.isEmpty ? L("سعرات") : e.name)
                                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                                     .foregroundStyle(.white)
                                 Text(Fmt.time(e.date))
@@ -168,7 +175,7 @@ struct TodayFoodSection: View {
                                     .foregroundStyle(Palette.text3)
                             }
                             Spacer()
-                            Text("\(Fmt.num(e.kcal)) سعرة")
+                            Text(L("%1$@ سعرة", "\(Fmt.num(e.kcal))"))
                                 .font(.system(size: 14, weight: .bold, design: .rounded))
                                 .foregroundStyle(Palette.orange)
                             Button {
@@ -198,16 +205,16 @@ struct TodayFoodSection: View {
         return VStack(spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("هدفك اليومي · \(profile.plan.shortTitle)")
+                    Text(L("هدفك اليومي · %1$@", "\(profile.plan.shortTitle)"))
                         .font(.system(size: 13, design: .rounded))
                         .foregroundStyle(Palette.text2)
-                    Text("\(Fmt.num(target)) سعرة")
+                    Text(L("%1$@ سعرة", "\(Fmt.num(target))"))
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text(over ? "زيادة" : "باقي لك")
+                    Text(over ? L("زيادة") : L("باقي لك"))
                         .font(.system(size: 13, design: .rounded))
                         .foregroundStyle(Palette.text2)
                     Text(Fmt.num(abs(remaining)))
@@ -228,7 +235,7 @@ struct TodayFoodSection: View {
             }
             .frame(height: 12)
             HStack {
-                Text("أكلت \(Fmt.num(eaten))")
+                Text(L("أكلت %1$@", "\(Fmt.num(eaten))"))
                 Spacer()
                 Text("\(Fmt.num(p * 100))٪")
             }
@@ -252,25 +259,25 @@ struct RecipesSection: View {
             Button {
                 editingRecipe = Recipe(name: "", kind: .single, days: 1, meals: 1, items: [])
             } label: {
-                Label("طبخة جديدة", systemImage: "plus")
+                Label(L("طبخة جديدة"), systemImage: "plus")
             }
             .buttonStyle(NeonButtonStyle())
 
             if food.recipes.isEmpty {
-                emptyHint("سو طبخة وحط مكوناتها بالكمية، ونحسب لك السعرات. لو طبخت كمية لأكثر من يوم اختر «مجموعة» ونقسمها لك على الأيام والوجبات.")
+                emptyHint(L("سو طبخة وحط مكوناتها بالكمية، ونحسب لك السعرات. لو طبخت كمية لأكثر من يوم اختر «مجموعة» ونقسمها لك على الأيام والوجبات."))
             }
 
             ForEach(food.recipes) { r in
                 recipeCard(r)
             }
         }
-        .confirmationDialog("تحذف الطبخة؟", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+        .confirmationDialog(L("تحذف الطبخة؟"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
                             titleVisibility: .visible) {
-            Button("حذف", role: .destructive) {
+            Button(L("حذف"), role: .destructive) {
                 if let r = toDelete { food.delete(r) }
                 toDelete = nil
             }
-            Button("إلغاء", role: .cancel) { toDelete = nil }
+            Button(L("إلغاء"), role: .cancel) { toDelete = nil }
         }
     }
 
@@ -282,7 +289,7 @@ struct RecipesSection: View {
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
-                Text(r.kind == .single ? "وجبة" : "مجموعة")
+                Text(r.kind == .single ? L("وجبة") : L("مجموعة"))
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .foregroundStyle(r.kind == .single ? Palette.cyan : Palette.violet)
                     .padding(.horizontal, 10)
@@ -291,10 +298,10 @@ struct RecipesSection: View {
             }
 
             HStack(spacing: 10) {
-                miniStat("المجموع", Fmt.num(total), Palette.orange)
+                miniStat(L("المجموع"), Fmt.num(total), Palette.orange)
                 if r.kind == .batch {
-                    miniStat("الوجبة (\(Fmt.num(r.meals)))", Fmt.num(food.perMeal(r)), Palette.green)
-                    miniStat("اليوم (\(Fmt.num(r.days)))", Fmt.num(food.perDay(r)), Palette.cyan)
+                    miniStat(L("الوجبة (%1$@)", "\(Fmt.num(r.meals))"), Fmt.num(food.perMeal(r)), Palette.green)
+                    miniStat(L("اليوم (%1$@)", "\(Fmt.num(r.days))"), Fmt.num(food.perDay(r)), Palette.cyan)
                 }
             }
 
@@ -304,12 +311,12 @@ struct RecipesSection: View {
                 .lineLimit(3)
 
             HStack(spacing: 8) {
-                Button("أكلت وجبة") {
+                Button(L("أكلت وجبة")) {
                     Haptics.tap()
                     food.logMeal(r)
                 }
                 .buttonStyle(SoftButtonStyle(color: Palette.green))
-                Button("تعديل") { editingRecipe = r }
+                Button(L("تعديل")) { editingRecipe = r }
                     .buttonStyle(SoftButtonStyle(color: Palette.cyan))
                 Spacer()
                 Button {
@@ -355,12 +362,12 @@ struct IngredientsSection: View {
             Button {
                 editingIngredient = Ingredient(name: "", unit: .ml, refAmount: 100, refKcal: 0)
             } label: {
-                Label("مكون جديد", systemImage: "plus")
+                Label(L("مكون جديد"), systemImage: "plus")
             }
             .buttonStyle(NeonButtonStyle())
 
             if food.ingredients.isEmpty {
-                emptyHint("سجل المنتجات اللي تطبخ فيها مرة وحدة. مثال: كريمة طبخ — ١٠٠ مل = ٢٠٠ سعرة. بعدين لما تحطها في طبخة بـ ١٠ مل يحسبها لك ٢٠ سعرة.")
+                emptyHint(L("سجل المنتجات اللي تطبخ فيها مرة وحدة. مثال: كريمة طبخ — ١٠٠ مل = ٢٠٠ سعرة. بعدين لما تحطها في طبخة بـ ١٠ مل يحسبها لك ٢٠ سعرة."))
             }
 
             ForEach(food.ingredients) { ing in
@@ -369,7 +376,7 @@ struct IngredientsSection: View {
                         Text(ing.name)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                        Text("\(Num.string(ing.refAmount)) \(ing.unit.title) = \(Fmt.num(ing.refKcal)) سعرة")
+                        Text(L("%1$@ %2$@ = %3$@ سعرة", "\(Num.string(ing.refAmount))", "\(ing.unit.title)", "\(Fmt.num(ing.refKcal))"))
                             .font(.system(size: 13, design: .rounded))
                             .foregroundStyle(Palette.orange)
                     }
@@ -391,15 +398,15 @@ struct IngredientsSection: View {
                 .glassCard(radius: 18)
             }
         }
-        .confirmationDialog("تحذف المكون؟", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+        .confirmationDialog(L("تحذف المكون؟"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
                             titleVisibility: .visible) {
-            Button("حذف", role: .destructive) {
+            Button(L("حذف"), role: .destructive) {
                 if let i = toDelete { food.delete(i) }
                 toDelete = nil
             }
-            Button("إلغاء", role: .cancel) { toDelete = nil }
+            Button(L("إلغاء"), role: .cancel) { toDelete = nil }
         } message: {
-            Text("الطبخات اللي فيها هذا المكون بتحتفظ بسعراته القديمة.")
+            Text(L("الطبخات اللي فيها هذا المكون بتحتفظ بسعراته القديمة."))
         }
     }
 }
@@ -427,14 +434,14 @@ struct CalculatorSection: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    InputField(title: "الوزن", text: $weight, placeholder: "75", keyboard: .decimalPad, suffix: "كجم")
-                    InputField(title: "الطول", text: $height, placeholder: "172", keyboard: .numberPad, suffix: "سم")
+                    InputField(title: L("الوزن"), text: $weight, placeholder: "75", keyboard: .decimalPad, suffix: L("كجم"))
+                    InputField(title: L("الطول"), text: $height, placeholder: "172", keyboard: .numberPad, suffix: L("سم"))
                 }
                 HStack(alignment: .bottom, spacing: 12) {
-                    InputField(title: "العمر", text: $age, placeholder: "25", keyboard: .numberPad, suffix: "سنة")
+                    InputField(title: L("العمر"), text: $age, placeholder: "25", keyboard: .numberPad, suffix: L("سنة"))
                     Picker("", selection: $male) {
-                        Text("ذكر").tag(true)
-                        Text("أنثى").tag(false)
+                        Text(L("ذكر")).tag(true)
+                        Text(L("أنثى")).tag(false)
                     }
                     .pickerStyle(.segmented)
                     .frame(maxWidth: .infinity)
@@ -442,7 +449,7 @@ struct CalculatorSection: View {
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("نشاطك")
+                    Text(L("نشاطك"))
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .foregroundStyle(Palette.text2)
                     Picker("", selection: $activity) {
@@ -456,13 +463,13 @@ struct CalculatorSection: View {
                     .padding(.vertical, 4)
                     .padding(.horizontal, 4)
                     .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    Text("لا تحسب المشي اليومي رياضة. لو دوامك مكتبي وتتمرن ٣ أيام، اختر «خفيف».")
+                    Text(L("لا تحسب المشي اليومي رياضة. لو دوامك مكتبي وتتمرن ٣ أيام، اختر «خفيف»."))
                         .font(.system(size: 11, design: .rounded))
                         .foregroundStyle(Palette.text3)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("هدفك")
+                    Text(L("هدفك"))
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .foregroundStyle(Palette.text2)
                     Picker("", selection: $plan) {
@@ -478,14 +485,14 @@ struct CalculatorSection: View {
 
             if let p = current {
                 VStack(spacing: 12) {
-                    resultRow("سعرات الثبات", p.tdee, Palette.cyan)
+                    resultRow(L("سعرات الثبات"), p.tdee, Palette.cyan)
                     Divider().overlay(Color.white.opacity(0.1))
                     HStack {
-                        Text("هدفك اليومي (\(p.plan.shortTitle))")
+                        Text(L("هدفك اليومي (%1$@)", "\(p.plan.shortTitle)"))
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                         Spacer()
-                        Text("\(Fmt.num(p.target)) سعرة")
+                        Text(L("%1$@ سعرة", "\(Fmt.num(p.target))"))
                             .font(.system(size: 26, weight: .heavy, design: .rounded))
                             .foregroundStyle(Palette.green)
                             .shadow(color: Palette.green.opacity(0.6), radius: 8)
@@ -494,7 +501,7 @@ struct CalculatorSection: View {
                 .padding(16)
                 .glassCard(tint: Palette.green)
 
-                Button(saved ? "انحفظ ✓" : "احفظه كهدفي") {
+                Button(saved ? L("انحفظ ✓") : L("احفظه كهدفي")) {
                     food.profile = p
                     saved = true
                     Haptics.tap()
@@ -502,7 +509,7 @@ struct CalculatorSection: View {
                 }
                 .buttonStyle(NeonButtonStyle(colors: [Palette.green, Palette.cyan]))
             } else {
-                emptyHint("اكتب وزنك وطولك وعمرك عشان نحسب لك.")
+                emptyHint(L("اكتب وزنك وطولك وعمرك عشان نحسب لك."))
             }
         }
         .onAppear {
@@ -526,7 +533,7 @@ struct CalculatorSection: View {
                 .font(.system(size: 14, design: .rounded))
                 .foregroundStyle(Palette.text2)
             Spacer()
-            Text("\(Fmt.num(value)) سعرة")
+            Text(L("%1$@ سعرة", "\(Fmt.num(value))"))
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundStyle(color)
         }
@@ -541,4 +548,61 @@ func emptyHint(_ text: String) -> some View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard(radius: 18)
+}
+
+
+/// السعرات لمشتركين بلس: المجاني يشوف وش فيها، والمويه تبقى مجانية
+struct CaloriesLocked: View {
+    let openPlus: () -> Void
+    let openWater: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Palette.gold.opacity(0.35), .clear], center: .center, startRadius: 4, endRadius: 80))
+                    .frame(width: 150, height: 150)
+                Image(systemName: "fork.knife.circle.fill")
+                    .font(.system(size: 64, weight: .bold))
+                    .foregroundStyle(LinearGradient(colors: [Palette.goldLight, Palette.gold], startPoint: .top, endPoint: .bottom))
+            }
+            .padding(.top, 10)
+            Text(L("حاسبة السعرات مع بلس 👑"))
+                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+            VStack(alignment: .leading, spacing: 12) {
+                row("list.bullet.clipboard.fill", L("سجل أكلك اليومي وشوف كم أكلت وكم حرقت"))
+                row("frying.pan.fill", L("طبخاتك ومكوناتها، وتنحسب سعراتها لحالها"))
+                row("function", L("حاسبة احتياجك اليومي حسب وزنك وطولك ونشاطك"))
+            }
+            .padding(16)
+            .glassCard(tint: Palette.gold)
+
+            Button(action: openPlus) {
+                Label(L("اشترك في بلس"), systemImage: "crown.fill")
+            }
+            .buttonStyle(NeonButtonStyle(colors: [Palette.goldLight, Palette.goldDeep]))
+
+            Button(action: openWater) {
+                Label(L("سجل المويه مجاني 💧"), systemImage: "drop.fill")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.cyan)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func row(_ icon: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Palette.gold)
+                .frame(width: 22)
+            Text(text)
+                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
 }

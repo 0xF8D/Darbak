@@ -31,12 +31,12 @@ struct Rank: Identifiable {
     func contains(_ level: Int) -> Bool { level >= from && level <= to }
 
     static let all: [Rank] = [
-        Rank(title: "برونزي", colors: [Color(hex: 0xC9774C), Color(hex: 0x6E2E16)], from: 1, to: 9, gem: .bronze),
-        Rank(title: "فضي", colors: [Color(hex: 0xE6ECF5), Color(hex: 0x8B97AD)], from: 10, to: 24, gem: .silver),
-        Rank(title: "ذهبي", colors: [Color(hex: 0xFFE14D), Color(hex: 0xE0A800)], from: 25, to: 44, gem: .gold),
-        Rank(title: "ياقوتي", colors: [Color(hex: 0xFF5C77), Color(hex: 0x9C0C24)], from: 45, to: 64, gem: .ruby),
-        Rank(title: "ملكي", colors: [Color(hex: 0xC48CFF), Color(hex: 0x5F1FB8)], from: 65, to: 84, gem: .royal),
-        Rank(title: "ماسي", colors: [Color(hex: 0xE9FCFF), Color(hex: 0x4FB6E8)], from: 85, to: LevelInfo.maxLevel, gem: .diamond)
+        Rank(title: L("برونزي"), colors: [Color(hex: 0xC9774C), Color(hex: 0x6E2E16)], from: 1, to: 9, gem: .bronze),
+        Rank(title: L("فضي"), colors: [Color(hex: 0xE6ECF5), Color(hex: 0x8B97AD)], from: 10, to: 24, gem: .silver),
+        Rank(title: L("ذهبي"), colors: [Color(hex: 0xFFE14D), Color(hex: 0xE0A800)], from: 25, to: 44, gem: .gold),
+        Rank(title: L("ياقوتي"), colors: [Color(hex: 0xFF5C77), Color(hex: 0x9C0C24)], from: 45, to: 64, gem: .ruby),
+        Rank(title: L("ملكي"), colors: [Color(hex: 0xC48CFF), Color(hex: 0x5F1FB8)], from: 65, to: 84, gem: .royal),
+        Rank(title: L("ماسي"), colors: [Color(hex: 0xE9FCFF), Color(hex: 0x4FB6E8)], from: 85, to: LevelInfo.maxLevel, gem: .diamond)
     ]
 
     static func of(level: Int) -> Rank {
@@ -100,7 +100,7 @@ struct Challenge: Identifiable, Equatable {
 
     var progressText: String {
         if countsDays {
-            return "\(Fmt.num(min(value, target))) / \(Fmt.num(target)) يوم"
+            return L("%1$@ / %2$@ يوم", "\(Fmt.num(min(value, target)))", "\(Fmt.num(target))")
         }
         return "\(Fmt.num(min(value, target))) / \(Fmt.num(target))"
     }
@@ -133,7 +133,7 @@ enum Progression {
     /// ٨٠٠٠ → "٨ آلاف"، ١٥٠٠٠ → "١٥ ألف"
     static func k(_ n: Int) -> String {
         let t = n / 1000
-        return "\(Fmt.num(t)) \(t >= 3 && t <= 10 ? "آلاف" : "ألف")"
+        return "\(Fmt.num(t)) \(t >= 3 && t <= 10 ? L("آلاف") : L("ألف"))"
     }
 
     private static func roundUp(_ x: Int, _ step: Int) -> Int {
@@ -185,16 +185,16 @@ enum Progression {
 
         return [
             Challenge(id: "\(key)-total", period: .week, icon: "figure.walk",
-                      title: "امش \(Fmt.num(total)) خطوة هذا الأسبوع",
-                      detail: "مجموع خطواتك من الأحد إلى السبت",
+                      title: L("امش %1$@ خطوة هذا الأسبوع", "\(Fmt.num(total))"),
+                      detail: L("مجموع خطواتك من الأحد إلى السبت"),
                       value: v.reduce(0, +), target: total, xp: xp, countsDays: false),
             Challenge(id: "\(key)-days", period: .week, icon: "calendar",
-                      title: "امش \(Fmt.num(thr)) خطوة في \(Fmt.num(nDays)) أيام",
-                      detail: "أي \(Fmt.num(nDays)) أيام من الأسبوع",
+                      title: L("امش %1$@ خطوة في %2$@ أيام", "\(Fmt.num(thr))", "\(Fmt.num(nDays))"),
+                      detail: L("أي %1$@ أيام من الأسبوع", "\(Fmt.num(nDays))"),
                       value: v.filter { $0 >= thr }.count, target: nDays, xp: xp, countsDays: true),
             Challenge(id: "\(key)-big", period: .week, icon: "bolt.fill",
-                      title: "يوم الأسبوع: امش \(Fmt.num(big)) خطوة",
-                      detail: "في يوم واحد من الأسبوع",
+                      title: L("يوم الأسبوع: امش %1$@ خطوة", "\(Fmt.num(big))"),
+                      detail: L("في يوم واحد من الأسبوع"),
                       value: v.max() ?? 0, target: big, xp: xp, countsDays: false)
         ]
     }
@@ -215,16 +215,16 @@ enum Progression {
 
         return [
             Challenge(id: "\(key)-total", period: .month, icon: "map.fill",
-                      title: "امش \(k(total)) خطوة هذا الشهر",
-                      detail: "مجموع خطواتك من أول الشهر إلى آخره",
+                      title: L("امش %1$@ خطوة هذا الشهر", "\(k(total))"),
+                      detail: L("مجموع خطواتك من أول الشهر إلى آخره"),
                       value: v.reduce(0, +), target: total, xp: xp, countsDays: false),
             Challenge(id: "\(key)-active", period: .month, icon: "checkmark.circle.fill",
-                      title: "امش \(Fmt.num(thr)) خطوة في \(Fmt.num(active)) يوم",
-                      detail: "أي \(Fmt.num(active)) يوم من الشهر",
+                      title: L("امش %1$@ خطوة في %2$@ يوم", "\(Fmt.num(thr))", "\(Fmt.num(active))"),
+                      detail: L("أي %1$@ يوم من الشهر", "\(Fmt.num(active))"),
                       value: v.filter { $0 >= thr }.count, target: active, xp: xp, countsDays: true),
             Challenge(id: "\(key)-big", period: .month, icon: "crown.fill",
-                      title: "يوم الشهر: امش \(Fmt.num(big)) خطوة",
-                      detail: "في يوم واحد من الشهر",
+                      title: L("يوم الشهر: امش %1$@ خطوة", "\(Fmt.num(big))"),
+                      detail: L("في يوم واحد من الشهر"),
                       value: v.max() ?? 0, target: big, xp: xp, countsDays: false)
         ]
     }

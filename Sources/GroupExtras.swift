@@ -62,13 +62,13 @@ extension FriendStore {
         for g in list where g.members.count > 1 {
             // ترتيب اليوم
             let today = todayTotals(g)
-            check(g, scope: "d", totals: today, title: "تعداك \u{2068}%@\u{2069} اليوم 🏃",
+            check(g, scope: "d", totals: today, title: L("تعداك \u{2068}%@\u{2069} اليوم 🏃"),
                   memory: &memory, notified: &notified, now: now)
             // التحدي الشغال
             if let c = g.challenge, !c.ended {
                 var totals: [String: Int] = [:]
                 for s in c.standings { totals[s.id.lowercased()] = s.total }
-                check(g, scope: "c\(c.id)", totals: totals, title: "تعداك \u{2068}%@\u{2069} في التحدي ⚡",
+                check(g, scope: "c\(c.id)", totals: totals, title: L("تعداك \u{2068}%@\u{2069} في التحدي ⚡"),
                       memory: &memory, notified: &notified, now: now)
             }
         }
@@ -112,8 +112,8 @@ extension FriendStore {
         // تنبيه وحد كل ٢٠ دقيقة لكل قروب
         if let last = notified[key], now - last < 20 * 60 { return }
         notified[key] = now
-        let name = passed.count > 1 ? "\(who.name) و\(Fmt.num(passed.count - 1)) غيره" : who.name
-        Self.notify(String(format: title, name), "في «\(g.name)». قم امشِ ورجّع مركزك 💪", id: "overtake-\(key)-\(Int(now))")
+        let name = passed.count > 1 ? L("%1$@ و%2$@ غيره", "\(who.name)", "\(Fmt.num(passed.count - 1))") : who.name
+        Self.notify(String(format: title, name), L("في «%1$@». قم امشِ ورجّع مركزك 💪", "\(g.name)"), id: "overtake-\(key)-\(Int(now))")
     }
 
     // MARK: الويدجت
@@ -158,8 +158,8 @@ extension FriendStore {
         let seen = Set(saved)
         for g in list where canManage(g) {
             for r in g.pendingRequests where !seen.contains("\(g.code):\(r.id.lowercased())") {
-                Self.notify("🙋 \(r.name) يبي يدخل «\(g.name)»",
-                            "افتح القروب واقبله أو ارفضه",
+                Self.notify(L("🙋 %1$@ يبي يدخل «%2$@»", "\(r.name)", "\(g.name)"),
+                            L("افتح القروب واقبله أو ارفضه"),
                             id: "request-\(g.code)-\(r.id)")
             }
         }
@@ -171,13 +171,13 @@ extension FriendStore {
 
     func nudge(_ m: GroupMember, in g: CloudGroup) async {
         guard PlusStore.shared.active else {
-            await show("«خله يمشي» لمشتركين خطوتك بلس 👑")
+            await show(L("«خله يمشي» لمشتركين خطوتك بلس 👑"))
             return
         }
         let ok = await run {
             let params = self.auth().merging(["p_code": g.code, "p_member": m.id]) { _, n in n }
             _ = try await self.callV2("darbak_nudge", params)
-            return "وصلت «قم امشِ» لـ\(m.name) 👊"
+            return L("وصلت «قم امشِ» لـ%1$@ 👊", "\(m.name)")
         }
         if ok { NudgeClock.mark(m.id) }
     }
@@ -189,10 +189,10 @@ extension FriendStore {
             let data = try await Cloud.call("darbak_my_nudges", auth())
             let list = (try? JSONDecoder().decode([Nudge].self, from: data)) ?? []
             for n in list {
-                Self.notify("👊 \(n.from) يقول: قم امشِ!", "من «\(n.group)». يلا حرّك رجولك 🚶", id: "nudge-\(n.id)")
+                Self.notify(L("👊 %1$@ يقول: قم امشِ!", "\(n.from)"), L("من «%1$@». يلا حرّك رجولك 🚶", "\(n.group)"), id: "nudge-\(n.id)")
             }
             if let last = list.last {
-                await MainActor.run { self.toast = "👊 \(last.from) يقول: قم امشِ!" }
+                await MainActor.run { self.toast = L("👊 %1$@ يقول: قم امشِ!", "\(last.from)") }
             }
         } catch let e as Cloud.Failure where e.code.contains("Could not find the function") {
             Self.nudgesSupported = false
