@@ -77,7 +77,7 @@ enum BackgroundRefresh {
 }
 
 enum AppTab: Hashable {
-    case home, progress, board, friends, stats
+    case home, progress, friends, calories, stats
 }
 
 struct RootView: View {
@@ -99,12 +99,12 @@ struct RootView: View {
             BadgesView()
                 .tabItem { Label(L("إنجازاتي"), systemImage: "star.circle.fill") }
                 .tag(AppTab.progress)
-            LeaderboardTab()
-                .tabItem { Label(L("الصدارة"), systemImage: "trophy.fill") }
-                .tag(AppTab.board)
             FriendsView()
                 .tabItem { Label(L("القروب"), systemImage: "person.3.fill") }
                 .tag(AppTab.friends)
+            CaloriesView()
+                .tabItem { Label(L("السعرات"), systemImage: "fork.knife") }
+                .tag(AppTab.calories)
             StatsView()
                 .tabItem { Label(L("أرقامي"), systemImage: "chart.bar.fill") }
                 .tag(AppTab.stats)

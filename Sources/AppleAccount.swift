@@ -19,6 +19,8 @@ final class AppleAccount: ObservableObject {
     private let d = UserDefaults.standard
     private var currentNonce = ""
     private var accessToken: String?
+    /// سبب آخر خطأ (يطلع للمستخدم عشان نعرف وين المشكلة)
+    private var lastError = ""
 
     init() {
         linked = d.bool(forKey: "appleLinked")
@@ -38,7 +40,8 @@ final class AppleAccount: ObservableObject {
         switch result {
         case .failure(let error):
             if (error as? ASAuthorizationError)?.code == .canceled { return }
-            message = L("ما قدرنا نسجل دخول بأبل، جرب مرة ثانية")
+            let code = (error as NSError).code
+            message = L("ما قدرنا نسجل دخول بأبل، جرب مرة ثانية") + " (Apple \(code))"
         case .success(let auth):
             guard let cred = auth.credential as? ASAuthorizationAppleIDCredential,
                   let tokenData = cred.identityToken,
@@ -57,7 +60,8 @@ final class AppleAccount: ObservableObject {
         await MainActor.run { busy = true; message = nil }
         defer { Task { @MainActor in self.busy = false } }
         guard let session = await exchange(idToken: idToken) else {
-            await MainActor.run { message = L("ما قدرنا نسجل دخول بأبل، جرب مرة ثانية") }
+            let why = lastError
+            await MainActor.run { message = L("ما قدرنا نسجل دخول بأبل، جرب مرة ثانية") + " (\(why))" }
             return
         }
         accessToken = session
@@ -79,7 +83,8 @@ final class AppleAccount: ObservableObject {
                 }
             }
         } catch {
-            await MainActor.run { self.message = L("ما قدرنا نربط حسابك، تأكد من النت وجرب مرة ثانية") }
+            let why = (error as? Cloud.Failure)?.code ?? error.localizedDescription
+            await MainActor.run { self.message = L("ما قدرنا نربط حسابك، تأكد من النت وجرب مرة ثانية") + " (\(why))" }
         }
     }
 
@@ -126,11 +131,18 @@ final class AppleAccount: ObservableObject {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(CloudSecrets.anonKey, forHTTPHeaderField: "apikey")
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["provider": "apple", "id_token": idToken, "nonce": currentNonce])
-        guard let result = try? await URLSession.shared.data(for: req) else { return nil }
+        guard let result = try? await URLSession.shared.data(for: req) else {
+            lastError = "offline"
+            return nil
+        }
         let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status),
-              let obj = (try? JSONSerialization.jsonObject(with: result.0)) as? [String: Any] else { return nil }
-        return obj["access_token"] as? String
+        let obj = (try? JSONSerialization.jsonObject(with: result.0)) as? [String: Any]
+        guard (200..<300).contains(status), let token = obj?["access_token"] as? String else {
+            let msg = (obj?["msg"] as? String) ?? (obj?["error_description"] as? String) ?? (obj?["message"] as? String) ?? ""
+            lastError = "\(status) \(msg)".trimmingCharacters(in: .whitespaces)
+            return nil
+        }
+        return token
     }
 
     /// استدعاء دالة بجلسة أبل
