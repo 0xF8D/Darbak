@@ -85,8 +85,8 @@ final class CommunityStore: ObservableObject {
     /// الثيم اللي اختاره هدية الدعوة
     @Published private(set) var bonusTheme: String?
     @Published var cache: [BoardPeriod: Leaderboard] = [:]
-    /// انضغط مستطيل الصدارة في الرئيسية: صفحة القروب تفتح على الصدارة
-    @Published var wantBoard = false
+    /// يزيد لما تسحب لتحت في صفحة الصدارة (عشان تتحدث)
+    @Published var reloadTick = 0
     /// كود دعوة وصل من رابط وينتظر لين يصير عندك حساب
     private var pendingInvite: String?
 
@@ -299,6 +299,85 @@ struct ReportBlockBar: View {
     }
 }
 
+// MARK: - صفحة الصدارة (تبويب لحالها)
+
+struct LeaderboardTab: View {
+    @EnvironmentObject var friends: FriendStore
+    @ObservedObject private var community = CommunityStore.shared
+
+    var body: some View {
+        ZStack {
+            AppBackground()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    ScreenTitle(title: L("الصدارة"), subtitle: L("أكثر الناس مشياً في خطوتك"))
+
+                    if !Cloud.isConfigured {
+                        Text(L("القروبات مو مفعلة في هذي النسخة."))
+                            .font(.system(size: 13, design: .rounded))
+                            .foregroundStyle(Palette.text2)
+                    } else if !friends.consented {
+                        consentCard
+                    } else if !friends.hasName {
+                        nameCard
+                    } else {
+                        LeaderboardSection()
+                    }
+                }
+                .padding(.horizontal, 18)
+                .screenWidth()
+                .padding(.bottom, 30)
+            }
+            .refreshable {
+                await friends.sync(force: true)
+                await MainActor.run { community.reloadTick += 1 }
+            }
+        }
+    }
+
+    private var consentCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(L("قبل ما تشوف الصدارة"), systemImage: "hand.raised.fill")
+                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+            Text(L("عشان تنافس، خطوتك يرسل للسيرفر اسمك ومستواك ومجموع خطواتك اليومي بس. وما يطلع اسمك للناس إلا لو شغلت «اظهر في الصدارة» بنفسك."))
+                .font(.system(size: 13, design: .rounded))
+                .foregroundStyle(Palette.text2)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Button {
+                    Haptics.tap()
+                    friends.consented = true
+                    Task { await friends.sync(force: true) }
+                } label: {
+                    Label(L("أوافق"), systemImage: "checkmark")
+                }
+                .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
+                Link(destination: AppLinks.privacy) {
+                    Text(L("سياسة الخصوصية"))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Palette.cyan)
+                        .underline()
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(tint: Palette.cyan)
+    }
+
+    private var nameCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L("عرّف بنفسك"))
+                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+            InputField(title: L("يطلع لأخوياك في القروب والصدارة"), text: $friends.name, placeholder: L("مثلا: أبو فلان"))
+        }
+        .padding(16)
+        .glassCard()
+    }
+}
+
 // MARK: - لوحة الصدارة
 
 struct LeaderboardSection: View {
@@ -341,7 +420,7 @@ struct LeaderboardSection: View {
                     .glassCard(radius: 18, tint: Palette.orange)
             }
         }
-        .task(id: period) { await load() }
+        .task(id: "\(period.rawValue)-\(community.reloadTick)") { await load() }
         .sheet(item: $selected) { r in
             BoardPersonSheet(row: r)
                 .appEnvironment()

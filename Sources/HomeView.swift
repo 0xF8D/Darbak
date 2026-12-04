@@ -6,7 +6,6 @@ struct HomeView: View {
     @EnvironmentObject var health: HealthStore
     @EnvironmentObject var settings: AppSettings
     var openProgress: () -> Void = {}
-    var openBoard: () -> Void = {}
     @ObservedObject private var community = CommunityStore.shared
     @EnvironmentObject var friends: FriendStore
 
@@ -35,6 +34,8 @@ struct HomeView: View {
                         .padding(.top, 30)
 
                     nextTierLine(steps: steps, goal: goal)
+
+                    FoodWaterCard()
 
                     HStack(spacing: 12) {
                         StatBox(icon: "location.north.line.fill", value: Fmt.dec(health.todayDistanceKm),
@@ -114,7 +115,6 @@ struct HomeView: View {
             .layoutPriority(-1)
             Spacer(minLength: 0)
             StreakChip()
-            boardChip
             levelChip
             Button {
                 showSettings = true
@@ -128,44 +128,6 @@ struct HomeView: View {
             }
         }
         .padding(.top, 8)
-    }
-
-    /// مستطيل صغير جنب المستوى: مركزك في صدارة اليوم
-    private var boardChip: some View {
-        let rank = community.board ? community.cache[.day]?.me?.rank : nil
-        return Button {
-            Haptics.tap()
-            openBoard()
-        } label: {
-            VStack(spacing: 2) {
-                HStack(spacing: 3) {
-                    Text("🏆").font(.system(size: 15))
-                    if let rank {
-                        Text("#\(Fmt.num(rank))")
-                            .font(.system(size: 16, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                }
-                Text(L("الصدارة"))
-                    .font(.system(size: 9, weight: .bold, design: .rounded))
-                    .foregroundStyle(Palette.gold)
-            }
-            .frame(minWidth: 44)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 6)
-            .background(Palette.gold.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Palette.gold.opacity(0.45), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .task(id: friends.consented && friends.hasName) {
-            guard friends.consented && friends.hasName && community.board else { return }
-            try? await community.load(.day)
-        }
     }
 
     private var levelChip: some View {
@@ -353,5 +315,57 @@ struct WeekDayCircle: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
+    }
+}
+
+
+/// بطاقة السعرات والمويه (بدل تبويب السعرات)
+struct FoodWaterCard: View {
+    @ObservedObject private var plus = PlusStore.shared
+    @ObservedObject private var water = WaterStore.shared
+    @State private var open: FoodSection?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            tile(icon: "fork.knife", title: L("سعراتي"), sub: plus.active ? L("سجل أكلك") : L("بلس 👑"),
+                 color: Palette.orange, locked: !plus.active) { open = .today }
+            tile(icon: "drop.fill", title: L("مويتي"), sub: L("%1$@ مل", "\(Fmt.num(water.total))"),
+                 color: Palette.cyan, locked: false) { open = .water }
+        }
+        .sheet(item: $open) { sec in
+            CaloriesView(section: sec)
+                .appEnvironment()
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private func tile(icon: String, title: String, sub: String, color: Color, locked: Bool,
+                      action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(color)
+                    .frame(width: 36, height: 36)
+                    .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text(sub)
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(locked ? Palette.gold : Palette.text2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .glassCard(radius: 18, tint: color)
+        }
+        .buttonStyle(.plain)
     }
 }

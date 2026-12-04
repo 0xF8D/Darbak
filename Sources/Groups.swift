@@ -114,7 +114,6 @@ struct FriendsView: View {
     @State private var sheet: SheetKind?
     @State private var weekMember: WeekSheet?
     @State private var codeInput = ""
-    @State private var boardTab = false
     @ObservedObject private var community = CommunityStore.shared
 
     enum SheetKind: Identifiable {
@@ -164,17 +163,6 @@ struct FriendsView: View {
                             profileEditor
                         }
 
-                        if friends.consented && friends.hasName {
-                            Picker("", selection: $boardTab) {
-                                Text(L("قروبي")).tag(false)
-                                Text(L("🏆 الصدارة")).tag(true)
-                            }
-                            .pickerStyle(.segmented)
-                        }
-
-                        if boardTab && friends.consented && friends.hasName {
-                            LeaderboardSection()
-                        } else {
 
                         ForEach(friends.pending) { p in
                             pendingCard(p)
@@ -201,7 +189,6 @@ struct FriendsView: View {
                                 profileCard
                             }
                         }
-                        }
 
                         if friends.offline {
                             notice(L("ما فيه اتصال بالإنترنت. الأرقام تتحدث أول ما يرجع."))
@@ -227,18 +214,10 @@ struct FriendsView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .onAppear { openBoardIfAsked() }
-        .onChange(of: community.wantBoard) { _ in openBoardIfAsked() }
         .onChange(of: friends.importTick) { _ in
             // فتحت رابط دعوة ولسى ما كتبت اسمك
             if !friends.hasName { codeInput = friends.pendingCode }
         }
-    }
-
-    private func openBoardIfAsked() {
-        guard community.wantBoard else { return }
-        community.wantBoard = false
-        boardTab = true
     }
 
     @ViewBuilder
@@ -273,16 +252,7 @@ struct FriendsView: View {
 
     private var header: some View {
         HStack(alignment: .bottom) {
-            if boardTab {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("الصدارة"))
-                        .font(.system(size: 30, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
-                    Text(L("أكثر الناس مشياً في خطوتك"))
-                        .font(.system(size: 14, design: .rounded))
-                        .foregroundStyle(Palette.text2)
-                }
-            } else if let g = friends.selectedGroup {
+            if let g = friends.selectedGroup {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(L("%1$@ عضو", "\(Fmt.num(g.members.count))"))
@@ -310,7 +280,7 @@ struct FriendsView: View {
                 }
             }
             Spacer()
-            if !boardTab && friends.selectedGroup != nil && friends.consented {
+            if friends.selectedGroup != nil && friends.consented {
                 HStack(spacing: 8) {
                     circleButton("plus") { sheet = .join }
                     if let g = friends.selectedGroup {
