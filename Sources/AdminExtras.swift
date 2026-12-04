@@ -294,6 +294,7 @@ struct DemoModeCard: View {
     @State private var on = DemoMode.on
     @State private var streak = String(DemoMode.streak)
     @State private var freezes = String(DemoMode.freezes)
+    @State private var steps = Double(DemoMode.steps)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -302,7 +303,7 @@ struct DemoModeCard: View {
                     Text("📸 وضع العرض (للتصوير)")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("يغير رقم السلسلة والتجميد عندك بس، عشان الصور. ما ينرسل للسيرفر، والناس يشوفون رقمك الحقيقي.")
+                    Text("يغير خطوات اليوم والسلسلة والتجميد عندك بس، عشان الصور. ما ينرسل للسيرفر، والناس يشوفون رقمك الحقيقي.")
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -310,6 +311,16 @@ struct DemoModeCard: View {
             }
             .tint(Palette.orange)
             if on {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("خطوات اليوم: \(Fmt.num(Int(steps)))")
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                    Slider(value: $steps, in: 0...25_000, step: 100)
+                        .tint(Palette.cyan)
+                    Text("صفر = خطواتك الحقيقية")
+                        .font(.system(size: 11, design: .rounded))
+                        .foregroundStyle(Palette.text3)
+                }
                 HStack(spacing: 8) {
                     InputField(title: "السلسلة 🔥", text: $streak, placeholder: "67", keyboard: .numberPad)
                     InputField(title: "التجميد ❄️", text: $freezes, placeholder: "4", keyboard: .numberPad)
@@ -321,12 +332,14 @@ struct DemoModeCard: View {
         .onChange(of: on) { _ in apply() }
         .onChange(of: streak) { _ in apply() }
         .onChange(of: freezes) { _ in apply() }
+        .onChange(of: steps) { _ in apply() }
     }
 
     private func apply() {
         DemoMode.on = on
         DemoMode.streak = min(max(Int(streak.filter(\.isNumber)) ?? 0, 0), 5000)
         DemoMode.freezes = min(max(Int(freezes.filter(\.isNumber)) ?? 0, 0), 8)
+        DemoMode.steps = Int(steps)
         HealthStore.shared.tick(force: true)
     }
 }

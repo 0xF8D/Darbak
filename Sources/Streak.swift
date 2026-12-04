@@ -354,6 +354,10 @@ enum DemoMode {
         get { d.object(forKey: "demoStreak") as? Int ?? 67 }
         set { d.set(newValue, forKey: "demoStreak") }
     }
+    static var steps: Int {
+        get { d.integer(forKey: "demoSteps") }
+        set { d.set(newValue, forKey: "demoSteps") }
+    }
     static var freezes: Int {
         get { d.object(forKey: "demoFreezes") as? Int ?? 4 }
         set { d.set(newValue, forKey: "demoFreezes") }

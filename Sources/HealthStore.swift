@@ -545,12 +545,15 @@ final class HealthStore: ObservableObject {
         if liveDay == t, liveSteps > (m[t] ?? 0) {
             m[t] = liveSteps
         }
+        // وضع العرض (للتصوير): خطوات اليوم من لوحة الأدمن، وما ينحفظ ولا ينرسل
+        let real = m
+        if DemoMode.on && DemoMode.steps > 0 { m[t] = DemoMode.steps }
         if m != steps { steps = m }
         updateAccess()
 
         // نحفظ الأيام اللي خلصت عشان ما تضيع (عداد الجوال يحفظ ٧ أيام بس)
         var archiveChanged = false
-        for (d, n) in m where d < t && n > (archive[d] ?? 0) {
+        for (d, n) in real where d < t && n > (archive[d] ?? 0) {
             archive[d] = n
             archiveChanged = true
         }
@@ -573,6 +576,7 @@ final class HealthStore: ObservableObject {
     private func celebratedKey(_ day: Date) -> String { "celebrated-\(Int(day.timeIntervalSince1970))" }
 
     private func checkMilestones() {
+        guard !DemoMode.on else { return }
         let t = today
         let s = steps[t] ?? 0
         let k = s / 1000
@@ -606,6 +610,7 @@ final class HealthStore: ObservableObject {
 
     /// يحتفل لما تطلع مستوى أو تخلص تحدي. أول مرة (بعد التحديث) نحفظ وين أنت بدون احتفال.
     private func checkProgress() {
+        guard !DemoMode.on else { return }
         // ننتظر لين تجي أرقام الصحة، عشان ما نحتفل على أرقام ناقصة
         guard hkAnswered || access == .unavailable else { return }
         let d = UserDefaults.standard
@@ -647,6 +652,7 @@ final class HealthStore: ObservableObject {
 
     /// لو التطبيق بالخلفية (صحتي صحّته) نرسل إشعار. لو مفتوح، الاحتفال يطلع داخل التطبيق.
     private func notifyProgress() {
+        guard !DemoMode.on else { return }
         let d = UserDefaults.standard
         let active = UIApplication.shared.applicationState == .active
         let t = today

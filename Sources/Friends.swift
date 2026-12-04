@@ -320,7 +320,8 @@ final class FriendStore: ObservableObject {
         let plan: (Bool, Data)? = await MainActor.run {
             guard self.hasName, self.consented, !self.syncing else { return nil }
             self.syncing = true
-            let push = force || self.dirty || Date().timeIntervalSince(self.lastPush) > 50
+            // وضع العرض: ما نرسل أرقام وهمية للسيرفر
+            let push = !DemoMode.on && (force || self.dirty || Date().timeIntervalSince(self.lastPush) > 50)
             return (push, self.profilePayload())
         }
         guard let plan else { return }
