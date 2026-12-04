@@ -22,6 +22,7 @@ struct OnboardingView: View {
     let done: () -> Void
     @State private var page = 0
     @State private var agreed = false
+    @ObservedObject private var apple = AppleAccount.shared
 
     private struct Page {
         let icon: String
@@ -53,8 +54,13 @@ struct OnboardingView: View {
                         pageView(p).tag(i)
                     }
                     consentPage.tag(pages.count)
+                    applePage.tag(pages.count + 1)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .always))
+                .onChange(of: page) { p in
+                    // ما يتعدى صفحة الموافقة إلا لما يوافق
+                    if p > pages.count && !agreed { withAnimation { page = pages.count } }
+                }
 
                 if page < pages.count {
                     Button {
@@ -65,17 +71,28 @@ struct OnboardingView: View {
                     .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
                     .padding(.horizontal, 24)
                     .padding(.bottom, 24)
+                } else if page == pages.count {
+                    Button {
+                        Haptics.tap()
+                        Onboarding.accept()
+                        withAnimation { page += 1 }
+                    } label: {
+                        Text(L("التالي"))
+                    }
+                    .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
+                    .disabled(!agreed)
+                    .opacity(agreed ? 1 : 0.5)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
                 } else {
                     Button {
                         Haptics.success()
                         Onboarding.accept()
                         done()
                     } label: {
-                        Text(L("يلا نبدأ"))
+                        Text(apple.linked ? L("يلا نبدأ") : L("تخطي"))
                     }
-                    .buttonStyle(NeonButtonStyle(colors: [Palette.cyan, Palette.blue]))
-                    .disabled(!agreed)
-                    .opacity(agreed ? 1 : 0.5)
+                    .buttonStyle(NeonButtonStyle(colors: apple.linked ? [Palette.cyan, Palette.blue] : [Palette.text3, Palette.text3]))
                     .padding(.horizontal, 24)
                     .padding(.bottom, 24)
                 }
@@ -159,6 +176,44 @@ struct OnboardingView: View {
         .padding(.horizontal, 24)
     }
 
+    private var applePage: some View {
+        VStack(spacing: 18) {
+            Spacer()
+            Image(systemName: "apple.logo")
+                .font(.system(size: 56, weight: .bold))
+                .foregroundStyle(.white)
+            Text(L("احفظ حسابك"))
+                .font(.system(size: 26, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+            Text(L("سجل دخول بأبل عشان ما يضيع حسابك لو غيرت جوالك أو حذفت التطبيق. ولو عندك حساب من قبل، يرجع لك."))
+                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .foregroundStyle(Palette.text2)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 10)
+            if apple.linked {
+                Label(L("انحفظ حسابك بأبل ✓"), systemImage: "checkmark.seal.fill")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.green)
+            } else {
+                AppleSignInButton()
+                    .padding(.horizontal, 10)
+            }
+            if let m = apple.message, !apple.linked {
+                Text(m)
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Palette.orange)
+                    .multilineTextAlignment(.center)
+            }
+            Text(L("اختياري، تقدر تسويه بعدين من الإعدادات"))
+                .font(.system(size: 12, design: .rounded))
+                .foregroundStyle(Palette.text3)
+            Spacer()
+            Spacer()
+        }
+        .padding(.horizontal, 24)
+    }
+
     private func point(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
@@ -169,6 +224,55 @@ struct OnboardingView: View {
                 .font(.system(size: 14, weight: .medium, design: .rounded))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// MARK: - الانترو (أول ما يفتح التطبيق، بألوان الثيم)
+
+struct SplashView: View {
+    @State private var progress: CGFloat = 0
+    @State private var showName = false
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Palette.bgTop, Palette.bgBottom], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+            Circle()
+                .fill(Palette.ring.first?.opacity(0.25) ?? .clear)
+                .frame(width: 280, height: 280)
+                .blur(radius: 80)
+                .scaleEffect(pulse ? 1.15 : 0.9)
+            VStack(spacing: 22) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.white.opacity(0.08), lineWidth: 12)
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(AngularGradient(colors: Palette.ring + [Palette.ring.first ?? .white], center: .center),
+                                style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: (Palette.ring.first ?? .white).opacity(0.6), radius: 12)
+                    Image(systemName: "shoeprints.fill")
+                        .font(.system(size: 40, weight: .bold))
+                        .foregroundStyle(LinearGradient(colors: Palette.ring, startPoint: .bottomLeading, endPoint: .topTrailing))
+                        .rotationEffect(.degrees(-90))
+                        .scaleEffect(showName ? 1 : 0.6)
+                        .opacity(showName ? 1 : 0)
+                }
+                .frame(width: 120, height: 120)
+                Text(L("خطوتك"))
+                    .font(.system(size: 34, weight: .heavy, design: .rounded))
+                    .foregroundStyle(LinearGradient(colors: [.white, Palette.ring.first ?? .white], startPoint: .top, endPoint: .bottom))
+                    .opacity(showName ? 1 : 0)
+                    .offset(y: showName ? 0 : 10)
+            }
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.8)) { progress = 1 }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(0.35)) { showName = true }
+            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { pulse = true }
         }
     }
 }

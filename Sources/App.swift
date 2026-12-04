@@ -85,7 +85,9 @@ struct RootView: View {
     @ObservedObject private var config = RemoteConfig.shared
     @ObservedObject private var theme = ThemeStore.shared
     @State private var tab: AppTab = .home
-    @State private var showOnboarding = !Onboarding.accepted
+    @State private var showOnboarding = false
+    @State private var splash = true
+    @ObservedObject private var community = CommunityStore.shared
 
     private var locked: Bool { config.mustUpdate && !friends.isAdmin }
 
@@ -116,6 +118,22 @@ struct RootView: View {
         .allowsHitTesting(!locked)
         .animation(.easeInOut(duration: 0.35), value: locked)
         .overlay { ForceUpdateGate() }
+        .overlay {
+            if splash {
+                SplashView()
+                    .transition(.opacity)
+            }
+        }
+        .task {
+            try? await Task.sleep(nanoseconds: 1_300_000_000)
+            withAnimation(.easeOut(duration: 0.35)) { splash = false }
+            if !Onboarding.accepted { showOnboarding = true }
+        }
+        .sheet(isPresented: $community.showGift) {
+            GiftThemeSheet()
+                .appEnvironment()
+                .presentationDetents([.large])
+        }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
                 .appEnvironment()

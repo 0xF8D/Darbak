@@ -45,6 +45,7 @@ struct SettingsView: View {
                         plusCard
                         if Cloud.isConfigured {
                             nameCard
+                            AppleAccountCard()
                         }
                         ThemePicker(openPlus: { showPlus = true })
                         if Cloud.isConfigured && friends.consented && friends.hasName {
@@ -52,7 +53,9 @@ struct SettingsView: View {
                         }
                         goalCard
                         WaterGoalCard()
-                        healthCard
+                        if health.access != .ok && health.access != .checking {
+                            healthCard
+                        }
                         toggles
                         LanguageCard()
                         walkCard
@@ -197,7 +200,7 @@ struct SettingsView: View {
                     Text(L("🚶 وضع المشي"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
-                    Text(L("يخلي التطبيق شغال بالخلفية وتطلع خطواتك على شاشة القفل والجزيرة على طول. ياكل بطارية شوي."))
+                    Text(L("تطلع خطواتك مباشرة على شاشة القفل والجزيرة وأنت تمشي."))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(Palette.text2)
                 }
@@ -516,7 +519,9 @@ enum LanguageChoice: String, CaseIterable, Identifiable {
 
 struct LanguageCard: View {
     @State private var choice = LanguageChoice.current
-    @State private var changed = false
+    @State private var applied = LanguageChoice.current
+    @State private var pending: LanguageChoice?
+    @State private var askRestart = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -530,15 +535,38 @@ struct LanguageCard: View {
             }
             .pickerStyle(.segmented)
             .onChange(of: choice) { c in
-                c.apply()
-                changed = true
+                guard c != applied else { return }
+                pending = c
+                askRestart = true
             }
-            Text(changed ? L("سكّر التطبيق وافتحه عشان تتغير اللغة") : L("«تلقائي» يمشي على لغة جوالك"))
-                .font(.system(size: 12, weight: changed ? .bold : .regular, design: .rounded))
-                .foregroundStyle(changed ? Palette.orange : Palette.text2)
+            Text(L("«تلقائي» يمشي على لغة جوالك"))
+                .font(.system(size: 12, design: .rounded))
+                .foregroundStyle(Palette.text2)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+        .alert(L("تغيير اللغة"), isPresented: $askRestart) {
+            Button(L("أعد التشغيل")) {
+                guard let c = pending else { return }
+                c.apply()
+                applied = c
+                AppRestart.now()
+            }
+            Button(L("إلغاء"), role: .cancel) {
+                choice = applied
+            }
+        } message: {
+            Text(L("التطبيق بيتسكّر عشان تتغير اللغة. افتحه مرة ثانية وبتلقاه باللغة الجديدة."))
+        }
+    }
+}
+
+/// يسكّر التطبيق بهدوء (يرجع للشاشة الرئيسية وبعدها يقفل) عشان تتطبق اللغة الجديدة
+enum AppRestart {
+    static func now() {
+        UserDefaults.standard.synchronize()
+        UIControl().sendAction(#selector(NSXPCConnection.suspend), to: UIApplication.shared, for: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { exit(0) }
     }
 }

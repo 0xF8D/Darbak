@@ -260,3 +260,29 @@ struct ReportsAdminList: View {
         }
     }
 }
+
+
+// MARK: - منظور غير مشترك
+
+struct PreviewFreeCard: View {
+    @ObservedObject private var plus = PlusStore.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $plus.previewFree) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("👀 شوف التطبيق كغير مشترك")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text("يقفل عليك ميزات بلس عشان تشوف وش يشوف المجاني. طفّه ويرجع لك بلس.")
+                        .font(.system(size: 12, design: .rounded))
+                        .foregroundStyle(Palette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Palette.gold)
+        }
+        .padding(16)
+        .glassCard(tint: Palette.gold)
+    }
+}

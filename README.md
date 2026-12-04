@@ -80,7 +80,7 @@ https://raw.githubusercontent.com/0xF8D/Khatwatak/main/apps.json
 
 ## البناء
 
-SwiftUI + XcodeGen، ويتبنى تلقائي على GitHub Actions مع كل تحديث على `main`. القروبات تشتغل على Supabase (`supabase/schema.sql` ثم `admin.sql` ثم `account.sql` ثم `groups.sql` ثم `plus.sql` ثم `v5.sql` ثم `v6.sql` ثم `v7.sql`).
+SwiftUI + XcodeGen، ويتبنى تلقائي على GitHub Actions مع كل تحديث على `main`. القروبات تشتغل على Supabase (`supabase/schema.sql` ثم `admin.sql` ثم `account.sql` ثم `groups.sql` ثم `plus.sql` ثم `v5.sql` ثم `v6.sql` ثم `v7.sql` ثم `v8.sql`).
 
 ---
 

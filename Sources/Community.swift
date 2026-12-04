@@ -83,7 +83,10 @@ final class CommunityStore: ObservableObject {
     @Published private(set) var invitedBy = false
     @Published private(set) var blocked: Set<String>
     /// الثيم اللي اختاره هدية الدعوة
-    @Published private(set) var bonusTheme: String?
+    /// الثيمات اللي أخذها هدية (ثيم لكل شخص مشى بكودك)
+    @Published private(set) var bonusThemes: Set<String>
+    /// تطلع شاشة «جاك ثيم هدية»
+    @Published var showGift = false
     @Published var cache: [BoardPeriod: Leaderboard] = [:]
     /// يزيد لما تسحب لتحت في صفحة الصدارة (عشان تتحدث)
     @Published var reloadTick = 0
@@ -94,7 +97,9 @@ final class CommunityStore: ObservableObject {
         board = d.bool(forKey: "boardOn")
         invited = d.integer(forKey: "invitedCount")
         blocked = Set(d.stringArray(forKey: "blockedUsers") ?? [])
-        bonusTheme = d.string(forKey: "bonusTheme")
+        var set = Set(d.stringArray(forKey: "bonusThemes") ?? [])
+        if let old = d.string(forKey: "bonusTheme") { set.insert(old) }
+        bonusThemes = set
         pendingInvite = d.string(forKey: "pendingInvite")
     }
 
@@ -106,7 +111,13 @@ final class CommunityStore: ObservableObject {
     }
 
     /// عنده هدية ما اختارها للحين
-    var canPickBonus: Bool { invited >= 1 && bonusTheme == nil }
+    /// كم هدية باقي ما اختارها
+    var giftsLeft: Int { max(invited - bonusThemes.count, 0) }
+
+    /// عنده هدية ما اختارها، وفيه ثيم مقفل يقدر ياخذه
+    var canPickBonus: Bool {
+        giftsLeft > 0 && AppTheme.allCases.contains { !ThemeStore.allowed($0) }
+    }
 
     // MARK: الحالة من السيرفر
 
@@ -134,6 +145,11 @@ final class CommunityStore: ObservableObject {
                 }
             }
             self.d.set(self.pendingInvites, forKey: "seenPendingInvites")
+            // صاحبك مشى بكودك: تطلع شاشة الهدية (مرة لكل هدية جديدة)
+            if self.canPickBonus && self.invited > self.d.integer(forKey: "giftShownFor") {
+                self.d.set(self.invited, forKey: "giftShownFor")
+                self.showGift = true
+            }
         }
         if let code = pendingInvite, canClaim {
             _ = await claim(code)
@@ -211,9 +227,9 @@ final class CommunityStore: ObservableObject {
     }
 
     func pickBonus(_ t: AppTheme) {
-        guard canPickBonus || bonusTheme == t.rawValue else { return }
-        bonusTheme = t.rawValue
-        d.set(t.rawValue, forKey: "bonusTheme")
+        guard canPickBonus, !bonusThemes.contains(t.rawValue) else { return }
+        bonusThemes.insert(t.rawValue)
+        d.set(Array(bonusThemes), forKey: "bonusThemes")
         ThemeStore.shared.set(t)
     }
 
@@ -602,7 +618,7 @@ struct InviteCard: View {
             Label(L("ادعُ أخوياك 🎁"), systemImage: "gift.fill")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text(L("لو حمّل أحد التطبيق بكودك ومشى فيه، تاخذ ثيم من اختيارك هدية."))
+            Text(L("كل واحد يحمّل التطبيق بكودك ويمشي فيه، تاخذ ثيم من اختيارك هدية."))
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(Palette.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -662,11 +678,12 @@ struct InviteCard: View {
     }
 
     private var status: String {
-        if let t = community.bonusTheme, let theme = AppTheme(rawValue: t) {
-            return L("هديتك: ثيم %1$@ ✓", "\(theme.title)")
-        }
         if community.canPickBonus {
-            return L("عندك هدية! 🎉 اختار أي ثيم من فوق")
+            return L("عندك %1$@ هدية! 🎉 اختار ثيمك من فوق", "\(Fmt.num(community.giftsLeft))")
+        }
+        if !community.bonusThemes.isEmpty {
+            let names = community.bonusThemes.compactMap { AppTheme(rawValue: $0)?.title }.joined(separator: AppLang.isArabic ? "، " : ", ")
+            return L("هداياك: %1$@ ✓", names)
         }
         if community.pendingInvites > 0 {
             return L("دعيت %1$@ · تنحسب لما يمشي ٥٠٠ خطوة", "\(Fmt.num(community.pendingInvites))")
@@ -697,6 +714,67 @@ struct BlockedCard: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .glassCard()
+        }
+    }
+}
+
+
+// MARK: - شاشة «جاك ثيم هدية»
+
+struct GiftThemeSheet: View {
+    @ObservedObject private var community = CommunityStore.shared
+    @ObservedObject private var theme = ThemeStore.shared
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            AppBackground()
+            VStack(spacing: 16) {
+                Text("🎁")
+                    .font(.system(size: 64))
+                    .padding(.top, 30)
+                Text(L("جاك ثيم هدية!"))
+                    .font(.system(size: 26, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                Text(L("صاحبك حمّل خطوتك بكودك ومشى فيه. اختار الثيم اللي تبيه، ويصير لك للأبد."))
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .foregroundStyle(Palette.text2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    ForEach(AppTheme.allCases.filter { !ThemeStore.allowed($0) }) { t in
+                        Button {
+                            Haptics.success()
+                            community.pickBonus(t)
+                            dismiss()
+                        } label: {
+                            VStack(spacing: 8) {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .fill(LinearGradient(colors: [Color(hex: t.surfaces[0]), Color(hex: t.surfaces[2])],
+                                                         startPoint: .top, endPoint: .bottom))
+                                    .overlay(
+                                        Circle()
+                                            .fill(LinearGradient(colors: t.accents.map { Color(hex: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing))
+                                            .frame(width: 30, height: 30)
+                                    )
+                                    .frame(height: 80)
+                                Text(t.title)
+                                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.white)
+                            }
+                            .padding(10)
+                            .glassCard(radius: 20)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 20)
+                Button(L("بعدين")) { dismiss() }
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Palette.text3)
+                Spacer(minLength: 0)
+            }
+            .screenWidth()
         }
     }
 }

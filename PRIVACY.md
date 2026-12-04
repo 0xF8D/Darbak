@@ -21,6 +21,7 @@
 - **معرّف عشوائي** يتسوى في جوالك، و**بصمة مشفرة** من رمز سري. الرمز نفسه ما يطلع من جوالك.
 - **كود الدعوة** لو حطيت كود أحد دعاك (عشان ياخذ هديته).
 - **البلاغات** اللي ترسلها عن أحد (اسمه والسبب).
+- **لو سجلت دخول بأبل (اختياري):** معرّف مجهول من أبل عشان نربطه بحسابك وترجع له لو غيرت جوالك. وأول مرة بس، اسمك الأول لو اخترت تشاركه. ما نشوف إيميلك.
 
 **مين يشوفها؟**
 - **القروبات:** أعضاء القروبات اللي أنت فيها بس.
@@ -59,7 +60,7 @@ Khatwatak is a step counter developed by **0xF8D** and **Voidenns**.
 
 **Stays on your device:** steps, distance, active energy and flights read from Apple Health (read-only), phone pedometer data, water and food logs, goals and settings, your block list, and step totals imported from a Health export.
 
-**Sent to our server, only with your consent (for groups or the leaderboard):** your chosen name, your level, daily totals of steps, floors and distance for up to the last 35 days (and whether you hit your goal that day), whether you have Khatwatak Plus, the app version, a random device ID with a hashed secret, an invite code if you enter one, and reports you submit about other users.
+**Sent to our server, only with your consent (for groups or the leaderboard):** your chosen name, your level, daily totals of steps, floors and distance for up to the last 35 days (and whether you hit your goal that day), whether you have Khatwatak Plus, the app version, a random device ID with a hashed secret, an invite code if you enter one, reports you submit about other users, and if you choose Sign in with Apple, an anonymous Apple user ID (and your first name the first time, if you share it) so you can restore your account on a new phone. We never see your email.
 
 **Who sees it:** members of your groups; all app users if you turn on the public leaderboard yourself (off by default, you can turn it off any time); the developer sees aggregate stats and reports to run the service and prevent abuse. Data is hosted on Supabase.
 

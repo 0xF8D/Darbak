@@ -35,7 +35,9 @@ final class ThemeStore: ObservableObject {
 
     /// نيون للكل، والباقي لبلس، وثيم هدية الدعوة
     static func allowed(_ t: AppTheme) -> Bool {
-        t == .neon || PlusStore.shared.active || UserDefaults.standard.string(forKey: "bonusTheme") == t.rawValue
+        if t == .neon || PlusStore.shared.active { return true }
+        let d = UserDefaults.standard
+        return d.string(forKey: "bonusTheme") == t.rawValue || (d.stringArray(forKey: "bonusThemes") ?? []).contains(t.rawValue)
     }
 
     func applyUIKit() {

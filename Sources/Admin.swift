@@ -110,6 +110,7 @@ struct AdminView: View {
                             switch tab {
                             case 0: overview(s)
                             case 1:
+                                PreviewFreeCard()
                                 updateCard(s)
                                 announceCard
                                 if let e = extras {

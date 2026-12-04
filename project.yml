@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.3"
-    CURRENT_PROJECT_VERSION: "31"
+    MARKETING_VERSION: "5.4"
+    CURRENT_PROJECT_VERSION: "32"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
   Darbak:
@@ -66,6 +66,8 @@ targets:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
         com.apple.developer.healthkit.background-delivery: true
+        com.apple.developer.applesignin:
+          - Default
         com.apple.security.application-groups:
           - group.com.f8d.steps
 

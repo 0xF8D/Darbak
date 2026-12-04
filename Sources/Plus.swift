@@ -25,7 +25,15 @@ final class PlusStore: ObservableObject {
     @Published private(set) var busy = false
     @Published var message: String?
 
-    var active: Bool { purchased || granted }
+    var active: Bool { (purchased || granted) && !previewFree }
+
+    /// للأدمن: يشوف التطبيق كأنه غير مشترك (للتجربة)
+    @Published var previewFree: Bool = UserDefaults.standard.bool(forKey: "plusPreviewFree") {
+        didSet {
+            UserDefaults.standard.set(previewFree, forKey: "plusPreviewFree")
+            changed()
+        }
+    }
 
     private let d = UserDefaults.standard
     private var updates: Task<Void, Never>?

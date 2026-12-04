@@ -437,6 +437,25 @@ final class FriendStore: ObservableObject {
         ["p_id": myID, "p_secret": secret]
     }
 
+    /// السر الحالي (لربط الحساب بأبل)
+    var deviceSecret: String { secret }
+
+    /// رجّعت حسابك المحفوظ بأبل: الجهاز ياخذ رقمه وسره الجديد
+    func adopt(id: String, secret newSecret: String, name newName: String, emoji newEmoji: String?) {
+        let lower = id.lowercased()
+        d.set(lower, forKey: "profileID")
+        d.set(newSecret, forKey: "profileSecret")
+        myID = lower
+        secret = newSecret
+        consented = true
+        name = newName
+        if let newEmoji, !newEmoji.isEmpty { emoji = newEmoji }
+        groups = []
+        pending = []
+        d.removeObject(forKey: groupsKey)
+        Task { await sync(force: true) }
+    }
+
     /// بياناتك جاهزة للإرسال (JSON)
     private func profilePayload() -> Data {
         let h = HealthStore.shared
