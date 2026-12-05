@@ -7,12 +7,12 @@
       "bundleIdentifier": "com.f8d.steps",
       "developerName": "0xF8D",
       "subtitle": "عداد خطوات سعودي",
-      "localizedDescription": "عداد خطوات: مستويات وتحديات وتنافس مع شلتك. يقرأ من «صحتي» والساعة، وفيه ويدجت وحاسبة سعرات. المطور: 0xF8D 🇸🇦 Saudi Made",
+      "localizedDescription": "عداد خطوات: مستويات وتحديات وتنافس مع قروبك. يقرأ من «صحتي» والساعة، وفيه ويدجت وحاسبة سعرات. المطور: 0xF8D 🇸🇦 Saudi Made",
       "iconURL": "https://raw.githubusercontent.com/0xF8D/Khatwatak/main/icon.png",
       "tintColor": "22E1FF",
       "versions": [
         {
-          "version": "5.8",
+          "version": "5.9",
           "date": "2026-12-04",
           "downloadURL": "https://github.com/0xF8D/Khatwatak/releases/download/latest/Khatwatak.ipa",
           "size": 3000000,
