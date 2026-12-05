@@ -63,6 +63,7 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" \
             archive > archive.log 2>&1 || { grep -E "error:|Error|failed" archive.log | head -60; tail -40 archive.log; exit 1; }
           tail -3 archive.log
+          echo "UIDeviceFamily:"; /usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" build/Khatwatak.xcarchive/Products/Applications/Darbak.app/Info.plist
 
       - name: Upload to App Store Connect
         run: |
